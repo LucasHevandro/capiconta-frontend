@@ -256,8 +256,8 @@ export function ForecastView() {
                                         ))}
                                     </div>
                                 )}
-                                <Link href="/dividas" className="text-[13px] font-medium text-brand hover:underline">
-                                    Ver o plano de quitação completo em Dívidas
+                                <Link href="/dividas/plano" className="text-[13px] font-medium text-brand hover:underline">
+                                    Ver o plano de quitação completo
                                 </Link>
                             </section>
 

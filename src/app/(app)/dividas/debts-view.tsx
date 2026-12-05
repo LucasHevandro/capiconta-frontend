@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Plus } from 'lucide-react';
+import { AlertTriangle, Plus, TrendingDown } from 'lucide-react';
 import { useDebts } from '@/hooks/debts/use-debts';
 import { formatBRL, formatDayMonth } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
@@ -9,6 +9,7 @@ import { errorAlertClass } from '@/lib/form-styles';
 import type { Debt } from '@/core/domain/debt/debt.types';
 import { DebtDetailPanel } from './debt-detail';
 import { DebtFormDialog } from './debt-form-dialog';
+import Link from 'next/link';
 
 /** Cores fixas por posição na lista: a mesma dívida mantém a cor entre telas. */
 export const DEBT_COLORS = ['#E0643A', '#1D5FD1', '#0F8F7A', '#8A6A00', '#7C5CC4', '#C2417A'];
@@ -49,6 +50,13 @@ export function DebtsView() {
                     <Plus className="size-5" aria-hidden />
                     Nova dívida
                 </button>
+                <Link
+                    href="/dividas/plano"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl border border-field px-4 font-medium hover:border-forest"
+                >
+                    <TrendingDown className="size-4" aria-hidden />
+                    Plano de quitação
+                </Link>
             </header>
 
             {summary && (

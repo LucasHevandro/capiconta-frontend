@@ -11,6 +11,10 @@ import {
     HttpForecastRepository,
     type IForecastRepository,
 } from '@/infrastructure/repositories/forecast.repository';
+import {
+    HttpPayoffPlanRepository,
+    type IPayoffPlanRepository,
+} from '@/infrastructure/repositories/payoff-plan.repository';
 import type { IAuthRepository } from '@/core/domain/auth/auth.repository.interface';
 import type { IAccountRepository } from '@/core/domain/account/account.repository.interface';
 import type { ICategoryRepository } from '@/core/domain/category/category.repository.interface';
@@ -26,6 +30,7 @@ interface Repositories {
     recurrence: IRecurrenceRepository;
     debt: IDebtRepository;
     forecast: IForecastRepository;
+    payoffPlan: IPayoffPlanRepository;
 }
 
 const repositories: Repositories = {
@@ -36,6 +41,7 @@ const repositories: Repositories = {
     recurrence: new HttpRecurrenceRepository(),
     debt: new HttpDebtRepository(),
     forecast: new HttpForecastRepository(),
+    payoffPlan: new HttpPayoffPlanRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);
