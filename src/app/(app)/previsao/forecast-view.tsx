@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, Plus } from 'lucide-react';
 import { useForecast } from '@/hooks/forecast/use-forecast';
@@ -8,7 +8,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { formatAmountInput, formatBRL, formatDayMonth, monthLabel, monthName, parseBRL } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass, inputClass } from '@/lib/form-styles';
-import type { PayoffStrategy } from '@/core/domain/forecast/forecast.types';
+import type { ForecastParams, PayoffStrategy } from '@/core/domain/forecast/forecast.types';
 import { BalanceChart } from './balance-chart';
 
 const HORIZONS = [3, 6, 12] as const;
@@ -28,11 +28,15 @@ export function ForecastView() {
 
     const variableValue = variableInput.trim() ? parseBRL(variableInput) : null;
     const extraValue = extraInput.trim() ? parseBRL(extraInput) : null;
-    const params = useDebouncedValue({
-        months,
-        ...(variableValue !== null && variableValue >= 0 && { variableMonthly: variableValue }),
-        ...(extraValue !== null && extraValue > 0 && { debtExtra: extraValue, strategy }),
-    });
+    // Debounce numa string: objeto novo a cada render faria o debounce disparar sem parar
+    const paramsKey = useDebouncedValue(
+        JSON.stringify({
+            months,
+            ...(variableValue !== null && variableValue >= 0 && { variableMonthly: variableValue }),
+            ...(extraValue !== null && extraValue > 0 && { debtExtra: extraValue, strategy }),
+        }),
+    );
+    const params = useMemo(() => JSON.parse(paramsKey) as ForecastParams, [paramsKey]);
 
     const query = useForecast(params);
     const f = query.data;

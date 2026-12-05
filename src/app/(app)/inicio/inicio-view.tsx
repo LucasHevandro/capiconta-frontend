@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useMe } from '@/hooks/auth/use-auth';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
 import { useCards } from '@/hooks/cards/use-cards';
+import { useBudget } from '@/hooks/budgets/use-budgets';
+import { BUDGET_TEXT_COLOR, BudgetBar } from '@/components/budget/budget-bar';
 import { useMonthSummary } from '@/hooks/transactions/use-transactions';
 import { currentMonth, formatBRL, formatDayMonth, monthName } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -16,6 +18,9 @@ export function InicioView() {
     const accounts = useAccounts();
     const cards = useCards();
     const summary = useMonthSummary(month);
+    const budget = useBudget(month);
+    // As 4 categorias mais perto de estourar (o backend já ordena)
+    const topBudgets = budget.data?.items.slice(0, 4) ?? [];
 
     // Saldo é dinheiro nas contas; cartão é dívida de curto prazo e aparece à parte
     const moneyAccounts = accounts.data?.filter((a) => !isCardAccount(a)) ?? [];
@@ -131,6 +136,52 @@ export function InicioView() {
                     </section>
                 )}
             </div>
+
+            <section className="rounded-2xl border border-line bg-surface p-5">
+                <div className="mb-1 flex items-baseline justify-between">
+                    <h2 className="font-display text-xl font-semibold">Orçamento de {monthName(month)}</h2>
+                    <Link href="/orcamento" className="text-sm text-brand hover:text-forest">
+                        {topBudgets.length > 0 ? 'Ver tudo' : 'Definir limites'}
+                    </Link>
+                </div>
+                {budget.data && topBudgets.length === 0 && (
+                    <p className="py-2 text-sm text-muted">
+                        Nenhum limite definido. Com um orçamento por categoria, aqui aparecem as que estão mais perto de
+                        estourar.
+                    </p>
+                )}
+                {budget.data && topBudgets.length > 0 && (
+                    <>
+                        <p className="text-[13px] text-muted">
+                            {formatBRL(budget.data.totals.spent)} de {formatBRL(budget.data.totals.budgeted)} orçados
+                            {budget.data.totals.dailyAllowance !== null &&
+                                ` · ${formatBRL(budget.data.totals.dailyAllowance)} por dia até o fim do mês`}
+                        </p>
+                        <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-6">
+                            {topBudgets.map((item) => (
+                                <li key={item.category.id} className="py-2.5">
+                                    <div className="flex items-baseline justify-between gap-3 text-[15px]">
+                                        <span className="truncate">{item.category.name}</span>
+                                        <span className={cn('text-sm font-medium tabular-nums', BUDGET_TEXT_COLOR[item.status])}>
+                                            {item.percent}%
+                                        </span>
+                                    </div>
+                                    <BudgetBar
+                                        amount={Number(item.amount)}
+                                        spent={Number(item.spent)}
+                                        committed={Number(item.committed)}
+                                        status={item.status}
+                                        className="mt-1.5 h-2"
+                                    />
+                                    <div className="mt-1 text-[13px] text-muted tabular-nums">
+                                        {formatBRL(item.spent)} de {formatBRL(item.amount)}
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+            </section>
 
             <p className="text-sm text-muted">
                 A visão geral completa do protótipo, com previsão, categorias e próximas contas, chega nas próximas fatias.

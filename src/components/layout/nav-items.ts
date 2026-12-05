@@ -23,7 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Lançamentos', icon: ListOrdered, href: '/lancamentos' },
     { label: 'Contas fixas', icon: Repeat, href: '/contas-fixas' },
     { label: 'Cartões', icon: CreditCard, href: '/cartoes' },
-    { label: 'Orçamento', icon: PieChart, href: null },
+    { label: 'Orçamento', icon: PieChart, href: '/orcamento' },
     { label: 'Dívidas', icon: HandCoins, href: '/dividas' },
     { label: 'Previsão', icon: TrendingUp, href: '/previsao' },
     { label: 'Metas', icon: Target, href: null },

@@ -39,7 +39,8 @@ export function TransactionsView() {
     const month = isValidMonth(monthParam) ? monthParam : currentMonth();
 
     const [type, setType] = useState<TransactionType | 'ALL'>('ALL');
-    const [categoryId, setCategoryId] = useState('');
+    // ?categoria= vem do Orçamento ("ver lançamentos" de uma categoria)
+    const [categoryId, setCategoryId] = useState(searchParams.get('categoria') ?? '');
     const [accountId, setAccountId] = useState('');
     const [searchInput, setSearchInput] = useState('');
     const search = useDebouncedValue(searchInput.trim());
