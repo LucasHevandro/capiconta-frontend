@@ -2,14 +2,26 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 import { HttpAuthRepository } from '@/infrastructure/repositories/auth.repository';
+import { HttpAccountRepository } from '@/infrastructure/repositories/account.repository';
+import { HttpCategoryRepository } from '@/infrastructure/repositories/category.repository';
+import { HttpTransactionRepository } from '@/infrastructure/repositories/transaction.repository';
 import type { IAuthRepository } from '@/core/domain/auth/auth.repository.interface';
+import type { IAccountRepository } from '@/core/domain/account/account.repository.interface';
+import type { ICategoryRepository } from '@/core/domain/category/category.repository.interface';
+import type { ITransactionRepository } from '@/core/domain/transaction/transaction.repository.interface';
 
 interface Repositories {
     auth: IAuthRepository;
+    account: IAccountRepository;
+    category: ICategoryRepository;
+    transaction: ITransactionRepository;
 }
 
 const repositories: Repositories = {
     auth: new HttpAuthRepository(),
+    account: new HttpAccountRepository(),
+    category: new HttpCategoryRepository(),
+    transaction: new HttpTransactionRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);

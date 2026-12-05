@@ -1,0 +1,29 @@
+import {
+    CreditCard,
+    HandCoins,
+    House,
+    ListOrdered,
+    PieChart,
+    Repeat,
+    Target,
+    TrendingUp,
+    type LucideIcon,
+} from 'lucide-react';
+
+export interface NavItem {
+    label: string;
+    icon: LucideIcon;
+    /** null = tela ainda não construída ("em breve") */
+    href: string | null;
+}
+
+export const NAV_ITEMS: NavItem[] = [
+    { label: 'Visão geral', icon: House, href: '/inicio' },
+    { label: 'Lançamentos', icon: ListOrdered, href: '/lancamentos' },
+    { label: 'Contas fixas', icon: Repeat, href: null },
+    { label: 'Cartões', icon: CreditCard, href: null },
+    { label: 'Orçamento', icon: PieChart, href: null },
+    { label: 'Dívidas', icon: HandCoins, href: null },
+    { label: 'Previsão', icon: TrendingUp, href: null },
+    { label: 'Metas', icon: Target, href: null },
+];

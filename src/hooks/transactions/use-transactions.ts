@@ -1,0 +1,78 @@
+'use client';
+
+import {
+    keepPreviousData,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
+import { useRepositories } from '@/providers/repositories.provider';
+import { accountKeys } from '@/hooks/accounts/use-accounts';
+import { categoryKeys } from '@/hooks/categories/use-categories';
+import type {
+    TransactionFilters,
+    TransactionInput,
+} from '@/core/domain/transaction/transaction.types';
+
+export const transactionKeys = {
+    all: ['transactions'] as const,
+    list: (filters: TransactionFilters) => ['transactions', 'list', filters] as const,
+    summary: (month: string) => ['transactions', 'summary', month] as const,
+};
+
+export function useTransactions(filters: TransactionFilters) {
+    const { transaction } = useRepositories();
+    return useQuery({
+        queryKey: transactionKeys.list(filters),
+        queryFn: () => transaction.list(filters),
+        placeholderData: keepPreviousData, // mantém a lista anterior enquanto troca filtro/mês
+    });
+}
+
+export function useMonthSummary(month: string) {
+    const { transaction } = useRepositories();
+    return useQuery({
+        queryKey: transactionKeys.summary(month),
+        queryFn: () => transaction.summary(month),
+        placeholderData: keepPreviousData,
+    });
+}
+
+/** Lançamento mexe em saldos e contagens: atualiza tudo que depende dele. */
+function useInvalidateFinance() {
+    const queryClient = useQueryClient();
+    return () =>
+        Promise.all([
+            queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
+            queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+            queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+        ]);
+}
+
+export function useCreateTransaction() {
+    const { transaction } = useRepositories();
+    const invalidate = useInvalidateFinance();
+    return useMutation({
+        mutationFn: (input: TransactionInput) => transaction.create(input),
+        onSuccess: invalidate,
+    });
+}
+
+export function useUpdateTransaction() {
+    const { transaction } = useRepositories();
+    const invalidate = useInvalidateFinance();
+    return useMutation({
+        mutationFn: ({ id, input }: { id: string; input: Partial<TransactionInput> }) =>
+            transaction.update(id, input),
+        onSuccess: invalidate,
+    });
+}
+
+export function useDeleteTransaction() {
+    const { transaction } = useRepositories();
+    const invalidate = useInvalidateFinance();
+    return useMutation({
+        mutationFn: (id: string) => transaction.remove(id),
+        onSuccess: invalidate,
+    });
+}
