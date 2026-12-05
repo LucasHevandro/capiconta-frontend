@@ -39,6 +39,7 @@ export function ForecastView() {
 
     const maxFlow = f ? Math.max(1, ...f.items.flatMap((i) => [Number(i.income), Number(i.expense)])) : 1;
     const plannedItems = f?.items.flatMap((i) => i.planned.map((p) => ({ ...p, month: i.month }))) ?? [];
+    const invoiceItems = f?.items.flatMap((i) => i.invoices) ?? [];
     const lowestNegative = f ? Number(f.lowest.balance) < 0 : false;
 
     return (
@@ -160,13 +161,14 @@ export function ForecastView() {
                             <div className="rounded-2xl border border-line bg-surface p-5">
                                 <h2 className="mb-2 font-display text-xl font-semibold">Detalhe mês a mês</h2>
                                 <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[680px] border-collapse text-sm tabular-nums">
+                                    <table className="w-full min-w-[760px] border-collapse text-sm tabular-nums">
                                         <thead>
                                             <tr className="text-[13px] text-muted">
                                                 <th className="px-1.5 py-2 text-left font-medium">Mês</th>
                                                 <th className="px-1.5 py-2 text-right font-medium">Entradas</th>
                                                 <th className="px-1.5 py-2 text-right font-medium">Contas fixas</th>
                                                 <th className="px-1.5 py-2 text-right font-medium">Dívidas</th>
+                                                <th className="px-1.5 py-2 text-right font-medium">Cartões</th>
                                                 <th className="px-1.5 py-2 text-right font-medium">Dia a dia</th>
                                                 <th className="px-1.5 py-2 text-right font-medium">Previstos</th>
                                                 <th className="px-1.5 py-2 text-right font-medium">Saldo final</th>
@@ -181,6 +183,7 @@ export function ForecastView() {
                                                         <td className="px-1.5 py-2 text-right whitespace-nowrap text-income">{formatBRL(i.fixedIncome)}</td>
                                                         <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.fixedExpense)}</td>
                                                         <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.debtPayments)}</td>
+                                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.cardInvoices)}</td>
                                                         <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.variableExpense)}</td>
                                                         <td className={cn('px-1.5 py-2 text-right whitespace-nowrap', plannedNet > 0 && 'text-income')}>
                                                             {plannedNet === 0 ? '—' : `${plannedNet > 0 ? '+' : '−'} ${formatBRL(Math.abs(plannedNet))}`}
@@ -261,11 +264,41 @@ export function ForecastView() {
                                 </Link>
                             </section>
 
+                            {invoiceItems.length > 0 && (
+                                <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5">
+                                    <h2 className="font-display text-xl font-semibold">Faturas de cartão</h2>
+                                    <p className="text-[13px] text-muted">
+                                        Saem da conta no vencimento. Incluem as parcelas já lançadas.
+                                    </p>
+                                    <ul className="text-sm">
+                                        {invoiceItems.map((inv) => (
+                                            <li
+                                                key={`${inv.cardId}-${inv.invoiceMonth}`}
+                                                className="flex justify-between gap-3 border-t border-[#eeede7] py-2 first:border-t-0"
+                                            >
+                                                <span>
+                                                    {inv.cardName}
+                                                    <span className={cn('block text-[13px]', inv.status === 'OVERDUE' ? 'text-expense' : 'text-muted')}>
+                                                        {inv.status === 'OVERDUE' ? 'Vencida em' : 'Vence'} {formatDayMonth(inv.dueDate)}
+                                                    </span>
+                                                </span>
+                                                <span className="font-medium whitespace-nowrap text-expense tabular-nums">
+                                                    − {formatBRL(inv.amount)}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <Link href="/cartoes" className="text-[13px] font-medium text-brand hover:underline">
+                                        Ver cartões
+                                    </Link>
+                                </section>
+                            )}
+
                             <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5">
                                 <h2 className="font-display text-xl font-semibold">Valores previstos</h2>
                                 {plannedItems.length === 0 ? (
                                     <p className="text-sm text-muted">
-                                        Nenhum. Para prever um IPVA, 13º ou PLR, crie um lançamento com a data futura e desmarque "já pago".
+                                        Nenhum. Para prever um IPVA, 13º ou PLR, crie um lançamento com a data futura e desmarque “já pago”.
                                     </p>
                                 ) : (
                                     <ul className="text-sm">

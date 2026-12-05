@@ -1,3 +1,5 @@
+import type { InvoiceStatus } from '@/core/domain/card/card.types';
+
 export type PayoffStrategy = 'AVALANCHE' | 'SNOWBALL';
 export type VariableBasis = 'LAST_MONTHS' | 'CURRENT_MONTH_PACE' | 'MANUAL' | 'NONE';
 
@@ -17,10 +19,20 @@ export interface ForecastMonth {
     fixedExpense: string;
     plannedExpense: string;
     debtPayments: string;
+    /** Faturas de cartão que vencem no mês (o que ainda falta pagar) */
+    cardInvoices: string;
     variableExpense: string;
     net: string;
     endBalance: string;
     planned: { description: string; type: 'INCOME' | 'EXPENSE'; amount: string; date: string }[];
+    invoices: {
+        cardId: string;
+        cardName: string;
+        invoiceMonth: string;
+        dueDate: string;
+        status: InvoiceStatus;
+        amount: string;
+    }[];
 }
 
 export interface Forecast {
