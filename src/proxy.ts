@@ -1,0 +1,32 @@
+import { NextResponse, type NextRequest } from 'next/server';
+
+/** Telas de autenticação: abertas para quem não está logado. */
+const AUTH_ROUTES = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha'];
+/** Quem já está logado não precisa ver estas. */
+const GUEST_ONLY = ['/login', '/cadastro'];
+
+export function proxy(request: NextRequest) {
+    const { pathname, search } = request.nextUrl;
+
+    // O refresh token (7 dias) indica sessão; o access token vence em 15 min
+    // e é renovado pelo interceptor do Axios.
+    const hasSession = Boolean(request.cookies.get('cc_refresh_token')?.value);
+    const isAuthRoute = AUTH_ROUTES.includes(pathname);
+
+    if (!hasSession && !isAuthRoute) {
+        const loginUrl = new URL('/login', request.url);
+        if (pathname !== '/') loginUrl.searchParams.set('redirect', pathname + search);
+        return NextResponse.redirect(loginUrl);
+    }
+
+    if (hasSession && GUEST_ONLY.includes(pathname)) {
+        return NextResponse.redirect(new URL('/inicio', request.url));
+    }
+
+    return NextResponse.next();
+}
+
+export const config = {
+    // Tudo, menos arquivos estáticos e internos do Next
+    matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+};
