@@ -4,7 +4,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRepositories } from '@/providers/repositories.provider';
 import { getRedirectTarget } from '@/lib/auth-routing';
-import type { LoginCredentials } from '@/core/domain/auth/auth.types';
+import type {
+    AuthResponse,
+    LoginCredentials,
+    RegisterCredentials,
+} from '@/core/domain/auth/auth.types';
 
 export const ME_KEY = ['auth', 'me'] as const;
 
@@ -13,18 +17,45 @@ export function useMe() {
     return useQuery({ queryKey: ME_KEY, queryFn: () => auth.me() });
 }
 
-export function useLogin() {
-    const { auth } = useRepositories();
+/** Depois de qualquer login bem-sucedido: guarda o usuário e segue para o destino. */
+function useAfterLogin() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const queryClient = useQueryClient();
 
+    return (data: AuthResponse) => {
+        queryClient.setQueryData(ME_KEY, data.user);
+        router.replace(getRedirectTarget(searchParams));
+    };
+}
+
+export function useLogin() {
+    const { auth } = useRepositories();
+    const afterLogin = useAfterLogin();
+
     return useMutation({
         mutationFn: (credentials: LoginCredentials) => auth.login(credentials),
-        onSuccess: (data) => {
-            queryClient.setQueryData(ME_KEY, data.user);
-            router.replace(getRedirectTarget(searchParams));
-        },
+        onSuccess: afterLogin,
+    });
+}
+
+export function useRegister() {
+    const { auth } = useRepositories();
+    const afterLogin = useAfterLogin();
+
+    return useMutation({
+        mutationFn: (credentials: RegisterCredentials) => auth.register(credentials),
+        onSuccess: afterLogin,
+    });
+}
+
+export function useGoogleLogin() {
+    const { auth } = useRepositories();
+    const afterLogin = useAfterLogin();
+
+    return useMutation({
+        mutationFn: (credential: string) => auth.googleLogin(credential),
+        onSuccess: afterLogin,
     });
 }
 
@@ -39,5 +70,20 @@ export function useLogout() {
             queryClient.clear();
             router.replace('/login');
         },
+    });
+}
+
+export function useForgotPassword() {
+    const { auth } = useRepositories();
+    return useMutation({
+        mutationFn: (email: string) => auth.forgotPassword(email),
+    });
+}
+
+export function useResetPassword() {
+    const { auth } = useRepositories();
+    return useMutation({
+        mutationFn: ({ token, password }: { token: string; password: string }) =>
+            auth.resetPassword(token, password),
     });
 }

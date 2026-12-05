@@ -1,0 +1,15 @@
+export const inputClass =
+    'h-12 w-full rounded-[10px] border border-field bg-surface px-3.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-brand';
+
+export const labelClass = 'flex flex-col gap-1.5 text-sm font-medium';
+
+export const primaryButtonClass =
+    'h-[50px] rounded-xl bg-forest font-semibold text-white transition hover:bg-forest-2 disabled:opacity-50';
+
+export const errorAlertClass =
+    'rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink';
+
+export const successAlertClass =
+    'rounded-xl bg-[#e3f4ea] px-3.5 py-3 text-sm text-brand';
+
+export const linkClass = 'font-medium text-brand hover:text-forest';
