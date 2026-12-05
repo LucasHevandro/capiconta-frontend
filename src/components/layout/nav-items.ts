@@ -5,6 +5,7 @@ import {
     ListOrdered,
     PieChart,
     Repeat,
+    Settings,
     Target,
     TrendingUp,
     type LucideIcon,
@@ -26,4 +27,5 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Dívidas', icon: HandCoins, href: null },
     { label: 'Previsão', icon: TrendingUp, href: null },
     { label: 'Metas', icon: Target, href: null },
+    { label: 'Configurações', icon: Settings, href: '/configuracoes' },
 ];

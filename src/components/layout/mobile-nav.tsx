@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { HandCoins, House, ListOrdered, Plus, TrendingUp } from 'lucide-react';
+import { HandCoins, House, ListOrdered, Plus, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ITEMS = [
     { label: 'Início', icon: House, href: '/inicio' },
     { label: 'Lançamentos', icon: ListOrdered, href: '/lancamentos' },
     { label: 'Dívidas', icon: HandCoins, href: null },
-    { label: 'Previsão', icon: TrendingUp, href: null },
+    { label: 'Ajustes', icon: Settings, href: '/configuracoes' },
 ] as const;
 
 export function MobileNav() {
