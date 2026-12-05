@@ -1,0 +1,300 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { AlertTriangle, Plus } from 'lucide-react';
+import { useForecast } from '@/hooks/forecast/use-forecast';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { formatAmountInput, formatBRL, formatDayMonth, monthLabel, monthName, parseBRL } from '@/lib/format';
+import { cn, getErrorMessage } from '@/lib/utils';
+import { errorAlertClass, inputClass } from '@/lib/form-styles';
+import type { PayoffStrategy } from '@/core/domain/forecast/forecast.types';
+import { BalanceChart } from './balance-chart';
+
+const HORIZONS = [3, 6, 12] as const;
+
+const BASIS_TEXT = {
+    LAST_MONTHS: (n: number) => `média dos últimos ${n} ${n === 1 ? 'mês' : 'meses'}`,
+    CURRENT_MONTH_PACE: () => 'ritmo deste mês projetado para o mês inteiro (ainda não há meses completos)',
+    MANUAL: () => 'valor informado por você',
+    NONE: () => 'ainda não há gastos para calcular',
+};
+
+export function ForecastView() {
+    const [months, setMonths] = useState<number>(6);
+    const [variableInput, setVariableInput] = useState('');
+    const [extraInput, setExtraInput] = useState('');
+    const [strategy, setStrategy] = useState<PayoffStrategy>('AVALANCHE');
+
+    const variableValue = variableInput.trim() ? parseBRL(variableInput) : null;
+    const extraValue = extraInput.trim() ? parseBRL(extraInput) : null;
+    const params = useDebouncedValue({
+        months,
+        ...(variableValue !== null && variableValue >= 0 && { variableMonthly: variableValue }),
+        ...(extraValue !== null && extraValue > 0 && { debtExtra: extraValue, strategy }),
+    });
+
+    const query = useForecast(params);
+    const f = query.data;
+
+    const maxFlow = f ? Math.max(1, ...f.items.flatMap((i) => [Number(i.income), Number(i.expense)])) : 1;
+    const plannedItems = f?.items.flatMap((i) => i.planned.map((p) => ({ ...p, month: i.month }))) ?? [];
+    const lowestNegative = f ? Number(f.lowest.balance) < 0 : false;
+
+    return (
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+            <header className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="font-display text-[36px] font-semibold tracking-tight">Previsão</h1>
+                    <p className="text-[15px] text-muted">Quanto vai entrar, sair e sobrar nos próximos meses.</p>
+                </div>
+                <div role="group" aria-label="Período" className="flex rounded-xl bg-[#e6e4dc] p-1">
+                    {HORIZONS.map((h) => (
+                        <button
+                            key={h}
+                            type="button"
+                            aria-pressed={months === h}
+                            onClick={() => setMonths(h)}
+                            className={cn('h-10 rounded-[9px] px-3.5 text-[15px]', months === h ? 'bg-surface font-semibold text-ink' : 'text-[#4a5651] hover:text-ink')}
+                        >
+                            {h} meses
+                        </button>
+                    ))}
+                </div>
+            </header>
+
+            {query.isError && (
+                <p role="alert" className={errorAlertClass}>{getErrorMessage(query.error, 'Não foi possível calcular a previsão')}</p>
+            )}
+            {!f && query.isLoading && <p className="text-muted">Calculando…</p>}
+
+            {f && (
+                <div className={cn('flex flex-col gap-5', query.isFetching && 'opacity-70 transition-opacity')}>
+                    <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
+                        <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
+                            <div className="text-sm text-muted">Saldo hoje</div>
+                            <div className="mt-1 font-display text-[28px] font-semibold">{formatBRL(f.startingBalance)}</div>
+                        </div>
+                        <div className="rounded-2xl bg-forest px-5 py-[18px] text-white">
+                            <div className="text-sm text-[#a9bdb3]">Fim de {monthLabel(f.items.at(-1)!.month).toLowerCase()}</div>
+                            <div className={cn('mt-1 font-display text-[30px] font-semibold', Number(f.endBalance) < 0 ? 'text-[#ffb59a]' : 'text-lime')}>
+                                {formatBRL(f.endBalance)}
+                            </div>
+                            <div className="text-[13px] text-forest-ink">saldo previsto</div>
+                        </div>
+                        <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
+                            <div className="text-sm text-muted">Mês mais apertado</div>
+                            <div className={cn('mt-1 font-display text-[28px] font-semibold', lowestNegative && 'text-expense')}>
+                                {monthName(f.lowest.month)}
+                            </div>
+                            <div className={cn('text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
+                                saldo cai para {formatBRL(f.lowest.balance)}
+                            </div>
+                        </div>
+                        <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
+                            <div className="text-sm text-muted">Dívidas terminam em</div>
+                            <div className="mt-1 font-display text-[28px] font-semibold">
+                                {f.assumptions.debtsFreeMonth ? monthLabel(f.assumptions.debtsFreeMonth) : '—'}
+                            </div>
+                            <div className="text-[13px] text-muted">
+                                {f.assumptions.debtsFreeMonth
+                                    ? Number(f.assumptions.debtExtra) > 0
+                                        ? `com ${formatBRL(f.assumptions.debtExtra)} extra por mês`
+                                        : 'pagando só as parcelas'
+                                    : 'pagando só as parcelas, não quitam'}
+                            </div>
+                        </div>
+                    </section>
+
+                    {f.firstNegativeMonth && (
+                        <p className="flex items-start gap-2.5 rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink">
+                            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                            Pela previsão, o saldo fica negativo em {monthName(f.firstNegativeMonth)}. Dá para ajustar o gasto do dia a dia
+                            ou o extra das dívidas abaixo e ver o efeito na hora.
+                        </p>
+                    )}
+                    {f.warnings.map((w) => (
+                        <p key={w} className="flex items-start gap-2.5 rounded-xl bg-[#fff6dc] px-3.5 py-3 text-sm text-[#6b5200]">
+                            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                            {w}
+                        </p>
+                    ))}
+
+                    <section className="rounded-2xl border border-line bg-surface p-5">
+                        <h2 className="mb-2 font-display text-xl font-semibold">Saldo previsto</h2>
+                        <BalanceChart
+                            startingBalance={Number(f.startingBalance)}
+                            points={f.items.map((i) => ({ month: i.month, balance: Number(i.endBalance) }))}
+                        />
+                    </section>
+
+                    <div className="flex flex-wrap items-start gap-5">
+                        <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
+                            <div className="rounded-2xl border border-line bg-surface p-5">
+                                <h2 className="font-display text-xl font-semibold">Entradas e saídas por mês</h2>
+                                <div className="mt-1 mb-3 flex flex-wrap gap-x-5 text-[13px] text-muted">
+                                    <span><span className="mr-1.5 inline-block size-3 rounded-[3px] bg-income align-[-1px]" />Entradas</span>
+                                    <span><span className="mr-1.5 inline-block size-3 rounded-[3px] bg-[#e0643a] align-[-1px]" />Saídas</span>
+                                </div>
+                                <div className="flex flex-col gap-2.5">
+                                    {f.items.map((i) => (
+                                        <div key={i.month} className="grid grid-cols-[3.2em_minmax(0,1fr)_7.5em] items-center gap-3 text-sm">
+                                            <span className="font-medium">{monthName(i.month).slice(0, 3)}</span>
+                                            <span className="flex flex-col gap-[3px]">
+                                                <span className="block h-2.5 rounded-r bg-income" style={{ width: `${(Number(i.income) / maxFlow) * 100}%` }} />
+                                                <span className="block h-2.5 rounded-r bg-[#e0643a]" style={{ width: `${(Number(i.expense) / maxFlow) * 100}%` }} />
+                                            </span>
+                                            <span className={cn('text-right font-semibold whitespace-nowrap tabular-nums', Number(i.net) < 0 && 'text-expense')}>
+                                                {Number(i.net) >= 0 ? '+ ' : '− '}
+                                                {formatBRL(Math.abs(Number(i.net)))}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="mt-3 text-[13px] text-muted">
+                                    À direita, o que sobra (ou falta) em cada mês.
+                                    {f.items[0] && ' No mês atual, só entra o que ainda não aconteceu.'}
+                                </p>
+                            </div>
+
+                            <div className="rounded-2xl border border-line bg-surface p-5">
+                                <h2 className="mb-2 font-display text-xl font-semibold">Detalhe mês a mês</h2>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full min-w-[680px] border-collapse text-sm tabular-nums">
+                                        <thead>
+                                            <tr className="text-[13px] text-muted">
+                                                <th className="px-1.5 py-2 text-left font-medium">Mês</th>
+                                                <th className="px-1.5 py-2 text-right font-medium">Entradas</th>
+                                                <th className="px-1.5 py-2 text-right font-medium">Contas fixas</th>
+                                                <th className="px-1.5 py-2 text-right font-medium">Dívidas</th>
+                                                <th className="px-1.5 py-2 text-right font-medium">Dia a dia</th>
+                                                <th className="px-1.5 py-2 text-right font-medium">Previstos</th>
+                                                <th className="px-1.5 py-2 text-right font-medium">Saldo final</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {f.items.map((i) => {
+                                                const plannedNet = Number(i.plannedIncome) - Number(i.plannedExpense);
+                                                return (
+                                                    <tr key={i.month} className="border-t border-[#eeede7]">
+                                                        <td className="px-1.5 py-2 font-medium whitespace-nowrap">{monthLabel(i.month)}</td>
+                                                        <td className="px-1.5 py-2 text-right whitespace-nowrap text-income">{formatBRL(i.fixedIncome)}</td>
+                                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.fixedExpense)}</td>
+                                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.debtPayments)}</td>
+                                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.variableExpense)}</td>
+                                                        <td className={cn('px-1.5 py-2 text-right whitespace-nowrap', plannedNet > 0 && 'text-income')}>
+                                                            {plannedNet === 0 ? '—' : `${plannedNet > 0 ? '+' : '−'} ${formatBRL(Math.abs(plannedNet))}`}
+                                                        </td>
+                                                        <td className={cn('px-1.5 py-2 text-right font-semibold whitespace-nowrap', Number(i.endBalance) < 0 && 'text-expense')}>
+                                                            {formatBRL(i.endBalance)}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        <aside className="flex flex-[1_1_300px] flex-col gap-4">
+                            <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
+                                <h2 className="font-display text-xl font-semibold">Premissas</h2>
+
+                                <label className="flex flex-col gap-1.5 text-sm font-medium">
+                                    Gasto do dia a dia por mês
+                                    <input
+                                        inputMode="decimal"
+                                        value={variableInput}
+                                        onChange={(e) => setVariableInput(e.target.value)}
+                                        onBlur={() => {
+                                            const v = parseBRL(variableInput);
+                                            if (v !== null) setVariableInput(formatAmountInput(v));
+                                        }}
+                                        placeholder={formatAmountInput(f.assumptions.variableMonthly)}
+                                        className={inputClass}
+                                    />
+                                    <span className="text-[13px] font-normal text-muted">
+                                        Mercado, transporte, lazer… Padrão: {formatBRL(f.assumptions.variableMonthly)},{' '}
+                                        {BASIS_TEXT[f.assumptions.variableBasis](f.assumptions.variableBasisMonths)}.
+                                        {Number(f.assumptions.variableSpentThisMonth) > 0 &&
+                                            ` Neste mês você já gastou ${formatBRL(f.assumptions.variableSpentThisMonth)}.`}
+                                    </span>
+                                    {variableInput && (
+                                        <button type="button" onClick={() => setVariableInput('')} className="self-start text-[13px] font-medium text-brand hover:underline">
+                                            Voltar ao valor calculado
+                                        </button>
+                                    )}
+                                </label>
+
+                                <label className="flex flex-col gap-1.5 text-sm font-medium">
+                                    Extra por mês para as dívidas
+                                    <input
+                                        inputMode="decimal"
+                                        value={extraInput}
+                                        onChange={(e) => setExtraInput(e.target.value)}
+                                        onBlur={() => {
+                                            const v = parseBRL(extraInput);
+                                            if (v !== null) setExtraInput(formatAmountInput(v));
+                                        }}
+                                        placeholder="0,00"
+                                        className={inputClass}
+                                    />
+                                </label>
+                                {extraValue !== null && extraValue > 0 && (
+                                    <div role="group" aria-label="Estratégia" className="grid grid-cols-2 gap-1.5">
+                                        {(['AVALANCHE', 'SNOWBALL'] as const).map((s) => (
+                                            <button
+                                                key={s}
+                                                type="button"
+                                                aria-pressed={strategy === s}
+                                                onClick={() => setStrategy(s)}
+                                                className={cn('h-11 rounded-[10px] text-sm', strategy === s ? 'border-2 border-forest bg-[#eef3f0] font-semibold' : 'border border-field')}
+                                            >
+                                                {s === 'AVALANCHE' ? 'Juros maiores primeiro' : 'Menor saldo primeiro'}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                <Link href="/dividas" className="text-[13px] font-medium text-brand hover:underline">
+                                    Ver o plano de quitação completo em Dívidas
+                                </Link>
+                            </section>
+
+                            <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5">
+                                <h2 className="font-display text-xl font-semibold">Valores previstos</h2>
+                                {plannedItems.length === 0 ? (
+                                    <p className="text-sm text-muted">
+                                        Nenhum. Para prever um IPVA, 13º ou PLR, crie um lançamento com a data futura e desmarque "já pago".
+                                    </p>
+                                ) : (
+                                    <ul className="text-sm">
+                                        {plannedItems.map((p, idx) => (
+                                            <li key={`${p.date}-${idx}`} className="flex justify-between gap-3 border-t border-[#eeede7] py-2 first:border-t-0">
+                                                <span>
+                                                    {p.description}
+                                                    <span className="block text-[13px] text-muted">{formatDayMonth(p.date)}</span>
+                                                </span>
+                                                <span className={cn('font-medium whitespace-nowrap tabular-nums', p.type === 'INCOME' ? 'text-income' : 'text-expense')}>
+                                                    {p.type === 'INCOME' ? '+ ' : '− '}
+                                                    {formatBRL(p.amount)}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                <Link
+                                    href="/lancamentos?novo=1"
+                                    className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-field font-medium hover:border-forest"
+                                >
+                                    <Plus className="size-4" aria-hidden />
+                                    Adicionar valor previsto
+                                </Link>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+            )}
+        </main>
+    );
+}

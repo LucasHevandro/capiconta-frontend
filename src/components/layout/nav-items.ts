@@ -25,7 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Cartões', icon: CreditCard, href: null },
     { label: 'Orçamento', icon: PieChart, href: null },
     { label: 'Dívidas', icon: HandCoins, href: '/dividas' },
-    { label: 'Previsão', icon: TrendingUp, href: null },
+    { label: 'Previsão', icon: TrendingUp, href: '/previsao' },
     { label: 'Metas', icon: Target, href: null },
     { label: 'Configurações', icon: Settings, href: '/configuracoes' },
 ];
