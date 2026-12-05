@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { MonthSwitcher } from '@/components/ui/month-switcher';
 import { useTransactions, useMonthSummary } from '@/hooks/transactions/use-transactions';
 import { useCategories } from '@/hooks/categories/use-categories';
@@ -11,6 +11,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { currentMonth, formatBRL, formatDayMonth, isValidMonth, monthName } from '@/lib/format';
 import { getErrorMessage, cn } from '@/lib/utils';
 import type { Transaction, TransactionType } from '@/core/domain/transaction/transaction.types';
+import { TransactionFormDialog } from './transaction-form-dialog';
 
 const TYPE_FILTERS: { value: TransactionType | 'ALL'; label: string }[] = [
     { value: 'ALL', label: 'Todos' },
@@ -19,8 +20,9 @@ const TYPE_FILTERS: { value: TransactionType | 'ALL'; label: string }[] = [
     { value: 'TRANSFER', label: 'Transferências' },
 ];
 
-const selectClass =
-    'h-11 rounded-[10px] border border-field bg-surface px-2.5 text-base';
+const selectClass = 'h-11 rounded-[10px] border border-field bg-surface px-2.5 text-base';
+
+type DialogState = { open: false } | { open: true; transaction: Transaction | null };
 
 function amountLabel(t: Transaction) {
     if (t.type === 'INCOME') return `+ ${formatBRL(t.amount)}`;
@@ -41,6 +43,7 @@ export function TransactionsView() {
     const [accountId, setAccountId] = useState('');
     const [searchInput, setSearchInput] = useState('');
     const search = useDebouncedValue(searchInput.trim());
+    const [dialog, setDialog] = useState<DialogState>({ open: false });
 
     const transactions = useTransactions({
         month,
@@ -54,11 +57,21 @@ export function TransactionsView() {
     const categories = useCategories();
     const accounts = useAccounts();
 
-    function setMonth(next: string) {
+    function replaceParams(change: (params: URLSearchParams) => void) {
         const params = new URLSearchParams(searchParams);
-        params.set('mes', next);
-        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        change(params);
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     }
+
+    // "+" da barra do celular chega como ?novo=1: abre o formulário e limpa a URL
+    const openNewFromUrl = searchParams.get('novo') === '1';
+    useEffect(() => {
+        if (!openNewFromUrl) return;
+        setDialog({ open: true, transaction: null });
+        replaceParams((p) => p.delete('novo'));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [openNewFromUrl]);
 
     const hasFilters = type !== 'ALL' || categoryId || accountId || search;
     const page = transactions.data;
@@ -66,10 +79,18 @@ export function TransactionsView() {
     return (
         <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
             <header className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="font-display text-[36px] font-semibold tracking-tight">
-                    Lançamentos
-                </h1>
-                <MonthSwitcher month={month} onChange={setMonth} />
+                <h1 className="font-display text-[36px] font-semibold tracking-tight">Lançamentos</h1>
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <MonthSwitcher month={month} onChange={(m) => replaceParams((p) => p.set('mes', m))} />
+                    <button
+                        type="button"
+                        onClick={() => setDialog({ open: true, transaction: null })}
+                        className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                    >
+                        <Plus className="size-5" aria-hidden />
+                        Novo lançamento
+                    </button>
+                </div>
             </header>
 
             {/* Filtros */}
@@ -83,9 +104,7 @@ export function TransactionsView() {
                             onClick={() => setType(f.value)}
                             className={cn(
                                 'h-10 rounded-[9px] px-3.5 text-[15px]',
-                                type === f.value
-                                    ? 'bg-surface font-semibold text-ink'
-                                    : 'text-[#4a5651] hover:text-ink',
+                                type === f.value ? 'bg-surface font-semibold text-ink' : 'text-[#4a5651] hover:text-ink',
                             )}
                         >
                             {f.label}
@@ -163,11 +182,18 @@ export function TransactionsView() {
                 ) : transactions.isLoading ? (
                     <p className="py-8 text-center text-muted">Carregando…</p>
                 ) : page && page.items.length === 0 ? (
-                    <p className="py-10 text-center text-muted">
-                        {hasFilters
-                            ? 'Nenhum lançamento com esses filtros.'
-                            : `Nenhum lançamento em ${monthName(month)}.`}
-                    </p>
+                    <div className="flex flex-col items-center gap-3 py-10 text-center text-muted">
+                        {hasFilters ? 'Nenhum lançamento com esses filtros.' : `Nenhum lançamento em ${monthName(month)}.`}
+                        {!hasFilters && (
+                            <button
+                                type="button"
+                                onClick={() => setDialog({ open: true, transaction: null })}
+                                className="font-medium text-brand hover:text-forest"
+                            >
+                                Lançar o primeiro
+                            </button>
+                        )}
+                    </div>
                 ) : (
                     <table className={cn('w-full min-w-[620px] border-collapse text-[15px]', transactions.isFetching && 'opacity-60')}>
                         <thead>
@@ -184,7 +210,13 @@ export function TransactionsView() {
                                 <tr key={t.id} className="border-t border-[#eeede7]">
                                     <td className="px-1.5 py-[11px] whitespace-nowrap text-muted">{formatDayMonth(t.date)}</td>
                                     <td className="px-1.5 py-[11px]">
-                                        {t.description}
+                                        <button
+                                            type="button"
+                                            onClick={() => setDialog({ open: true, transaction: t })}
+                                            className="text-left hover:text-brand hover:underline"
+                                        >
+                                            {t.description}
+                                        </button>
                                         {(!t.paid || t.isDebtPayment || t.recurrenceId) && (
                                             <span className="block text-[13px] text-muted">
                                                 {[
@@ -200,11 +232,7 @@ export function TransactionsView() {
                                     <td className="px-1.5 py-[11px]">
                                         {t.category ? (
                                             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#efeee7] px-2.5 py-[3px] text-[13px] whitespace-nowrap">
-                                                <span
-                                                    className="size-2 rounded-full"
-                                                    style={{ background: t.category.color ?? '#9aa39f' }}
-                                                    aria-hidden
-                                                />
+                                                <span className="size-2 rounded-full" style={{ background: t.category.color ?? '#9aa39f' }} aria-hidden />
                                                 {t.category.name}
                                             </span>
                                         ) : (
@@ -212,9 +240,7 @@ export function TransactionsView() {
                                         )}
                                     </td>
                                     <td className="px-1.5 py-[11px] whitespace-nowrap text-muted">
-                                        {t.destinationAccount
-                                            ? `${t.account.name} → ${t.destinationAccount.name}`
-                                            : t.account.name}
+                                        {t.destinationAccount ? `${t.account.name} → ${t.destinationAccount.name}` : t.account.name}
                                     </td>
                                     <td
                                         className={cn(
@@ -236,6 +262,15 @@ export function TransactionsView() {
                 <p className="text-sm text-muted">
                     Mostrando {page.items.length} de {page.total}. A paginação entra numa próxima etapa.
                 </p>
+            )}
+
+            {dialog.open && (
+                <TransactionFormDialog
+                    key={dialog.transaction?.id ?? 'new'}
+                    open
+                    transaction={dialog.transaction}
+                    onClose={() => setDialog({ open: false })}
+                />
             )}
         </main>
     );

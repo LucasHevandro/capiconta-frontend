@@ -8,6 +8,34 @@ export function formatBRL(value: string | number): string {
     return brl.format(Number(value));
 }
 
+/** Valor para preencher um campo de edição: "1234.5" → "1.234,50" */
+export function formatAmountInput(value: string | number): string {
+    return Number(value).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+}
+
+/**
+ * Lê valores digitados no jeito brasileiro: "312,40", "1.234,56", "R$ 50", "1234.56".
+ * Devolve null se não for um número.
+ */
+export function parseBRL(input: string): number | null {
+    let s = input.replace(/[R$\s]/g, '');
+    if (!s) return null;
+
+    if (s.includes(',')) {
+        // vírgula é o decimal; pontos são milhar
+        s = s.replace(/\./g, '').replace(',', '.');
+    } else if ((s.match(/\./g) ?? []).length > 1 || /\.\d{3}$/.test(s)) {
+        // "1.234" ou "1.234.567": pontos de milhar
+        s = s.replace(/\./g, '');
+    }
+
+    const value = Number(s);
+    return Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
+}
+
 const MONTHS = [
     'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
     'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',

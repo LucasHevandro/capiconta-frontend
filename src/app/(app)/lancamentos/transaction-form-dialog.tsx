@@ -1,0 +1,390 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { Dialog } from '@/components/ui/dialog';
+import { useAccounts } from '@/hooks/accounts/use-accounts';
+import { useCategories } from '@/hooks/categories/use-categories';
+import {
+    useCreateTransaction,
+    useDeleteTransaction,
+    useUpdateTransaction,
+} from '@/hooks/transactions/use-transactions';
+import { formatAmountInput, parseBRL, todayISO } from '@/lib/format';
+import { cn, getErrorMessage } from '@/lib/utils';
+import {
+    errorAlertClass,
+    inputClass,
+    labelClass,
+    primaryButtonClass,
+} from '@/lib/form-styles';
+import type {
+    Transaction,
+    TransactionInput,
+    TransactionType,
+} from '@/core/domain/transaction/transaction.types';
+
+const TYPES: { value: TransactionType; label: string; active: string }[] = [
+    { value: 'EXPENSE', label: 'Saída', active: 'border-2 border-expense bg-[#fceee8] text-[#8a3412]' },
+    { value: 'INCOME', label: 'Entrada', active: 'border-2 border-income bg-[#e8f0fc] text-[#1a4fa8]' },
+    { value: 'TRANSFER', label: 'Transferência', active: 'border-2 border-forest bg-[#eef3f0] text-forest' },
+];
+
+const selectClass = cn(inputClass, 'px-2');
+
+interface Props {
+    open: boolean;
+    /** null = novo lançamento */
+    transaction: Transaction | null;
+    onClose: () => void;
+}
+
+export function TransactionFormDialog({ open, transaction, onClose }: Props) {
+    const isEdit = transaction !== null;
+    const readOnly = transaction?.isDebtPayment ?? false;
+
+    const [type, setType] = useState<TransactionType>(transaction?.type ?? 'EXPENSE');
+    const [amount, setAmount] = useState(transaction ? formatAmountInput(transaction.amount) : '');
+    const [description, setDescription] = useState(transaction?.description ?? '');
+    const [date, setDate] = useState(transaction?.date ?? todayISO());
+    const [accountId, setAccountId] = useState(transaction?.account.id ?? '');
+    const [destinationAccountId, setDestinationAccountId] = useState(
+        transaction?.destinationAccount?.id ?? '',
+    );
+    const [categoryId, setCategoryId] = useState(transaction?.category?.id ?? '');
+    const [paid, setPaid] = useState(transaction?.paid ?? true);
+    const [notes, setNotes] = useState(transaction?.notes ?? '');
+    const [formError, setFormError] = useState<string | null>(null);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [savedCount, setSavedCount] = useState(0);
+
+    const kind = type === 'INCOME' ? 'INCOME' : 'EXPENSE';
+    const accounts = useAccounts(true);
+    const categories = useCategories(kind);
+
+    const create = useCreateTransaction();
+    const update = useUpdateTransaction();
+    const remove = useDeleteTransaction();
+    const saving = create.isPending || update.isPending;
+
+    // Contas ativas + a conta arquivada que o lançamento editado já usa
+    const accountOptions =
+        accounts.data?.filter(
+            (a) =>
+                !a.archived ||
+                a.id === transaction?.account.id ||
+                a.id === transaction?.destinationAccount?.id,
+        ) ?? [];
+    const effectiveAccountId = accountId || accountOptions[0]?.id || '';
+
+    // Categorias ativas do tipo + a categoria arquivada que o lançamento editado já usa
+    const categoryOptions = [...(categories.data ?? [])];
+    if (
+        transaction?.category &&
+        transaction.category.kind === kind &&
+        !categoryOptions.some((c) => c.id === transaction.category!.id)
+    ) {
+        categoryOptions.unshift({
+            ...transaction.category,
+            icon: null,
+            archived: true,
+            createdAt: '',
+            transactionCount: 0,
+        });
+    }
+
+    function changeType(next: TransactionType) {
+        const nextKind = next === 'INCOME' ? 'INCOME' : 'EXPENSE';
+        if (nextKind !== kind) setCategoryId('');
+        setType(next);
+        setFormError(null);
+    }
+
+    function buildInput(): TransactionInput | null {
+        const value = parseBRL(amount);
+        if (value === null || value <= 0) {
+            setFormError('Informe um valor maior que zero.');
+            return null;
+        }
+        if (!description.trim()) {
+            setFormError('Informe uma descrição.');
+            return null;
+        }
+        if (!effectiveAccountId) {
+            setFormError('Escolha a conta.');
+            return null;
+        }
+        if (type === 'TRANSFER') {
+            if (!destinationAccountId) {
+                setFormError('Escolha a conta de destino.');
+                return null;
+            }
+            if (destinationAccountId === effectiveAccountId) {
+                setFormError('A conta de destino precisa ser diferente da de origem.');
+                return null;
+            }
+        } else if (!categoryId) {
+            setFormError('Escolha uma categoria.');
+            return null;
+        }
+
+        setFormError(null);
+        return {
+            type,
+            amount: value,
+            description: description.trim(),
+            date,
+            paid,
+            notes: notes.trim() || null,
+            accountId: effectiveAccountId,
+            destinationAccountId: type === 'TRANSFER' ? destinationAccountId : null,
+            categoryId: type === 'TRANSFER' ? null : categoryId,
+        };
+    }
+
+    function handleSubmit(event: FormEvent<HTMLFormElement>, keepOpen = false) {
+        event.preventDefault();
+        const input = buildInput();
+        if (!input) return;
+
+        if (isEdit) {
+            update.mutate({ id: transaction.id, input }, { onSuccess: onClose });
+            return;
+        }
+
+        create.mutate(input, {
+            onSuccess: () => {
+                if (!keepOpen) return onClose();
+                // Mantém tipo, data, conta e categoria para o próximo
+                setAmount('');
+                setDescription('');
+                setNotes('');
+                setSavedCount((n) => n + 1);
+                document.getElementById('tx-amount')?.focus();
+            },
+        });
+    }
+
+    const mutationError = create.error ?? update.error ?? remove.error;
+    const paidLabel =
+        type === 'INCOME' ? 'Já recebido' : type === 'TRANSFER' ? 'Já realizada' : 'Já pago';
+
+    return (
+        <Dialog
+            open={open}
+            title={isEdit ? 'Editar lançamento' : 'Novo lançamento'}
+            onClose={onClose}
+        >
+            {readOnly && (
+                <p className="mb-4 rounded-xl bg-[#f1f8de] px-3.5 py-3 text-sm text-[#2f4a12]">
+                    Este lançamento é um pagamento de dívida. Para alterar ou estornar, use a tela de Dívidas.
+                </p>
+            )}
+
+            <form onSubmit={(e) => handleSubmit(e)} noValidate>
+                <fieldset disabled={readOnly || saving} className="flex flex-col gap-3.5">
+                    <div role="group" aria-label="Tipo de lançamento" className="grid grid-cols-3 gap-1.5">
+                        {TYPES.map((t) => (
+                            <button
+                                key={t.value}
+                                type="button"
+                                aria-pressed={type === t.value}
+                                onClick={() => changeType(t.value)}
+                                className={cn(
+                                    'h-11 rounded-[10px] text-sm',
+                                    type === t.value ? `font-semibold ${t.active}` : 'border border-field bg-surface',
+                                )}
+                            >
+                                {t.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <label className={labelClass}>
+                        Valor
+                        <input
+                            id="tx-amount"
+                            data-autofocus
+                            inputMode="decimal"
+                            autoComplete="off"
+                            value={amount}
+                            onChange={(e) => setAmount(e.target.value)}
+                            onBlur={() => {
+                                const value = parseBRL(amount);
+                                if (value !== null) setAmount(formatAmountInput(value));
+                            }}
+                            placeholder="0,00"
+                            className={cn(inputClass, 'h-14 font-display text-[26px]')}
+                        />
+                    </label>
+
+                    <label className={labelClass}>
+                        Descrição
+                        <input
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            placeholder={type === 'INCOME' ? 'Ex.: Salário' : type === 'TRANSFER' ? 'Ex.: Reserva' : 'Ex.: Mercado'}
+                            maxLength={120}
+                            className={inputClass}
+                        />
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <label className={labelClass}>
+                            Data
+                            <input
+                                type="date"
+                                value={date}
+                                onChange={(e) => setDate(e.target.value)}
+                                className={inputClass}
+                            />
+                        </label>
+
+                        {type !== 'TRANSFER' ? (
+                            <label className={labelClass}>
+                                Categoria
+                                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={selectClass}>
+                                    <option value="">Escolha…</option>
+                                    {categoryOptions.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.name}
+                                            {c.archived ? ' (arquivada)' : ''}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        ) : (
+                            <span />
+                        )}
+                    </div>
+
+                    <div className={cn('grid gap-2.5', type === 'TRANSFER' && 'grid-cols-2')}>
+                        <label className={labelClass}>
+                            {type === 'TRANSFER' ? 'De' : type === 'INCOME' ? 'Recebido em' : 'Pago com'}
+                            <select
+                                value={effectiveAccountId}
+                                onChange={(e) => setAccountId(e.target.value)}
+                                className={selectClass}
+                            >
+                                {accountOptions.map((a) => (
+                                    <option key={a.id} value={a.id}>
+                                        {a.name}
+                                        {a.archived ? ' (arquivada)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        {type === 'TRANSFER' && (
+                            <label className={labelClass}>
+                                Para
+                                <select
+                                    value={destinationAccountId}
+                                    onChange={(e) => setDestinationAccountId(e.target.value)}
+                                    className={selectClass}
+                                >
+                                    <option value="">Escolha…</option>
+                                    {accountOptions
+                                        .filter((a) => a.id !== effectiveAccountId)
+                                        .map((a) => (
+                                            <option key={a.id} value={a.id}>
+                                                {a.name}
+                                            </option>
+                                        ))}
+                                </select>
+                            </label>
+                        )}
+                    </div>
+
+                    <label className="flex min-h-11 items-center gap-2.5 text-[15px]">
+                        <input
+                            type="checkbox"
+                            checked={paid}
+                            onChange={(e) => setPaid(e.target.checked)}
+                            className="size-5 accent-brand"
+                        />
+                        {paidLabel}
+                        {!paid && (
+                            <span className="text-[13px] text-muted">
+                                (fica como previsto e não mexe no saldo)
+                            </span>
+                        )}
+                    </label>
+
+                    <label className={labelClass}>
+                        Observação <span className="font-normal text-muted">(opcional)</span>
+                        <textarea
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                            rows={2}
+                            maxLength={500}
+                            className="w-full rounded-[10px] border border-field bg-surface px-3.5 py-2.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        />
+                    </label>
+
+                    {(formError || mutationError) && (
+                        <p role="alert" className={errorAlertClass}>
+                            {formError ?? getErrorMessage(mutationError, 'Não foi possível salvar')}
+                        </p>
+                    )}
+
+                    {savedCount > 0 && !isEdit && (
+                        <p role="status" className="text-sm text-brand">
+                            {savedCount === 1 ? '1 lançamento salvo.' : `${savedCount} lançamentos salvos.`}
+                        </p>
+                    )}
+                </fieldset>
+
+                {!readOnly && (
+                    <div className="mt-5 flex flex-col gap-2">
+                        <button type="submit" disabled={saving} className={primaryButtonClass}>
+                            {saving ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Salvar'}
+                        </button>
+
+                        {!isEdit && (
+                            <button
+                                type="button"
+                                disabled={saving}
+                                onClick={(e) =>
+                                    handleSubmit(e as unknown as FormEvent<HTMLFormElement>, true)
+                                }
+                                className="h-11 rounded-xl border border-field font-medium hover:border-forest disabled:opacity-50"
+                            >
+                                Salvar e lançar outro
+                            </button>
+                        )}
+
+                        {isEdit &&
+                            (confirmDelete ? (
+                                <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-bg p-3 text-sm text-danger-ink">
+                                    <span className="flex-1">Excluir este lançamento? Não dá para desfazer.</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setConfirmDelete(false)}
+                                        className="h-10 rounded-lg px-3 hover:bg-white/60"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={remove.isPending}
+                                        onClick={() => remove.mutate(transaction.id, { onSuccess: onClose })}
+                                        className="h-10 rounded-lg bg-expense px-3 font-semibold text-white disabled:opacity-50"
+                                    >
+                                        {remove.isPending ? 'Excluindo…' : 'Excluir'}
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => setConfirmDelete(true)}
+                                    className="h-11 rounded-xl font-medium text-expense hover:bg-danger-bg"
+                                >
+                                    Excluir lançamento
+                                </button>
+                            ))}
+                    </div>
+                )}
+            </form>
+        </Dialog>
+    );
+}
