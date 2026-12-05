@@ -1,6 +1,16 @@
+import type { AccountType } from '../account/account.types';
 import type { CategoryKind } from '../category/category.types';
 
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
+
+/** one = só este lançamento; group = todas as parcelas da compra */
+export type TransactionScope = 'one' | 'group';
+
+export interface TransactionInstallment {
+    groupId: string;
+    number: number;
+    total: number;
+}
 
 export interface Transaction {
     id: string;
@@ -10,11 +20,14 @@ export interface Transaction {
     date: string; // AAAA-MM-DD
     paid: boolean;
     notes: string | null;
-    account: { id: string; name: string };
-    destinationAccount: { id: string; name: string } | null;
+    account: { id: string; name: string; type: AccountType };
+    destinationAccount: { id: string; name: string; type: AccountType } | null;
     category: { id: string; name: string; kind: CategoryKind; color: string | null } | null;
     recurrenceId: string | null;
     referenceMonth: string | null;
+    /** Cartão: fatura (mês do vencimento) a que pertence */
+    invoiceMonth: string | null;
+    installment: TransactionInstallment | null;
     isDebtPayment: boolean;
     createdAt: string;
 }
@@ -54,6 +67,7 @@ export interface MonthSummary {
 
 export interface TransactionInput {
     type: TransactionType;
+    /** Em compra parcelada, o valor TOTAL */
     amount: number;
     description: string;
     date: string;
@@ -62,4 +76,10 @@ export interface TransactionInput {
     accountId: string;
     destinationAccountId?: string | null;
     categoryId?: string | null;
+    /** Só na criação de compra no cartão */
+    installments?: number;
+    /** Parcelas que já passaram antes de usar o app */
+    paidInstallments?: number;
+    /** Força a fatura (AAAA-MM). Padrão: calculada pela data. */
+    invoiceMonth?: string | null;
 }

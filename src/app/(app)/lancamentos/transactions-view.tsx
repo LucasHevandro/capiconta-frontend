@@ -217,17 +217,23 @@ export function TransactionsView() {
                                         >
                                             {t.description}
                                         </button>
-                                        {(!t.paid || t.isDebtPayment || t.recurrenceId) && (
-                                            <span className="block text-[13px] text-muted">
-                                                {[
-                                                    !t.paid && (t.type === 'INCOME' ? 'A receber' : 'A pagar'),
-                                                    t.recurrenceId && 'Conta fixa',
-                                                    t.isDebtPayment && 'Pagamento de dívida',
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ')}
-                                            </span>
-                                        )}
+                                        {(() => {
+                                            const tags = [
+                                                !t.paid && (t.type === 'INCOME' ? 'A receber' : 'A pagar'),
+                                                t.installment && `Parcela ${t.installment.number}/${t.installment.total}`,
+                                                t.invoiceMonth &&
+                                                t.type !== 'TRANSFER' &&
+                                                `Fatura de ${monthName(t.invoiceMonth)}`,
+                                                t.type === 'TRANSFER' &&
+                                                t.destinationAccount?.type === 'CREDIT_CARD' &&
+                                                'Pagamento de fatura',
+                                                t.recurrenceId && 'Conta fixa',
+                                                t.isDebtPayment && 'Pagamento de dívida',
+                                            ].filter(Boolean);
+                                            return tags.length > 0 ? (
+                                                <span className="block text-[13px] text-muted">{tags.join(' · ')}</span>
+                                            ) : null;
+                                        })()}
                                     </td>
                                     <td className="px-1.5 py-[11px]">
                                         {t.category ? (

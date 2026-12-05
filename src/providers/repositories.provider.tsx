@@ -7,6 +7,7 @@ import { HttpCategoryRepository } from '@/infrastructure/repositories/category.r
 import { HttpTransactionRepository } from '@/infrastructure/repositories/transaction.repository';
 import { HttpRecurrenceRepository } from '@/infrastructure/repositories/recurrence.repository';
 import { HttpDebtRepository } from '@/infrastructure/repositories/debt.repository';
+import { HttpCardRepository } from '@/infrastructure/repositories/card.repository';
 import {
     HttpForecastRepository,
     type IForecastRepository,
@@ -21,6 +22,7 @@ import type { ICategoryRepository } from '@/core/domain/category/category.reposi
 import type { ITransactionRepository } from '@/core/domain/transaction/transaction.repository.interface';
 import type { IRecurrenceRepository } from '@/core/domain/recurrence/recurrence.repository.interface';
 import type { IDebtRepository } from '@/core/domain/debt/debt.repository.interface';
+import type { ICardRepository } from '@/core/domain/card/card.repository.interface';
 
 interface Repositories {
     auth: IAuthRepository;
@@ -31,6 +33,7 @@ interface Repositories {
     debt: IDebtRepository;
     forecast: IForecastRepository;
     payoffPlan: IPayoffPlanRepository;
+    card: ICardRepository;
 }
 
 const repositories: Repositories = {
@@ -42,6 +45,7 @@ const repositories: Repositories = {
     debt: new HttpDebtRepository(),
     forecast: new HttpForecastRepository(),
     payoffPlan: new HttpPayoffPlanRepository(),
+    card: new HttpCardRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);

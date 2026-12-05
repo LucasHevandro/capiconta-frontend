@@ -14,8 +14,10 @@ import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/lib/form-styles';
 import {
     ACCOUNT_TYPE_LABEL,
+    MONEY_ACCOUNT_TYPES,
+    isCardAccount,
     type Account,
-    type AccountType,
+    type MoneyAccountType,
 } from '@/core/domain/account/account.types';
 
 type Editing = { account: Account | null } | null;
@@ -24,8 +26,10 @@ export function AccountsSection() {
     const accounts = useAccounts(true);
     const [editing, setEditing] = useState<Editing>(null);
 
-    const active = accounts.data?.filter((a) => !a.archived) ?? [];
-    const archived = accounts.data?.filter((a) => a.archived) ?? [];
+    // Cartões têm tela própria (Cartões)
+    const moneyAccounts = accounts.data?.filter((a) => !isCardAccount(a)) ?? [];
+    const active = moneyAccounts.filter((a) => !a.archived);
+    const archived = moneyAccounts.filter((a) => a.archived);
     const total = active.reduce((sum, a) => sum + Number(a.balance), 0);
 
     return (
@@ -34,6 +38,7 @@ export function AccountsSection() {
                 <p className="text-[15px] text-muted">
                     Saldo somado das contas ativas:{' '}
                     <b className="font-semibold text-ink">{formatBRL(total)}</b>
+                    <span className="block text-[13px]">Cartões de crédito ficam na tela Cartões.</span>
                 </p>
                 <button
                     type="button"
@@ -105,7 +110,9 @@ function AccountRow({ account, onEdit }: { account: Account; onEdit: () => void 
 function AccountDialog({ account, onClose }: { account: Account | null; onClose: () => void }) {
     const isEdit = account !== null;
     const [name, setName] = useState(account?.name ?? '');
-    const [type, setType] = useState<AccountType>(account?.type ?? 'CHECKING');
+    const [type, setType] = useState<MoneyAccountType>(
+        account && !isCardAccount(account) ? (account.type as MoneyAccountType) : 'CHECKING',
+    );
     const [initialBalance, setInitialBalance] = useState(
         account ? formatAmountInput(account.initialBalance) : '',
     );
@@ -151,12 +158,12 @@ function AccountDialog({ account, onClose }: { account: Account | null; onClose:
                         Tipo
                         <select
                             value={type}
-                            onChange={(e) => setType(e.target.value as AccountType)}
+                            onChange={(e) => setType(e.target.value as MoneyAccountType)}
                             className={cn(inputClass, 'px-2')}
                         >
-                            {Object.entries(ACCOUNT_TYPE_LABEL).map(([value, label]) => (
+                            {MONEY_ACCOUNT_TYPES.map((value) => (
                                 <option key={value} value={value}>
-                                    {label}
+                                    {ACCOUNT_TYPE_LABEL[value]}
                                 </option>
                             ))}
                         </select>

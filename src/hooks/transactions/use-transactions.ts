@@ -12,6 +12,7 @@ import { categoryKeys } from '@/hooks/categories/use-categories';
 import type {
     TransactionFilters,
     TransactionInput,
+    TransactionScope,
 } from '@/core/domain/transaction/transaction.types';
 
 export const transactionKeys = {
@@ -39,7 +40,7 @@ export function useMonthSummary(month: string) {
 }
 
 /** Lançamento mexe em saldos e contagens: atualiza tudo que depende dele. */
-function useInvalidateFinance() {
+export function useInvalidateFinance() {
     const queryClient = useQueryClient();
     return () =>
         Promise.all([
@@ -62,8 +63,15 @@ export function useUpdateTransaction() {
     const { transaction } = useRepositories();
     const invalidate = useInvalidateFinance();
     return useMutation({
-        mutationFn: ({ id, input }: { id: string; input: Partial<TransactionInput> }) =>
-            transaction.update(id, input),
+        mutationFn: ({
+            id,
+            input,
+            scope,
+        }: {
+            id: string;
+            input: Partial<TransactionInput>;
+            scope?: TransactionScope;
+        }) => transaction.update(id, input, scope),
         onSuccess: invalidate,
     });
 }
@@ -72,7 +80,8 @@ export function useDeleteTransaction() {
     const { transaction } = useRepositories();
     const invalidate = useInvalidateFinance();
     return useMutation({
-        mutationFn: (id: string) => transaction.remove(id),
+        mutationFn: ({ id, scope }: { id: string; scope?: TransactionScope }) =>
+            transaction.remove(id, scope),
         onSuccess: invalidate,
     });
 }

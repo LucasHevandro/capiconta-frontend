@@ -3,13 +3,23 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
+import { useCards } from '@/hooks/cards/use-cards';
 import { useCategories } from '@/hooks/categories/use-categories';
 import {
     useCreateTransaction,
     useDeleteTransaction,
     useUpdateTransaction,
 } from '@/hooks/transactions/use-transactions';
-import { formatAmountInput, parseBRL, todayISO } from '@/lib/format';
+import {
+    formatAmountInput,
+    formatBRL,
+    formatDayMonth,
+    monthLabel,
+    parseBRL,
+    shiftMonth,
+    todayISO,
+} from '@/lib/format';
+import { dayInMonth, dueDateForInvoice, invoiceMonthFor, splitInstallments } from '@/lib/card-invoice';
 import { cn, getErrorMessage } from '@/lib/utils';
 import {
     errorAlertClass,
@@ -17,9 +27,11 @@ import {
     labelClass,
     primaryButtonClass,
 } from '@/lib/form-styles';
+import { isCardAccount, type Account } from '@/core/domain/account/account.types';
 import type {
     Transaction,
     TransactionInput,
+    TransactionScope,
     TransactionType,
 } from '@/core/domain/transaction/transaction.types';
 
@@ -29,6 +41,8 @@ const TYPES: { value: TransactionType; label: string; active: string }[] = [
     { value: 'TRANSFER', label: 'Transferência', active: 'border-2 border-forest bg-[#eef3f0] text-forest' },
 ];
 
+const INSTALLMENT_OPTIONS = Array.from({ length: 24 }, (_, i) => i + 1);
+
 const selectClass = cn(inputClass, 'px-2');
 
 interface Props {
@@ -36,29 +50,59 @@ interface Props {
     /** null = novo lançamento */
     transaction: Transaction | null;
     onClose: () => void;
+    /** Conta ou cartão já escolhido ao abrir (ex.: "Nova compra" na tela Cartões) */
+    defaultAccountId?: string;
 }
 
-export function TransactionFormDialog({ open, transaction, onClose }: Props) {
+/** Soma meses a uma data mantendo o dia: ("2027-01-31", 1) → "2027-02-28" */
+function shiftDate(date: string, months: number) {
+    return dayInMonth(shiftMonth(date.slice(0, 7), months), Number(date.slice(8, 10)));
+}
+
+function AccountOptions({ accounts }: { accounts: Account[] }) {
+    const money = accounts.filter((a) => !isCardAccount(a));
+    const cards = accounts.filter((a) => isCardAccount(a));
+    const option = (a: Account) => (
+        <option key={a.id} value={a.id}>
+            {a.name}
+            {a.archived ? ' (arquivada)' : ''}
+        </option>
+    );
+    if (cards.length === 0) return <>{money.map(option)}</>;
+    return (
+        <>
+            {money.length > 0 && <optgroup label="Contas">{money.map(option)}</optgroup>}
+            <optgroup label="Cartões">{cards.map(option)}</optgroup>
+        </>
+    );
+}
+
+export function TransactionFormDialog({ open, transaction, onClose, defaultAccountId }: Props) {
     const isEdit = transaction !== null;
     const readOnly = transaction?.isDebtPayment ?? false;
+    const installment = transaction?.installment ?? null;
 
     const [type, setType] = useState<TransactionType>(transaction?.type ?? 'EXPENSE');
     const [amount, setAmount] = useState(transaction ? formatAmountInput(transaction.amount) : '');
     const [description, setDescription] = useState(transaction?.description ?? '');
     const [date, setDate] = useState(transaction?.date ?? todayISO());
-    const [accountId, setAccountId] = useState(transaction?.account.id ?? '');
+    const [accountId, setAccountId] = useState(transaction?.account.id ?? defaultAccountId ?? '');
     const [destinationAccountId, setDestinationAccountId] = useState(
         transaction?.destinationAccount?.id ?? '',
     );
     const [categoryId, setCategoryId] = useState(transaction?.category?.id ?? '');
     const [paid, setPaid] = useState(transaction?.paid ?? true);
     const [notes, setNotes] = useState(transaction?.notes ?? '');
+    const [installments, setInstallments] = useState(1);
+    const [paidInstallments, setPaidInstallments] = useState(0);
+    const [applyToGroup, setApplyToGroup] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [savedCount, setSavedCount] = useState(0);
 
     const kind = type === 'INCOME' ? 'INCOME' : 'EXPENSE';
     const accounts = useAccounts(true);
+    const cards = useCards(true);
     const categories = useCategories(kind);
 
     const create = useCreateTransaction();
@@ -74,7 +118,19 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                 a.id === transaction?.account.id ||
                 a.id === transaction?.destinationAccount?.id,
         ) ?? [];
-    const effectiveAccountId = accountId || accountOptions[0]?.id || '';
+    // Cartão não é origem de transferência (pagar fatura = transferir da conta PARA o cartão)
+    const originOptions =
+        type === 'TRANSFER' ? accountOptions.filter((a) => !isCardAccount(a)) : accountOptions;
+    const effectiveAccountId = originOptions.some((a) => a.id === accountId)
+        ? accountId
+        : (originOptions[0]?.id ?? '');
+
+    const origin = originOptions.find((a) => a.id === effectiveAccountId) ?? null;
+    const originIsCard = type !== 'TRANSFER' && isCardAccount(origin);
+    const card = originIsCard ? cards.data?.find((c) => c.id === effectiveAccountId) : undefined;
+    const destination = accountOptions.find((a) => a.id === destinationAccountId) ?? null;
+    const canSplit = !isEdit && originIsCard && type === 'EXPENSE';
+    const splitCount = canSplit ? installments : 1;
 
     // Categorias ativas do tipo + a categoria arquivada que o lançamento editado já usa
     const categoryOptions = [...(categories.data ?? [])];
@@ -92,9 +148,18 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
         });
     }
 
+    // Prévia de parcelas e da fatura em que a compra cai
+    const amountValue = parseBRL(amount);
+    const firstCreated = Math.min(paidInstallments, splitCount - 1) + 1;
+    const firstDate = shiftDate(date, firstCreated - 1);
+    const firstInvoice = card && date ? invoiceMonthFor(firstDate, card) : null;
+    const lastInvoice = firstInvoice ? shiftMonth(firstInvoice, splitCount - firstCreated) : null;
+    const split = amountValue && amountValue > 0 && splitCount > 1 ? splitInstallments(amountValue, splitCount) : null;
+
     function changeType(next: TransactionType) {
         const nextKind = next === 'INCOME' ? 'INCOME' : 'EXPENSE';
         if (nextKind !== kind) setCategoryId('');
+        if (next !== 'EXPENSE') setInstallments(1);
         setType(next);
         setFormError(null);
     }
@@ -126,6 +191,10 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
             setFormError('Escolha uma categoria.');
             return null;
         }
+        if (splitCount > 1 && paidInstallments >= splitCount) {
+            setFormError('As parcelas que já passaram precisam ser menos que o total.');
+            return null;
+        }
 
         setFormError(null);
         return {
@@ -133,11 +202,12 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
             amount: value,
             description: description.trim(),
             date,
-            paid,
+            paid: originIsCard ? true : paid,
             notes: notes.trim() || null,
             accountId: effectiveAccountId,
             destinationAccountId: type === 'TRANSFER' ? destinationAccountId : null,
             categoryId: type === 'TRANSFER' ? null : categoryId,
+            ...(splitCount > 1 && { installments: splitCount, paidInstallments }),
         };
     }
 
@@ -147,7 +217,8 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
         if (!input) return;
 
         if (isEdit) {
-            update.mutate({ id: transaction.id, input }, { onSuccess: onClose });
+            const scope: TransactionScope = installment && applyToGroup ? 'group' : 'one';
+            update.mutate({ id: transaction.id, input, scope }, { onSuccess: onClose });
             return;
         }
 
@@ -158,6 +229,8 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                 setAmount('');
                 setDescription('');
                 setNotes('');
+                setInstallments(1);
+                setPaidInstallments(0);
                 setSavedCount((n) => n + 1);
                 document.getElementById('tx-amount')?.focus();
             },
@@ -177,6 +250,13 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
             {readOnly && (
                 <p className="mb-4 rounded-xl bg-[#f1f8de] px-3.5 py-3 text-sm text-[#2f4a12]">
                     Este lançamento é um pagamento de dívida. Para alterar ou estornar, use a tela de Dívidas.
+                </p>
+            )}
+            {installment && (
+                <p className="mb-4 rounded-xl bg-[#eef3f0] px-3.5 py-3 text-sm text-forest">
+                    Parcela {installment.number} de {installment.total}
+                    {transaction?.invoiceMonth && ` · fatura de ${monthLabel(transaction.invoiceMonth).toLowerCase()}`}.
+                    Valor e data mudam só esta parcela.
                 </p>
             )}
 
@@ -200,7 +280,7 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                     </div>
 
                     <label className={labelClass}>
-                        Valor
+                        {splitCount > 1 ? 'Valor total da compra' : 'Valor'}
                         <input
                             id="tx-amount"
                             data-autofocus
@@ -230,7 +310,7 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
 
                     <div className="grid grid-cols-2 gap-2.5">
                         <label className={labelClass}>
-                            Data
+                            {splitCount > 1 ? 'Data da compra' : 'Data'}
                             <input
                                 type="date"
                                 value={date}
@@ -257,7 +337,7 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                         )}
                     </div>
 
-                    <div className={cn('grid gap-2.5', type === 'TRANSFER' && 'grid-cols-2')}>
+                    <div className={cn('grid gap-2.5', (type === 'TRANSFER' || canSplit) && 'grid-cols-2')}>
                         <label className={labelClass}>
                             {type === 'TRANSFER' ? 'De' : type === 'INCOME' ? 'Recebido em' : 'Pago com'}
                             <select
@@ -265,12 +345,7 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                                 onChange={(e) => setAccountId(e.target.value)}
                                 className={selectClass}
                             >
-                                {accountOptions.map((a) => (
-                                    <option key={a.id} value={a.id}>
-                                        {a.name}
-                                        {a.archived ? ' (arquivada)' : ''}
-                                    </option>
-                                ))}
+                                <AccountOptions accounts={originOptions} />
                             </select>
                         </label>
 
@@ -283,32 +358,96 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                                     className={selectClass}
                                 >
                                     <option value="">Escolha…</option>
-                                    {accountOptions
-                                        .filter((a) => a.id !== effectiveAccountId)
-                                        .map((a) => (
-                                            <option key={a.id} value={a.id}>
-                                                {a.name}
-                                            </option>
-                                        ))}
+                                    <AccountOptions
+                                        accounts={accountOptions.filter((a) => a.id !== effectiveAccountId)}
+                                    />
+                                </select>
+                            </label>
+                        )}
+
+                        {canSplit && (
+                            <label className={labelClass}>
+                                Parcelas
+                                <select
+                                    value={installments}
+                                    onChange={(e) => setInstallments(Number(e.target.value))}
+                                    className={selectClass}
+                                >
+                                    {INSTALLMENT_OPTIONS.map((n) => (
+                                        <option key={n} value={n}>
+                                            {n === 1 ? 'À vista' : `${n}x`}
+                                        </option>
+                                    ))}
                                 </select>
                             </label>
                         )}
                     </div>
 
-                    <label className="flex min-h-11 items-center gap-2.5 text-[15px]">
-                        <input
-                            type="checkbox"
-                            checked={paid}
-                            onChange={(e) => setPaid(e.target.checked)}
-                            className="size-5 accent-brand"
-                        />
-                        {paidLabel}
-                        {!paid && (
-                            <span className="text-[13px] text-muted">
-                                (fica como previsto e não mexe no saldo)
+                    {canSplit && splitCount > 1 && (
+                        <label className={labelClass}>
+                            Parcelas que já passaram <span className="font-normal text-muted">(compra antiga)</span>
+                            <input
+                                type="number"
+                                min={0}
+                                max={splitCount - 1}
+                                value={paidInstallments}
+                                onChange={(e) =>
+                                    setPaidInstallments(Math.max(0, Math.min(splitCount - 1, Number(e.target.value) || 0)))
+                                }
+                                className={inputClass}
+                            />
+                            <span className="text-[13px] font-normal text-muted">
+                                Se a compra começou antes de você usar o app, informe quantas parcelas já foram pagas. Só as
+                                que faltam são lançadas.
                             </span>
-                        )}
-                    </label>
+                        </label>
+                    )}
+
+                    {card && firstInvoice && (
+                        <p className="rounded-xl bg-[#eef3f0] px-3.5 py-3 text-sm text-forest">
+                            {split && (
+                                <>
+                                    {split.first === split.other
+                                        ? `${splitCount}x de ${formatBRL(split.other)}`
+                                        : `1ª de ${formatBRL(split.first)} e ${splitCount - 1}x de ${formatBRL(split.other)}`}
+                                    {firstCreated > 1 && ` · lança da ${firstCreated}ª à ${splitCount}ª`}
+                                    <br />
+                                </>
+                            )}
+                            {splitCount > 1 && lastInvoice && lastInvoice !== firstInvoice
+                                ? `Faturas de ${monthLabel(firstInvoice).toLowerCase()} a ${monthLabel(lastInvoice).toLowerCase()}`
+                                : `Cai na fatura de ${monthLabel(firstInvoice).toLowerCase()}`}{' '}
+                            (vence {formatDayMonth(dueDateForInvoice(firstInvoice, card))}).
+                        </p>
+                    )}
+
+                    {type === 'TRANSFER' && isCardAccount(destination) && date && (
+                        <p className="text-[13px] text-muted">
+                            Conta como pagamento da fatura de {monthLabel(date.slice(0, 7)).toLowerCase()}. Para escolher
+                            outra fatura, pague pela tela Cartões.
+                        </p>
+                    )}
+
+                    {originIsCard ? (
+                        <p className="text-[13px] text-muted">
+                            Compras no cartão mexem no limite na hora. O dinheiro sai da conta quando você paga a fatura.
+                        </p>
+                    ) : (
+                        <label className="flex min-h-11 items-center gap-2.5 text-[15px]">
+                            <input
+                                type="checkbox"
+                                checked={paid}
+                                onChange={(e) => setPaid(e.target.checked)}
+                                className="size-5 accent-brand"
+                            />
+                            {paidLabel}
+                            {!paid && (
+                                <span className="text-[13px] text-muted">
+                                    (fica como previsto e não mexe no saldo)
+                                </span>
+                            )}
+                        </label>
+                    )}
 
                     <label className={labelClass}>
                         Observação <span className="font-normal text-muted">(opcional)</span>
@@ -320,6 +459,18 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                             className="w-full rounded-[10px] border border-field bg-surface px-3.5 py-2.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-brand"
                         />
                     </label>
+
+                    {installment && (
+                        <label className="flex min-h-11 items-center gap-2.5 text-[15px]">
+                            <input
+                                type="checkbox"
+                                checked={applyToGroup}
+                                onChange={(e) => setApplyToGroup(e.target.checked)}
+                                className="size-5 accent-brand"
+                            />
+                            Aplicar descrição, categoria e observação às {installment.total} parcelas
+                        </label>
+                    )}
 
                     {(formError || mutationError) && (
                         <p role="alert" className={errorAlertClass}>
@@ -356,7 +507,11 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                         {isEdit &&
                             (confirmDelete ? (
                                 <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-bg p-3 text-sm text-danger-ink">
-                                    <span className="flex-1">Excluir este lançamento? Não dá para desfazer.</span>
+                                    <span className="w-full">
+                                        {installment
+                                            ? 'Excluir só esta parcela ou a compra inteira? Não dá para desfazer.'
+                                            : 'Excluir este lançamento? Não dá para desfazer.'}
+                                    </span>
                                     <button
                                         type="button"
                                         onClick={() => setConfirmDelete(false)}
@@ -367,11 +522,23 @@ export function TransactionFormDialog({ open, transaction, onClose }: Props) {
                                     <button
                                         type="button"
                                         disabled={remove.isPending}
-                                        onClick={() => remove.mutate(transaction.id, { onSuccess: onClose })}
+                                        onClick={() => remove.mutate({ id: transaction.id }, { onSuccess: onClose })}
                                         className="h-10 rounded-lg bg-expense px-3 font-semibold text-white disabled:opacity-50"
                                     >
-                                        {remove.isPending ? 'Excluindo…' : 'Excluir'}
+                                        {installment ? 'Só esta parcela' : remove.isPending ? 'Excluindo…' : 'Excluir'}
                                     </button>
+                                    {installment && (
+                                        <button
+                                            type="button"
+                                            disabled={remove.isPending}
+                                            onClick={() =>
+                                                remove.mutate({ id: transaction.id, scope: 'group' }, { onSuccess: onClose })
+                                            }
+                                            className="h-10 rounded-lg bg-expense px-3 font-semibold text-white disabled:opacity-50"
+                                        >
+                                            Compra inteira ({installment.total}x)
+                                        </button>
+                                    )}
                                 </div>
                             ) : (
                                 <button

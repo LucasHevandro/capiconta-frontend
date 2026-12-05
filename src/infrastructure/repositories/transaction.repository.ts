@@ -6,6 +6,7 @@ import type {
     TransactionFilters,
     TransactionInput,
     TransactionPage,
+    TransactionScope,
 } from '@/core/domain/transaction/transaction.types';
 
 export class HttpTransactionRepository implements ITransactionRepository {
@@ -13,6 +14,11 @@ export class HttpTransactionRepository implements ITransactionRepository {
         const { data } = await apiClient.get<TransactionPage>('/transactions', {
             params: filters,
         });
+        return data;
+    }
+
+    async get(id: string) {
+        const { data } = await apiClient.get<Transaction>(`/transactions/${id}`);
         return data;
     }
 
@@ -28,12 +34,16 @@ export class HttpTransactionRepository implements ITransactionRepository {
         return data;
     }
 
-    async update(id: string, input: Partial<TransactionInput>) {
-        const { data } = await apiClient.patch<Transaction>(`/transactions/${id}`, input);
+    async update(id: string, input: Partial<TransactionInput>, scope: TransactionScope = 'one') {
+        const { data } = await apiClient.patch<Transaction>(`/transactions/${id}`, input, {
+            params: scope === 'group' ? { scope } : undefined,
+        });
         return data;
     }
 
-    async remove(id: string) {
-        await apiClient.delete(`/transactions/${id}`);
+    async remove(id: string, scope: TransactionScope = 'one') {
+        await apiClient.delete(`/transactions/${id}`, {
+            params: scope === 'group' ? { scope } : undefined,
+        });
     }
 }
