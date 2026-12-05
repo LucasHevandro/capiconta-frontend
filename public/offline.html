@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#12221d" />
+    <title>Sem conexão · Capiconta</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f4f3ee;
+        color: #15201c;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        text-align: center;
+      }
+      .card { max-width: 360px; }
+      .logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 20px;
+        display: grid;
+        place-items: center;
+        border-radius: 18px;
+        background: #12221d;
+      }
+      h1 { margin: 0 0 8px; font-size: 22px; }
+      p { margin: 0 0 24px; color: #5b6762; line-height: 1.5; }
+      button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 10px;
+        background: #12221d;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="52" height="52">
+          <circle cx="17" cy="18" r="5.5" fill="#7E5530" />
+          <circle cx="47" cy="18" r="5.5" fill="#7E5530" />
+          <rect x="10" y="16" width="44" height="42" rx="18" fill="#A8774A" />
+          <rect x="17" y="36" width="30" height="20" rx="10" fill="#8A5E36" />
+          <circle cx="22" cy="30" r="2.6" fill="#2A1A0E" />
+          <circle cx="42" cy="30" r="2.6" fill="#2A1A0E" />
+          <ellipse cx="27" cy="43" rx="2" ry="1.5" fill="#2A1A0E" />
+          <ellipse cx="37" cy="43" rx="2" ry="1.5" fill="#2A1A0E" />
+          <ellipse cx="32" cy="14" rx="10" ry="3.4" fill="#C9971A" />
+          <ellipse cx="32" cy="12" rx="10" ry="3.4" fill="#F2C14E" />
+        </svg>
+      </div>
+      <h1>Você está sem internet</h1>
+      <p>A Capiconta precisa de conexão para mostrar seus dados atualizados. Assim que voltar, é só tentar de novo.</p>
+      <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </main>
+    <script>
+      window.addEventListener('online', () => location.reload());
+    </script>
+  </body>
+</html>

@@ -4,9 +4,16 @@ import { NextResponse, type NextRequest } from 'next/server';
 const AUTH_ROUTES = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha'];
 /** Quem já está logado não precisa ver estas. */
 const GUEST_ONLY = ['/login', '/cadastro'];
+/** Ícones do app (sem extensão na URL): o navegador busca antes do login. */
+const PUBLIC_ROUTES = ['/icon', '/apple-icon'];
+
+function isPublicAsset(pathname: string) {
+    return PUBLIC_ROUTES.includes(pathname) || pathname.startsWith('/icons/');
+}
 
 export function proxy(request: NextRequest) {
     const { pathname, search } = request.nextUrl;
+    if (isPublicAsset(pathname)) return NextResponse.next();
 
     // O refresh token (7 dias) indica sessão; o access token vence em 15 min
     // e é renovado pelo interceptor do Axios.
