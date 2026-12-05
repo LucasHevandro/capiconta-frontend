@@ -1,14 +1,14 @@
 'use client';
 
-import { AlertTriangle, Pencil } from 'lucide-react';
-import { useDebt } from '@/hooks/debts/use-debts';
+import { useState } from 'react';
+import { AlertTriangle, HandCoins, Handshake, Pencil } from 'lucide-react';
+import { useDebt, useReverseDebtPayment } from '@/hooks/debts/use-debts';
 import { formatBRL, formatDayMonth } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass } from '@/lib/form-styles';
-import {
-    DEBT_KIND_LABEL,
-    PAYMENT_KIND_LABEL,
-} from '@/core/domain/debt/debt.types';
+import { DEBT_KIND_LABEL, PAYMENT_KIND_LABEL } from '@/core/domain/debt/debt.types';
+import { DebtPaymentDialog } from './debt-payment-dialog';
+import { DebtRenegotiateDialog } from './debt-renegotiate-dialog';
 
 function formatDateBR(date: string) {
     const [y, m, d] = date.split('-');
@@ -27,6 +27,9 @@ export function DebtDetailPanel({
     onOpenDebt: (id: string) => void;
 }) {
     const query = useDebt(debtId);
+    const reverse = useReverseDebtPayment();
+    const [dialog, setDialog] = useState<'pay' | 'renegotiate' | null>(null);
+    const [confirmReverseId, setConfirmReverseId] = useState<string | null>(null);
     const d = query.data;
 
     if (query.isError) {
@@ -37,6 +40,8 @@ export function DebtDetailPanel({
     }
 
     const active = d.status === 'ACTIVE';
+    const canReverse = d.status !== 'RENEGOTIATED';
+    const latestPaymentId = d.payments[0]?.id;
 
     return (
         <section className={cn('flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5', query.isFetching && 'opacity-80')}>
@@ -50,14 +55,26 @@ export function DebtDetailPanel({
                         {d.status === 'RENEGOTIATED' && ' · Renegociada'}
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={onEdit}
-                    className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-field px-4 font-medium hover:border-forest"
-                >
-                    <Pencil className="size-4" aria-hidden />
-                    Editar
-                </button>
+                <div className="flex flex-wrap gap-2">
+                    {active && (
+                        <button
+                            type="button"
+                            onClick={() => setDialog('pay')}
+                            className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-forest px-4 font-medium text-white hover:bg-forest-2"
+                        >
+                            <HandCoins className="size-4" aria-hidden />
+                            Registrar pagamento
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={onEdit}
+                        className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-field px-4 font-medium hover:border-forest"
+                    >
+                        <Pencil className="size-4" aria-hidden />
+                        Editar
+                    </button>
+                </div>
             </div>
 
             {d.renegotiatedFrom && (
@@ -76,6 +93,11 @@ export function DebtDetailPanel({
                         {d.renegotiatedInto.name}
                     </button>
                     .
+                </p>
+            )}
+            {d.status === 'PAID_OFF' && (
+                <p className="rounded-xl bg-[#ddf3e4] px-3.5 py-3 text-sm font-medium text-brand">
+                    Dívida quitada. Ufa!
                 </p>
             )}
 
@@ -114,11 +136,20 @@ export function DebtDetailPanel({
             </dl>
 
             {active && !d.coversInterest && (
-                <p className="flex gap-2.5 rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                    A parcela de {formatBRL(d.installmentAmount)} não cobre os juros do mês ({formatBRL(d.monthlyInterest)}).
-                    Pagando só isso, essa dívida cresce. Vale priorizar ela ou renegociar.
-                </p>
+                <div className="flex flex-wrap items-center gap-3 rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink">
+                    <AlertTriangle className="size-4 shrink-0" aria-hidden />
+                    <span className="min-w-[14rem] flex-1">
+                        A parcela de {formatBRL(d.installmentAmount)} não cobre os juros do mês ({formatBRL(d.monthlyInterest)}).
+                        Pagando só isso, essa dívida cresce.
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => setDialog('renegotiate')}
+                        className="h-10 rounded-lg bg-white/70 px-3 font-semibold hover:bg-white"
+                    >
+                        Renegociar
+                    </button>
+                </div>
             )}
             {active && d.coversInterest && (
                 <p className="text-sm text-muted">
@@ -135,11 +166,16 @@ export function DebtDetailPanel({
 
             <div>
                 <h3 className="mb-1.5 text-base font-semibold">Pagamentos registrados</h3>
+                {reverse.isError && (
+                    <p role="alert" className={cn(errorAlertClass, 'mb-2')}>
+                        {getErrorMessage(reverse.error, 'Não foi possível estornar')}
+                    </p>
+                )}
                 {d.payments.length === 0 ? (
                     <p className="text-sm text-muted">Nenhum pagamento ainda.</p>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[520px] border-collapse text-sm tabular-nums">
+                        <table className="w-full min-w-[600px] border-collapse text-sm tabular-nums">
                             <thead>
                                 <tr className="text-[13px] text-muted">
                                     <th className="px-1.5 py-2 text-left font-medium">Data</th>
@@ -148,6 +184,7 @@ export function DebtDetailPanel({
                                     <th className="px-1.5 py-2 text-right font-medium">Juros</th>
                                     <th className="px-1.5 py-2 text-right font-medium">Abateu</th>
                                     <th className="px-1.5 py-2 text-right font-medium">Saldo depois</th>
+                                    <th className="px-1.5 py-2" />
                                 </tr>
                             </thead>
                             <tbody>
@@ -161,11 +198,51 @@ export function DebtDetailPanel({
                                             {formatBRL(p.principal)}
                                         </td>
                                         <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.balanceAfter)}</td>
+                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">
+                                            {canReverse && p.id === latestPaymentId && (
+                                                confirmReverseId === p.id ? (
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <button type="button" onClick={() => setConfirmReverseId(null)} className="h-9 rounded-md px-2 text-muted hover:bg-ground">
+                                                            Não
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={reverse.isPending}
+                                                            onClick={() =>
+                                                                reverse.mutate(
+                                                                    { id: d.id, paymentId: p.id },
+                                                                    { onSettled: () => setConfirmReverseId(null) },
+                                                                )
+                                                            }
+                                                            className="h-9 rounded-md bg-expense px-2.5 font-semibold text-white disabled:opacity-50"
+                                                        >
+                                                            {reverse.isPending ? 'Estornando…' : 'Confirmar estorno'}
+                                                        </button>
+                                                    </span>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            reverse.reset();
+                                                            setConfirmReverseId(p.id);
+                                                        }}
+                                                        className="h-9 rounded-md px-2 text-expense hover:bg-danger-bg"
+                                                    >
+                                                        Estornar
+                                                    </button>
+                                                )
+                                            )}
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
                     </div>
+                )}
+                {canReverse && d.payments.length > 0 && (
+                    <p className="mt-1.5 text-[13px] text-muted">
+                        Estornar apaga o lançamento e devolve o saldo da dívida. Só o pagamento mais recente pode ser estornado.
+                    </p>
                 )}
             </div>
 
@@ -188,6 +265,29 @@ export function DebtDetailPanel({
                         ))}
                     </ul>
                 </details>
+            )}
+
+            {active && (
+                <button
+                    type="button"
+                    onClick={() => setDialog('renegotiate')}
+                    className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-[10px] px-3 text-sm font-medium text-brand hover:bg-ground"
+                >
+                    <Handshake className="size-4" aria-hidden />
+                    Fechou um acordo com o credor? Renegociar
+                </button>
+            )}
+
+            {dialog === 'pay' && <DebtPaymentDialog debt={d} onClose={() => setDialog(null)} />}
+            {dialog === 'renegotiate' && (
+                <DebtRenegotiateDialog
+                    debt={d}
+                    onClose={() => setDialog(null)}
+                    onCreated={(id) => {
+                        setDialog(null);
+                        onOpenDebt(id);
+                    }}
+                />
             )}
         </section>
     );
