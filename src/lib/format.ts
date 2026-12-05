@@ -81,3 +81,9 @@ export function formatDayMonth(date: string): string {
     const [, month, day] = date.split('-');
     return `${day}/${month}`;
 }
+
+/** "2027-12" → "dez/2027" */
+export function monthShort(month: string): string {
+    const [year, m] = month.split('-');
+    return `${MONTHS[Number(m) - 1].slice(0, 3)}/${year}`;
+}

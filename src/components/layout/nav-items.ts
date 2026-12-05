@@ -26,6 +26,6 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Orçamento', icon: PieChart, href: '/orcamento' },
     { label: 'Dívidas', icon: HandCoins, href: '/dividas' },
     { label: 'Previsão', icon: TrendingUp, href: '/previsao' },
-    { label: 'Metas', icon: Target, href: null },
+    { label: 'Metas', icon: Target, href: '/metas' },
     { label: 'Configurações', icon: Settings, href: '/configuracoes' },
 ];

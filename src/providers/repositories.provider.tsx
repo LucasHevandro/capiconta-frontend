@@ -9,6 +9,7 @@ import { HttpRecurrenceRepository } from '@/infrastructure/repositories/recurren
 import { HttpDebtRepository } from '@/infrastructure/repositories/debt.repository';
 import { HttpCardRepository } from '@/infrastructure/repositories/card.repository';
 import { HttpBudgetRepository } from '@/infrastructure/repositories/budget.repository';
+import { HttpGoalRepository } from '@/infrastructure/repositories/goal.repository';
 import {
     HttpForecastRepository,
     type IForecastRepository,
@@ -25,6 +26,7 @@ import type { IRecurrenceRepository } from '@/core/domain/recurrence/recurrence.
 import type { IDebtRepository } from '@/core/domain/debt/debt.repository.interface';
 import type { ICardRepository } from '@/core/domain/card/card.repository.interface';
 import type { IBudgetRepository } from '@/core/domain/budget/budget.repository.interface';
+import type { IGoalRepository } from '@/core/domain/goal/goal.repository.interface';
 
 interface Repositories {
     auth: IAuthRepository;
@@ -37,6 +39,7 @@ interface Repositories {
     payoffPlan: IPayoffPlanRepository;
     card: ICardRepository;
     budget: IBudgetRepository;
+    goal: IGoalRepository;
 }
 
 const repositories: Repositories = {
@@ -50,6 +53,7 @@ const repositories: Repositories = {
     payoffPlan: new HttpPayoffPlanRepository(),
     card: new HttpCardRepository(),
     budget: new HttpBudgetRepository(),
+    goal: new HttpGoalRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);
