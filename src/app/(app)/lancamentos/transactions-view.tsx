@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Plus, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
 import { MonthSwitcher } from '@/components/ui/month-switcher';
 import { useTransactions, useMonthSummary } from '@/hooks/transactions/use-transactions';
 import { useCategories } from '@/hooks/categories/use-categories';
@@ -23,6 +23,8 @@ const TYPE_FILTERS: { value: TransactionType | 'ALL'; label: string }[] = [
 const selectClass = 'h-11 rounded-[10px] border border-field bg-surface px-2.5 text-base';
 
 type DialogState = { open: false } | { open: true; transaction: Transaction | null };
+
+const PAGE_SIZE = 50;
 
 function amountLabel(t: Transaction) {
     if (t.type === 'INCOME') return `+ ${formatBRL(t.amount)}`;
@@ -46,14 +48,24 @@ export function TransactionsView() {
     const search = useDebouncedValue(searchInput.trim());
     const [dialog, setDialog] = useState<DialogState>({ open: false });
 
-    const transactions = useTransactions({
+    const filters = {
         month,
         type: type === 'ALL' ? undefined : type,
         categoryId: categoryId || undefined,
         accountId: accountId || undefined,
         search: search || undefined,
-        limit: 200,
-    });
+    };
+    // A página volta para a 1 sempre que mês ou filtros mudam (sem efeito: a página
+    // guardada só vale para a combinação de filtros em que foi escolhida)
+    const filtersKey = JSON.stringify(filters);
+    const [pageState, setPageState] = useState({ key: filtersKey, page: 1 });
+    const currentPage = pageState.key === filtersKey ? pageState.page : 1;
+    const goToPage = (page: number) => {
+        setPageState({ key: filtersKey, page });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const transactions = useTransactions({ ...filters, page: currentPage, limit: PAGE_SIZE });
     const summary = useMonthSummary(month);
     const categories = useCategories();
     const accounts = useAccounts();
@@ -65,14 +77,19 @@ export function TransactionsView() {
         router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     }
 
-    // "+" da barra do celular chega como ?novo=1: abre o formulário e limpa a URL
-    const openNewFromUrl = searchParams.get('novo') === '1';
-    useEffect(() => {
-        if (!openNewFromUrl) return;
-        setDialog({ open: true, transaction: null });
-        replaceParams((p) => p.delete('novo'));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [openNewFromUrl]);
+    // "+" da barra do celular (e outros atalhos) chegam como ?novo=1: o formulário abre
+    // direto pela URL, e fechar limpa o parâmetro
+    const newFromUrl = searchParams.get('novo') === '1';
+    const activeDialog: DialogState = dialog.open
+        ? dialog
+        : newFromUrl
+            ? { open: true, transaction: null }
+            : { open: false };
+
+    function closeDialog() {
+        setDialog({ open: false });
+        if (newFromUrl) replaceParams((p) => p.delete('novo'));
+    }
 
     const hasFilters = type !== 'ALL' || categoryId || accountId || search;
     const page = transactions.data;
@@ -265,18 +282,43 @@ export function TransactionsView() {
                 )}
             </section>
 
-            {page && page.total > page.items.length && (
-                <p className="text-sm text-muted">
-                    Mostrando {page.items.length} de {page.total}. A paginação entra numa próxima etapa.
-                </p>
+            {page && page.total > PAGE_SIZE && (
+                <nav aria-label="Páginas" className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-sm text-muted">
+                        {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, page.total)} de {page.total}
+                    </span>
+                    <span className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            disabled={currentPage <= 1 || transactions.isFetching}
+                            onClick={() => goToPage(currentPage - 1)}
+                            className="inline-flex h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3.5 font-medium hover:border-forest disabled:opacity-40"
+                        >
+                            <ChevronLeft className="size-4" aria-hidden />
+                            Anterior
+                        </button>
+                        <span className="min-w-[4.5rem] text-center text-sm" aria-live="polite">
+                            {currentPage} de {Math.ceil(page.total / PAGE_SIZE)}
+                        </span>
+                        <button
+                            type="button"
+                            disabled={currentPage * PAGE_SIZE >= page.total || transactions.isFetching}
+                            onClick={() => goToPage(currentPage + 1)}
+                            className="inline-flex h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3.5 font-medium hover:border-forest disabled:opacity-40"
+                        >
+                            Próxima
+                            <ChevronRight className="size-4" aria-hidden />
+                        </button>
+                    </span>
+                </nav>
             )}
 
-            {dialog.open && (
+            {activeDialog.open && (
                 <TransactionFormDialog
-                    key={dialog.transaction?.id ?? 'new'}
+                    key={activeDialog.transaction?.id ?? 'new'}
                     open
-                    transaction={dialog.transaction}
-                    onClose={() => setDialog({ open: false })}
+                    transaction={activeDialog.transaction}
+                    onClose={closeDialog}
                 />
             )}
         </main>

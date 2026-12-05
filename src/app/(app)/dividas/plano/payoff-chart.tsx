@@ -84,7 +84,7 @@ export function PayoffChart({
                 ) : null,
             )}
 
-            {[...grouped.entries()].map(([i, names]) => (
+            {[...grouped.keys()].map((i) => (
                 <circle key={`m${i}`} cx={x(i)} cy={y(all[i].balance)} r={5.5} fill="#c7f36b" stroke="#12221d" strokeWidth="2" />
             ))}
 

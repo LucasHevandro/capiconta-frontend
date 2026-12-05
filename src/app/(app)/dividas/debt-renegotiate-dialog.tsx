@@ -82,7 +82,7 @@ export function DebtRenegotiateDialog({ debt, onClose, onCreated }: Props) {
             <form onSubmit={handleSubmit} noValidate>
                 <fieldset disabled={renegotiate.isPending} className="flex flex-col gap-3.5">
                     <p className="text-sm text-muted">
-                        A dívida atual ({formatBRL(debt.currentBalance)}) fica como "renegociada", com o histórico guardado. O acordo vira
+                        A dívida atual ({formatBRL(debt.currentBalance)}) fica como “renegociada”, com o histórico guardado. O acordo vira
                         uma dívida nova.
                     </p>
 

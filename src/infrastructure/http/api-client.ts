@@ -79,7 +79,9 @@ apiClient.interceptors.response.use(
             tokenStorage.clearTokens();
             if (typeof window !== 'undefined') {
                 const redirect = encodeURIComponent(window.location.pathname);
-                window.location.href = `/login?redirect=${redirect}`;
+                // Fora do React: recarrega a página no login, limpando o estado em memória.
+                // replace() também evita que "voltar" leve a uma tela que exige login.
+                window.location.replace(`/login?redirect=${redirect}`);
             }
             return Promise.reject(error);
         }

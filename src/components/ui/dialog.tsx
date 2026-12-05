@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 interface DialogProps {
@@ -13,8 +13,8 @@ interface DialogProps {
 /** Janela modal: centralizada no computador, sobe de baixo no celular. Fecha com Esc ou clicando fora. */
 export function Dialog({ open, title, onClose, children }: DialogProps) {
     const panelRef = useRef<HTMLDivElement>(null);
-    const onCloseRef = useRef(onClose);
-    onCloseRef.current = onClose;
+    // Sempre chama o onClose mais recente sem precisar refazer o efeito
+    const closeOnEscape = useEffectEvent(() => onClose());
 
     useEffect(() => {
         if (!open) return;
@@ -28,7 +28,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
             ?.focus();
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') onCloseRef.current();
+            if (event.key === 'Escape') closeOnEscape();
         };
         document.addEventListener('keydown', onKeyDown);
 

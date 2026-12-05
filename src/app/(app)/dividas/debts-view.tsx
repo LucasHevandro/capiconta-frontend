@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AlertTriangle, Plus, TrendingDown } from 'lucide-react';
 import { useDebts } from '@/hooks/debts/use-debts';
 import { formatBRL, formatDayMonth } from '@/lib/format';
@@ -23,12 +23,8 @@ export function DebtsView() {
 
     const items = debts.data?.items ?? [];
     const summary = debts.data?.summary;
+    // Se a dívida escolhida sumiu da lista (ex.: excluída), cai na primeira
     const selected = items.find((d) => d.id === selectedId) ?? items[0] ?? null;
-
-    // Mantém uma seleção válida quando a lista muda (ex.: dívida excluída)
-    useEffect(() => {
-        if (selectedId && !items.some((d) => d.id === selectedId)) setSelectedId(null);
-    }, [items, selectedId]);
 
     function select(debt: Debt) {
         setSelectedId(debt.id);
