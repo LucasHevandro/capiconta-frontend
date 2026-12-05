@@ -1,0 +1,194 @@
+'use client';
+
+import { AlertTriangle, Pencil } from 'lucide-react';
+import { useDebt } from '@/hooks/debts/use-debts';
+import { formatBRL, formatDayMonth } from '@/lib/format';
+import { cn, getErrorMessage } from '@/lib/utils';
+import { errorAlertClass } from '@/lib/form-styles';
+import {
+    DEBT_KIND_LABEL,
+    PAYMENT_KIND_LABEL,
+} from '@/core/domain/debt/debt.types';
+
+function formatDateBR(date: string) {
+    const [y, m, d] = date.split('-');
+    return `${d}/${m}/${y}`;
+}
+
+const pct = (value: string) => `${value.replace('.', ',')}%`;
+
+export function DebtDetailPanel({
+    debtId,
+    onEdit,
+    onOpenDebt,
+}: {
+    debtId: string;
+    onEdit: () => void;
+    onOpenDebt: (id: string) => void;
+}) {
+    const query = useDebt(debtId);
+    const d = query.data;
+
+    if (query.isError) {
+        return <p role="alert" className={errorAlertClass}>{getErrorMessage(query.error, 'Não foi possível carregar a dívida')}</p>;
+    }
+    if (!d) {
+        return <section className="rounded-2xl border border-line bg-surface p-5 text-muted">Carregando…</section>;
+    }
+
+    const active = d.status === 'ACTIVE';
+
+    return (
+        <section className={cn('flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5', query.isFetching && 'opacity-80')}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 className="font-display text-2xl font-semibold">{d.name}</h2>
+                    <p className="mt-1 text-sm text-muted">
+                        {DEBT_KIND_LABEL[d.kind]}
+                        {d.creditor && ` · ${d.creditor}`}
+                        {d.status === 'PAID_OFF' && ' · Quitada'}
+                        {d.status === 'RENEGOTIATED' && ' · Renegociada'}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={onEdit}
+                    className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-field px-4 font-medium hover:border-forest"
+                >
+                    <Pencil className="size-4" aria-hidden />
+                    Editar
+                </button>
+            </div>
+
+            {d.renegotiatedFrom && (
+                <p className="text-sm text-muted">
+                    Acordo que substituiu{' '}
+                    <button type="button" onClick={() => onOpenDebt(d.renegotiatedFrom!.id)} className="font-medium text-brand hover:underline">
+                        {d.renegotiatedFrom.name}
+                    </button>
+                    .
+                </p>
+            )}
+            {d.renegotiatedInto && (
+                <p className="rounded-xl bg-[#f1f8de] px-3.5 py-3 text-sm text-[#2f4a12]">
+                    Renegociada. Agora quem vale é o acordo{' '}
+                    <button type="button" onClick={() => onOpenDebt(d.renegotiatedInto!.id)} className="font-semibold underline">
+                        {d.renegotiatedInto.name}
+                    </button>
+                    .
+                </p>
+            )}
+
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-3 text-sm">
+                <div>
+                    <dt className="text-muted">Saldo devedor</dt>
+                    <dd className="text-lg font-semibold">{formatBRL(d.currentBalance)}</dd>
+                </div>
+                <div>
+                    <dt className="text-muted">Juros</dt>
+                    <dd className="text-lg font-semibold">{pct(d.monthlyRate)} a.m.</dd>
+                    <dd className="text-[13px] text-muted">≈ {pct(d.annualRate)} ao ano</dd>
+                </div>
+                <div>
+                    <dt className="text-muted">Parcela</dt>
+                    <dd className="text-lg font-semibold">{formatBRL(d.installmentAmount)}</dd>
+                    <dd className="text-[13px] text-muted">vence dia {d.dueDay}</dd>
+                </div>
+                {active && d.nextDue && (
+                    <div>
+                        <dt className="text-muted">Próxima</dt>
+                        <dd className="text-lg font-semibold">{formatDayMonth(d.nextDue.date)}</dd>
+                        <dd className="text-[13px] text-muted">
+                            {d.nextDue.number ? `parcela ${d.nextDue.number}` : formatBRL(d.nextDue.amount)}
+                        </dd>
+                    </div>
+                )}
+                {d.paidInstallments !== null && d.totalInstallments && (
+                    <div>
+                        <dt className="text-muted">Parcelas pagas</dt>
+                        <dd className="text-lg font-semibold">
+                            {d.paidInstallments} de {d.totalInstallments}
+                        </dd>
+                    </div>
+                )}
+            </dl>
+
+            {active && !d.coversInterest && (
+                <p className="flex gap-2.5 rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    A parcela de {formatBRL(d.installmentAmount)} não cobre os juros do mês ({formatBRL(d.monthlyInterest)}).
+                    Pagando só isso, essa dívida cresce. Vale priorizar ela ou renegociar.
+                </p>
+            )}
+            {active && d.coversInterest && (
+                <p className="text-sm text-muted">
+                    Juros deste mês: {formatBRL(d.monthlyInterest)}. Da parcela, cerca de{' '}
+                    {formatBRL(Math.max(0, Number(d.installmentAmount) - Number(d.monthlyInterest)))} abatem o saldo.
+                </p>
+            )}
+
+            {d.firstDueDate && active && d.nextDue && d.nextDue.date === d.firstDueDate && (
+                <p className="text-sm text-muted">Em carência até {formatDateBR(d.firstDueDate)}.</p>
+            )}
+
+            {d.notes && <p className="text-sm whitespace-pre-line text-muted">{d.notes}</p>}
+
+            <div>
+                <h3 className="mb-1.5 text-base font-semibold">Pagamentos registrados</h3>
+                {d.payments.length === 0 ? (
+                    <p className="text-sm text-muted">Nenhum pagamento ainda.</p>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[520px] border-collapse text-sm tabular-nums">
+                            <thead>
+                                <tr className="text-[13px] text-muted">
+                                    <th className="px-1.5 py-2 text-left font-medium">Data</th>
+                                    <th className="px-1.5 py-2 text-left font-medium">Tipo</th>
+                                    <th className="px-1.5 py-2 text-right font-medium">Pago</th>
+                                    <th className="px-1.5 py-2 text-right font-medium">Juros</th>
+                                    <th className="px-1.5 py-2 text-right font-medium">Abateu</th>
+                                    <th className="px-1.5 py-2 text-right font-medium">Saldo depois</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {d.payments.map((p) => (
+                                    <tr key={p.id} className="border-t border-[#eeede7]">
+                                        <td className="px-1.5 py-2 whitespace-nowrap">{formatDateBR(p.paidAt)}</td>
+                                        <td className="px-1.5 py-2 whitespace-nowrap">{PAYMENT_KIND_LABEL[p.kind]}</td>
+                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.amount)}</td>
+                                        <td className="px-1.5 py-2 text-right whitespace-nowrap text-expense">{formatBRL(p.interest)}</td>
+                                        <td className={cn('px-1.5 py-2 text-right whitespace-nowrap', Number(p.principal) < 0 && 'text-expense')}>
+                                            {formatBRL(p.principal)}
+                                        </td>
+                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.balanceAfter)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+
+            {d.installments.length > 0 && (
+                <details>
+                    <summary className="cursor-pointer text-base font-semibold">
+                        Cronograma ({d.installments.filter((i) => i.paid).length} de {d.installments.length} pagas)
+                    </summary>
+                    <ul className="mt-2 text-sm">
+                        {d.installments.map((i) => (
+                            <li key={i.id} className="flex justify-between gap-3 border-t border-[#eeede7] py-2 tabular-nums">
+                                <span>
+                                    {i.number}ª · {formatDateBR(i.dueDate)}
+                                </span>
+                                <span className={cn(i.paid && 'text-brand')}>
+                                    {formatBRL(i.amount)}
+                                    {i.paid && ' ✓'}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </details>
+            )}
+        </section>
+    );
+}

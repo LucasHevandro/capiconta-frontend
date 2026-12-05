@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const ITEMS = [
     { label: 'Início', icon: House, href: '/inicio' },
     { label: 'Lançamentos', icon: ListOrdered, href: '/lancamentos' },
-    { label: 'Dívidas', icon: HandCoins, href: null },
+    { label: 'Dívidas', icon: HandCoins, href: '/dividas' },
     { label: 'Ajustes', icon: Settings, href: '/configuracoes' },
 ] as const;
 
@@ -17,22 +17,20 @@ export function MobileNav() {
     const [first, second, third, fourth] = ITEMS;
 
     const renderItem = ({ label, icon: Icon, href }: (typeof ITEMS)[number]) => {
-        const active = href !== null && pathname.startsWith(href);
-        const className = cn(
-            'flex min-h-11 flex-col items-center justify-center gap-0.5 text-xs',
-            active ? 'font-semibold text-brand' : 'text-[#4a5651]',
-            !href && 'opacity-40',
-        );
-        return href ? (
-            <Link key={label} href={href} className={className} aria-current={active ? 'page' : undefined}>
+        const active = pathname.startsWith(href);
+        return (
+            <Link
+                key={label}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                    'flex min-h-11 flex-col items-center justify-center gap-0.5 text-xs',
+                    active ? 'font-semibold text-brand' : 'text-[#4a5651]',
+                )}
+            >
                 <Icon className="size-[22px]" aria-hidden />
                 {label}
             </Link>
-        ) : (
-            <span key={label} className={className} aria-disabled="true">
-                <Icon className="size-[22px]" aria-hidden />
-                {label}
-            </span>
         );
     };
 

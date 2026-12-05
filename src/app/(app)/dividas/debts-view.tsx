@@ -1,0 +1,205 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, Plus } from 'lucide-react';
+import { useDebts } from '@/hooks/debts/use-debts';
+import { formatBRL, formatDayMonth } from '@/lib/format';
+import { cn, getErrorMessage } from '@/lib/utils';
+import { errorAlertClass } from '@/lib/form-styles';
+import type { Debt } from '@/core/domain/debt/debt.types';
+import { DebtDetailPanel } from './debt-detail';
+import { DebtFormDialog } from './debt-form-dialog';
+
+/** Cores fixas por posição na lista: a mesma dívida mantém a cor entre telas. */
+export const DEBT_COLORS = ['#E0643A', '#1D5FD1', '#0F8F7A', '#8A6A00', '#7C5CC4', '#C2417A'];
+
+export function DebtsView() {
+    const [includeClosed, setIncludeClosed] = useState(false);
+    const debts = useDebts(includeClosed);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [form, setForm] = useState<{ debtId: string | null } | null>(null);
+    const detailRef = useRef<HTMLDivElement>(null);
+
+    const items = debts.data?.items ?? [];
+    const summary = debts.data?.summary;
+    const selected = items.find((d) => d.id === selectedId) ?? items[0] ?? null;
+
+    // Mantém uma seleção válida quando a lista muda (ex.: dívida excluída)
+    useEffect(() => {
+        if (selectedId && !items.some((d) => d.id === selectedId)) setSelectedId(null);
+    }, [items, selectedId]);
+
+    function select(debt: Debt) {
+        setSelectedId(debt.id);
+        // No celular o detalhe fica embaixo da lista
+        if (window.matchMedia('(max-width: 900px)').matches) {
+            setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+        }
+    }
+
+    return (
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+            <header className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="font-display text-[36px] font-semibold tracking-tight">Dívidas</h1>
+                <button
+                    type="button"
+                    onClick={() => setForm({ debtId: null })}
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                >
+                    <Plus className="size-5" aria-hidden />
+                    Nova dívida
+                </button>
+            </header>
+
+            {summary && (
+                <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
+                    <div className="rounded-2xl bg-forest px-5 py-[18px] text-white">
+                        <div className="text-sm text-[#a9bdb3]">Total devido</div>
+                        <div className="mt-1 font-display text-[32px] font-semibold">{formatBRL(summary.totalBalance)}</div>
+                        <div className="text-[13px] text-forest-ink">
+                            {summary.activeCount} {summary.activeCount === 1 ? 'dívida ativa' : 'dívidas ativas'}
+                        </div>
+                    </div>
+                    <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
+                        <div className="text-sm text-muted">Parcelas do mês</div>
+                        <div className="mt-1 font-display text-[28px] font-semibold">{formatBRL(summary.monthlyInstallments)}</div>
+                        <div className="text-[13px] text-muted">soma das próximas parcelas</div>
+                    </div>
+                    <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
+                        <div className="text-sm text-muted">Juros por mês</div>
+                        <div className="mt-1 font-display text-[28px] font-semibold text-expense">{formatBRL(summary.monthlyInterest)}</div>
+                        <div className="text-[13px] text-muted">o que as dívidas custam todo mês</div>
+                    </div>
+                </section>
+            )}
+
+            {debts.isError && (
+                <p role="alert" className={errorAlertClass}>
+                    {getErrorMessage(debts.error, 'Não foi possível carregar as dívidas')}
+                </p>
+            )}
+
+            {debts.isLoading ? (
+                <p className="text-muted">Carregando…</p>
+            ) : items.length === 0 ? (
+                <section className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface py-12 text-center text-muted">
+                    {includeClosed ? 'Nenhuma dívida cadastrada.' : 'Nenhuma dívida ativa.'}
+                    <button type="button" onClick={() => setForm({ debtId: null })} className="font-medium text-brand hover:text-forest">
+                        Cadastrar dívida
+                    </button>
+                </section>
+            ) : (
+                <div className="flex flex-wrap items-start gap-5">
+                    <section aria-label="Lista de dívidas" className="flex flex-[1_1_340px] flex-col gap-2.5">
+                        {items.map((d, index) => (
+                            <DebtCard
+                                key={d.id}
+                                debt={d}
+                                color={DEBT_COLORS[index % DEBT_COLORS.length]}
+                                selected={selected?.id === d.id}
+                                onSelect={() => select(d)}
+                            />
+                        ))}
+                        <label className="mt-1 flex min-h-11 items-center gap-2.5 text-sm text-muted">
+                            <input
+                                type="checkbox"
+                                checked={includeClosed}
+                                onChange={(e) => setIncludeClosed(e.target.checked)}
+                                className="size-[18px] accent-brand"
+                            />
+                            Mostrar quitadas e renegociadas
+                        </label>
+                    </section>
+
+                    <div ref={detailRef} className="min-w-0 flex-[999_1_480px] scroll-mt-4">
+                        {selected && (
+                            <DebtDetailPanel
+                                debtId={selected.id}
+                                onEdit={() => setForm({ debtId: selected.id })}
+                                onOpenDebt={(id) => {
+                                    setIncludeClosed(true);
+                                    setSelectedId(id);
+                                }}
+                            />
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {form && (
+                <DebtFormDialog
+                    key={form.debtId ?? 'new'}
+                    debtId={form.debtId}
+                    onClose={() => setForm(null)}
+                    onCreated={(id) => setSelectedId(id)}
+                />
+            )}
+        </main>
+    );
+}
+
+function DebtCard({
+    debt: d,
+    color,
+    selected,
+    onSelect,
+}: {
+    debt: Debt;
+    color: string;
+    selected: boolean;
+    onSelect: () => void;
+}) {
+    const closed = d.status !== 'ACTIVE';
+    const progress = Math.round((d.progress ?? 0) * 100);
+
+    return (
+        <button
+            type="button"
+            onClick={onSelect}
+            aria-pressed={selected}
+            className={cn(
+                'w-full rounded-[14px] bg-surface p-4 text-left',
+                selected ? 'border-2 border-brand' : 'border border-line hover:border-field',
+                closed && 'opacity-70',
+            )}
+        >
+            <span className="flex items-baseline justify-between gap-2.5">
+                <span className="flex min-w-0 items-center gap-2 font-semibold">
+                    <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} aria-hidden />
+                    <span className="truncate">{d.name}</span>
+                </span>
+                <span className="font-display text-xl font-semibold whitespace-nowrap">{formatBRL(d.currentBalance)}</span>
+            </span>
+
+            <span className="mt-2.5 mb-2 block h-2 rounded bg-[#eeede7]">
+                <span
+                    className="block h-full rounded"
+                    style={{ width: `${Math.max(progress, closed ? 100 : 2)}%`, background: color }}
+                />
+            </span>
+
+            <span className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[13px] text-muted">
+                <span>
+                    {d.monthlyRate.replace('.', ',')}% a.m.
+                    {d.paidInstallments !== null && d.totalInstallments && ` · ${d.paidInstallments} de ${d.totalInstallments}`}
+                </span>
+                <span>
+                    {d.status === 'PAID_OFF'
+                        ? 'Quitada'
+                        : d.status === 'RENEGOTIATED'
+                            ? 'Renegociada'
+                            : d.nextDue
+                                ? `vence ${formatDayMonth(d.nextDue.date)}`
+                                : ''}
+                </span>
+            </span>
+
+            {!closed && !d.coversInterest && (
+                <span className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-expense">
+                    <AlertTriangle className="size-4 shrink-0" aria-hidden />
+                    A parcela não cobre os juros
+                </span>
+            )}
+        </button>
+    );
+}

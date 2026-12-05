@@ -6,11 +6,13 @@ import { HttpAccountRepository } from '@/infrastructure/repositories/account.rep
 import { HttpCategoryRepository } from '@/infrastructure/repositories/category.repository';
 import { HttpTransactionRepository } from '@/infrastructure/repositories/transaction.repository';
 import { HttpRecurrenceRepository } from '@/infrastructure/repositories/recurrence.repository';
+import { HttpDebtRepository } from '@/infrastructure/repositories/debt.repository';
 import type { IAuthRepository } from '@/core/domain/auth/auth.repository.interface';
 import type { IAccountRepository } from '@/core/domain/account/account.repository.interface';
 import type { ICategoryRepository } from '@/core/domain/category/category.repository.interface';
 import type { ITransactionRepository } from '@/core/domain/transaction/transaction.repository.interface';
 import type { IRecurrenceRepository } from '@/core/domain/recurrence/recurrence.repository.interface';
+import type { IDebtRepository } from '@/core/domain/debt/debt.repository.interface';
 
 interface Repositories {
     auth: IAuthRepository;
@@ -18,6 +20,7 @@ interface Repositories {
     category: ICategoryRepository;
     transaction: ITransactionRepository;
     recurrence: IRecurrenceRepository;
+    debt: IDebtRepository;
 }
 
 const repositories: Repositories = {
@@ -26,6 +29,7 @@ const repositories: Repositories = {
     category: new HttpCategoryRepository(),
     transaction: new HttpTransactionRepository(),
     recurrence: new HttpRecurrenceRepository(),
+    debt: new HttpDebtRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);
