@@ -18,6 +18,10 @@ import {
     HttpPayoffPlanRepository,
     type IPayoffPlanRepository,
 } from '@/infrastructure/repositories/payoff-plan.repository';
+import {
+    HttpOverviewRepository,
+    type IOverviewRepository,
+} from '@/infrastructure/repositories/overview.repository';
 import type { IAuthRepository } from '@/core/domain/auth/auth.repository.interface';
 import type { IAccountRepository } from '@/core/domain/account/account.repository.interface';
 import type { ICategoryRepository } from '@/core/domain/category/category.repository.interface';
@@ -40,6 +44,7 @@ interface Repositories {
     card: ICardRepository;
     budget: IBudgetRepository;
     goal: IGoalRepository;
+    overview: IOverviewRepository;
 }
 
 const repositories: Repositories = {
@@ -54,6 +59,7 @@ const repositories: Repositories = {
     card: new HttpCardRepository(),
     budget: new HttpBudgetRepository(),
     goal: new HttpGoalRepository(),
+    overview: new HttpOverviewRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);

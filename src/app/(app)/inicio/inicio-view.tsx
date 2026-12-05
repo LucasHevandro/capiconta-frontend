@@ -1,16 +1,48 @@
 'use client';
 
 import Link from 'next/link';
+import { CalendarClock, CreditCard, HandCoins, Plus, Repeat, type LucideIcon } from 'lucide-react';
 import { useMe } from '@/hooks/auth/use-auth';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
 import { useCards } from '@/hooks/cards/use-cards';
 import { useBudget } from '@/hooks/budgets/use-budgets';
-import { BUDGET_TEXT_COLOR, BudgetBar } from '@/components/budget/budget-bar';
+import { useGoals } from '@/hooks/goals/use-goals';
+import { useForecast } from '@/hooks/forecast/use-forecast';
+import { useOverview } from '@/hooks/overview/use-overview';
 import { useMonthSummary } from '@/hooks/transactions/use-transactions';
+import { BUDGET_TEXT_COLOR, BudgetBar } from '@/components/budget/budget-bar';
+import { GoalProgressBar, TONE_CLASS, goalStatusLine } from '@/components/goal/goal-progress';
 import { currentMonth, formatBRL, formatDayMonth, monthName } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ACCOUNT_TYPE_LABEL, isCardAccount } from '@/core/domain/account/account.types';
 import { INVOICE_STATUS_LABEL } from '@/core/domain/card/card.types';
+import type { UpcomingItem, UpcomingKind } from '@/core/domain/overview/overview.types';
+import { BalanceChart } from '../previsao/balance-chart';
+
+const FORECAST_PARAMS = { months: 6 };
+
+const UPCOMING_KIND: Record<UpcomingKind, { label: string; icon: LucideIcon }> = {
+    RECURRENCE: { label: 'Conta fixa', icon: Repeat },
+    INVOICE: { label: 'Fatura', icon: CreditCard },
+    DEBT: { label: 'Dívida', icon: HandCoins },
+    PLANNED: { label: 'Previsto', icon: CalendarClock },
+};
+
+/** Onde cada item das próximas contas é resolvido */
+function upcomingHref(item: UpcomingItem) {
+    switch (item.kind) {
+        case 'RECURRENCE':
+            return `/contas-fixas?mes=${item.month ?? item.date.slice(0, 7)}`;
+        case 'INVOICE':
+            return `/cartoes?cartao=${item.refId}`;
+        case 'DEBT':
+            return '/dividas';
+        case 'PLANNED':
+            return `/lancamentos?mes=${item.date.slice(0, 7)}`;
+    }
+}
+
+const cardClass = 'rounded-2xl border border-line bg-surface p-5';
 
 export function InicioView() {
     const month = currentMonth();
@@ -19,8 +51,9 @@ export function InicioView() {
     const cards = useCards();
     const summary = useMonthSummary(month);
     const budget = useBudget(month);
-    // As 4 categorias mais perto de estourar (o backend já ordena)
-    const topBudgets = budget.data?.items.slice(0, 4) ?? [];
+    const goals = useGoals();
+    const forecast = useForecast(FORECAST_PARAMS);
+    const overview = useOverview();
 
     // Saldo é dinheiro nas contas; cartão é dívida de curto prazo e aparece à parte
     const moneyAccounts = accounts.data?.filter((a) => !isCardAccount(a)) ?? [];
@@ -33,11 +66,28 @@ export function InicioView() {
     const pendingTotal = pending.reduce((sum, i) => sum + Number(i.remaining), 0);
     const openTotal = (cards.data ?? []).reduce((sum, c) => sum + Number(c.currentInvoice.remaining), 0);
 
+    // As 4 categorias mais perto de estourar (o backend já ordena)
+    const topBudgets = budget.data?.items.slice(0, 4) ?? [];
+    const activeGoals = goals.data?.filter((g) => g.status === 'ACTIVE') ?? [];
+
+    const f = forecast.data;
+    const lowestNegative = f ? Number(f.lowest.balance) < 0 : false;
+    const o = overview.data;
+
     return (
         <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
-            <header>
-                <p className="text-[15px] text-muted">Olá{firstName ? `, ${firstName}` : ''}</p>
-                <h1 className="font-display text-[36px] font-semibold tracking-tight">Visão geral</h1>
+            <header className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p className="text-[15px] text-muted">Olá{firstName ? `, ${firstName}` : ''}</p>
+                    <h1 className="font-display text-[36px] font-semibold tracking-tight">Visão geral</h1>
+                </div>
+                <Link
+                    href="/lancamentos?novo=1"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                >
+                    <Plus className="size-5" aria-hidden />
+                    Novo lançamento
+                </Link>
             </header>
 
             <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
@@ -63,10 +113,7 @@ export function InicioView() {
                     )}
                 </div>
                 {cards.data && cards.data.length > 0 && (
-                    <Link
-                        href="/cartoes"
-                        className="rounded-2xl border border-line bg-surface px-5 py-[18px] hover:border-field"
-                    >
+                    <Link href="/cartoes" className="rounded-2xl border border-line bg-surface px-5 py-[18px] hover:border-field">
                         <div className="text-sm text-muted">Faturas fechadas a pagar</div>
                         <div
                             className={cn(
@@ -77,9 +124,7 @@ export function InicioView() {
                             {formatBRL(pendingTotal)}
                         </div>
                         <div className="mt-1 text-[13px] text-muted">
-                            {pending[0]
-                                ? `${pending[0].cardName} vence ${formatDayMonth(pending[0].dueDate)}`
-                                : 'nenhuma fechada'}
+                            {pending[0] ? `${pending[0].cardName} vence ${formatDayMonth(pending[0].dueDate)}` : 'nenhuma fechada'}
                             {openTotal > 0 && ` · ${formatBRL(openTotal)} em faturas abertas`}
                         </div>
                     </Link>
@@ -87,105 +132,258 @@ export function InicioView() {
             </section>
 
             <div className="flex flex-wrap items-start gap-5">
-                <section className="flex-[1_1_340px] rounded-2xl border border-line bg-surface p-5">
-                    <div className="mb-2 flex items-baseline justify-between">
-                        <h2 className="font-display text-xl font-semibold">Contas</h2>
-                        <Link href="/lancamentos" className="text-sm text-brand hover:text-forest">
-                            Ver lançamentos
-                        </Link>
-                    </div>
-                    {accounts.isLoading && <p className="py-4 text-muted">Carregando…</p>}
-                    {moneyAccounts.map((a) => (
-                        <div key={a.id} className="flex items-center justify-between gap-3 border-t border-[#eeede7] py-3">
-                            <span>
-                                {a.name}
-                                <span className="block text-[13px] text-muted">{ACCOUNT_TYPE_LABEL[a.type]}</span>
-                            </span>
-                            <span className="font-medium whitespace-nowrap tabular-nums">{formatBRL(a.balance)}</span>
+                {/* Coluna principal */}
+                <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+                    <section className={cardClass}>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 className="font-display text-xl font-semibold">Saldo nos próximos meses</h2>
+                            <Link href="/previsao" className="text-sm text-brand hover:text-forest">
+                                Ver previsão
+                            </Link>
                         </div>
-                    ))}
-                </section>
+                        {f && (
+                            <>
+                                <p className={cn('mb-1 text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
+                                    Mês mais apertado: {monthName(f.lowest.month)}, com {formatBRL(f.lowest.balance)}
+                                    {f.firstNegativeMonth && ' · o saldo fica negativo'}
+                                </p>
+                                <BalanceChart
+                                    startingBalance={Number(f.startingBalance)}
+                                    points={f.items.map((i) => ({ month: i.month, balance: Number(i.endBalance) }))}
+                                />
+                            </>
+                        )}
+                        {!f && forecast.isLoading && <p className="py-6 text-muted">Calculando…</p>}
+                    </section>
 
-                {cards.data && cards.data.length > 0 && (
-                    <section className="flex-[1_1_340px] rounded-2xl border border-line bg-surface p-5">
-                        <div className="mb-2 flex items-baseline justify-between">
-                            <h2 className="font-display text-xl font-semibold">Cartões</h2>
-                            <Link href="/cartoes" className="text-sm text-brand hover:text-forest">
-                                Ver faturas
+                    <section className={cardClass}>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 className="font-display text-xl font-semibold">Próximas contas</h2>
+                            {o && (
+                                <span className="text-[13px] text-muted">
+                                    próximos {o.horizonDays} dias
+                                    {Number(o.upcoming.totalExpense) > 0 && ` · a pagar ${formatBRL(o.upcoming.totalExpense)}`}
+                                    {Number(o.upcoming.totalIncome) > 0 && ` · a receber ${formatBRL(o.upcoming.totalIncome)}`}
+                                </span>
+                            )}
+                        </div>
+                        {o && o.upcoming.overdueCount > 0 && (
+                            <p className="mt-2 rounded-xl bg-danger-bg px-3.5 py-2.5 text-sm text-danger-ink">
+                                {o.upcoming.overdueCount === 1 ? '1 conta atrasada' : `${o.upcoming.overdueCount} contas atrasadas`}
+                            </p>
+                        )}
+                        {o && o.upcoming.items.length === 0 && (
+                            <p className="py-4 text-sm text-muted">Nada vence nos próximos {o.horizonDays} dias.</p>
+                        )}
+                        {o && o.upcoming.items.length > 0 && (
+                            <ul className="mt-1">
+                                {o.upcoming.items.map((item) => {
+                                    const kind = UPCOMING_KIND[item.kind];
+                                    const Icon = kind.icon;
+                                    return (
+                                        <li key={`${item.kind}-${item.refId}-${item.date}`} className="border-t border-[#eeede7] first:border-t-0">
+                                            <Link href={upcomingHref(item)} className="flex min-h-14 items-center gap-3 py-2.5 hover:text-brand">
+                                                <span
+                                                    className={cn(
+                                                        'w-12 shrink-0 text-sm tabular-nums',
+                                                        item.overdue ? 'font-semibold text-expense' : 'text-muted',
+                                                    )}
+                                                >
+                                                    {formatDayMonth(item.date)}
+                                                </span>
+                                                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ground text-muted" aria-hidden>
+                                                    <Icon className="size-4" />
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate">{item.description}</span>
+                                                    <span className={cn('block text-[13px]', item.overdue ? 'text-expense' : 'text-muted')}>
+                                                        {kind.label}
+                                                        {item.overdue && ' · atrasada'}
+                                                    </span>
+                                                </span>
+                                                <span
+                                                    className={cn(
+                                                        'font-medium whitespace-nowrap tabular-nums',
+                                                        item.type === 'INCOME' && 'text-income',
+                                                    )}
+                                                >
+                                                    {item.type === 'INCOME' ? '+ ' : '− '}
+                                                    {formatBRL(item.amount)}
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                        {!o && overview.isLoading && <p className="py-4 text-muted">Carregando…</p>}
+                    </section>
+
+                    <section className={cardClass}>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 className="font-display text-xl font-semibold">Gastos de {monthName(month)} por categoria</h2>
+                            <Link href={`/lancamentos?mes=${month}`} className="text-sm text-brand hover:text-forest">
+                                Ver lançamentos
                             </Link>
                         </div>
-                        {cards.data.map((c) => (
-                            <Link
-                                key={c.id}
-                                href={`/cartoes?cartao=${c.id}`}
-                                className="flex items-center justify-between gap-3 border-t border-[#eeede7] py-3 hover:text-brand"
-                            >
-                                <span>
-                                    {c.name}
-                                    <span className="block text-[13px] text-muted">
-                                        Fatura de {monthName(c.currentInvoice.month)} ·{' '}
-                                        {INVOICE_STATUS_LABEL[c.currentInvoice.status].toLowerCase()} · disponível{' '}
-                                        {formatBRL(c.available)}
-                                    </span>
-                                </span>
-                                <span className="font-medium whitespace-nowrap tabular-nums">
-                                    {formatBRL(c.currentInvoice.total)}
-                                </span>
+                        {o && o.spending.items.length === 0 && (
+                            <p className="py-4 text-sm text-muted">Nenhum gasto pago neste mês ainda.</p>
+                        )}
+                        {o && o.spending.items.length > 0 && (
+                            <>
+                                <p className="text-[13px] text-muted">{formatBRL(o.spending.total)} pagos até agora</p>
+                                <ul className="mt-3 flex flex-col gap-2.5">
+                                    {o.spending.items.map((s) => {
+                                        const name = s.others ? 'Outras' : (s.category?.name ?? 'Sem categoria');
+                                        return (
+                                            <li key={s.category?.id ?? name} className="grid grid-cols-[minmax(0,8.5em)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                                                <span className="truncate">{name}</span>
+                                                <span className="h-2.5 overflow-hidden rounded-full bg-[#eeede7]" aria-hidden>
+                                                    <span
+                                                        className="block h-full rounded-full"
+                                                        style={{ width: `${Math.max(2, s.percent)}%`, background: s.category?.color ?? '#9aa39f' }}
+                                                    />
+                                                </span>
+                                                <span className="text-right whitespace-nowrap tabular-nums">
+                                                    {formatBRL(s.amount)} <span className="text-muted">· {s.percent}%</span>
+                                                </span>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </>
+                        )}
+                    </section>
+
+                    <section className={cardClass}>
+                        <div className="mb-1 flex items-baseline justify-between">
+                            <h2 className="font-display text-xl font-semibold">Orçamento de {monthName(month)}</h2>
+                            <Link href="/orcamento" className="text-sm text-brand hover:text-forest">
+                                {topBudgets.length > 0 ? 'Ver tudo' : 'Definir limites'}
                             </Link>
+                        </div>
+                        {budget.data && topBudgets.length === 0 && (
+                            <p className="py-2 text-sm text-muted">
+                                Nenhum limite definido. Com um orçamento por categoria, aqui aparecem as que estão mais perto de
+                                estourar.
+                            </p>
+                        )}
+                        {budget.data && topBudgets.length > 0 && (
+                            <>
+                                <p className="text-[13px] text-muted">
+                                    {formatBRL(budget.data.totals.spent)} de {formatBRL(budget.data.totals.budgeted)} orçados
+                                    {budget.data.totals.dailyAllowance !== null &&
+                                        ` · ${formatBRL(budget.data.totals.dailyAllowance)} por dia até o fim do mês`}
+                                </p>
+                                <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6">
+                                    {topBudgets.map((item) => (
+                                        <li key={item.category.id} className="py-2.5">
+                                            <div className="flex items-baseline justify-between gap-3 text-[15px]">
+                                                <span className="truncate">{item.category.name}</span>
+                                                <span className={cn('text-sm font-medium tabular-nums', BUDGET_TEXT_COLOR[item.status])}>
+                                                    {item.percent}%
+                                                </span>
+                                            </div>
+                                            <BudgetBar
+                                                amount={Number(item.amount)}
+                                                spent={Number(item.spent)}
+                                                committed={Number(item.committed)}
+                                                status={item.status}
+                                                className="mt-1.5 h-2"
+                                            />
+                                            <div className="mt-1 text-[13px] text-muted tabular-nums">
+                                                {formatBRL(item.spent)} de {formatBRL(item.amount)}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+                    </section>
+                </div>
+
+                {/* Coluna lateral */}
+                <aside className="flex flex-[1_1_300px] flex-col gap-5">
+                    <section className={cardClass}>
+                        <div className="mb-2 flex items-baseline justify-between">
+                            <h2 className="font-display text-xl font-semibold">Contas</h2>
+                            <Link href="/configuracoes" className="text-sm text-brand hover:text-forest">
+                                Gerenciar
+                            </Link>
+                        </div>
+                        {accounts.isLoading && <p className="py-4 text-muted">Carregando…</p>}
+                        {moneyAccounts.map((a) => (
+                            <div key={a.id} className="flex items-center justify-between gap-3 border-t border-[#eeede7] py-3">
+                                <span className="min-w-0">
+                                    <span className="block truncate">{a.name}</span>
+                                    <span className="block text-[13px] text-muted">{ACCOUNT_TYPE_LABEL[a.type]}</span>
+                                </span>
+                                <span className="font-medium whitespace-nowrap tabular-nums">{formatBRL(a.balance)}</span>
+                            </div>
                         ))}
                     </section>
-                )}
-            </div>
 
-            <section className="rounded-2xl border border-line bg-surface p-5">
-                <div className="mb-1 flex items-baseline justify-between">
-                    <h2 className="font-display text-xl font-semibold">Orçamento de {monthName(month)}</h2>
-                    <Link href="/orcamento" className="text-sm text-brand hover:text-forest">
-                        {topBudgets.length > 0 ? 'Ver tudo' : 'Definir limites'}
-                    </Link>
-                </div>
-                {budget.data && topBudgets.length === 0 && (
-                    <p className="py-2 text-sm text-muted">
-                        Nenhum limite definido. Com um orçamento por categoria, aqui aparecem as que estão mais perto de
-                        estourar.
-                    </p>
-                )}
-                {budget.data && topBudgets.length > 0 && (
-                    <>
-                        <p className="text-[13px] text-muted">
-                            {formatBRL(budget.data.totals.spent)} de {formatBRL(budget.data.totals.budgeted)} orçados
-                            {budget.data.totals.dailyAllowance !== null &&
-                                ` · ${formatBRL(budget.data.totals.dailyAllowance)} por dia até o fim do mês`}
-                        </p>
-                        <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-6">
-                            {topBudgets.map((item) => (
-                                <li key={item.category.id} className="py-2.5">
-                                    <div className="flex items-baseline justify-between gap-3 text-[15px]">
-                                        <span className="truncate">{item.category.name}</span>
-                                        <span className={cn('text-sm font-medium tabular-nums', BUDGET_TEXT_COLOR[item.status])}>
-                                            {item.percent}%
+                    {cards.data && cards.data.length > 0 && (
+                        <section className={cardClass}>
+                            <div className="mb-2 flex items-baseline justify-between">
+                                <h2 className="font-display text-xl font-semibold">Cartões</h2>
+                                <Link href="/cartoes" className="text-sm text-brand hover:text-forest">
+                                    Ver faturas
+                                </Link>
+                            </div>
+                            {cards.data.map((c) => (
+                                <Link
+                                    key={c.id}
+                                    href={`/cartoes?cartao=${c.id}`}
+                                    className="flex items-center justify-between gap-3 border-t border-[#eeede7] py-3 hover:text-brand"
+                                >
+                                    <span className="min-w-0">
+                                        <span className="block truncate">{c.name}</span>
+                                        <span className="block text-[13px] text-muted">
+                                            {monthName(c.currentInvoice.month)} ·{' '}
+                                            {INVOICE_STATUS_LABEL[c.currentInvoice.status].toLowerCase()} · disponível{' '}
+                                            {formatBRL(c.available)}
                                         </span>
-                                    </div>
-                                    <BudgetBar
-                                        amount={Number(item.amount)}
-                                        spent={Number(item.spent)}
-                                        committed={Number(item.committed)}
-                                        status={item.status}
-                                        className="mt-1.5 h-2"
-                                    />
-                                    <div className="mt-1 text-[13px] text-muted tabular-nums">
-                                        {formatBRL(item.spent)} de {formatBRL(item.amount)}
-                                    </div>
-                                </li>
+                                    </span>
+                                    <span className="font-medium whitespace-nowrap tabular-nums">
+                                        {formatBRL(c.currentInvoice.total)}
+                                    </span>
+                                </Link>
                             ))}
-                        </ul>
-                    </>
-                )}
-            </section>
+                        </section>
+                    )}
 
-            <p className="text-sm text-muted">
-                A visão geral completa do protótipo, com previsão, categorias e próximas contas, chega nas próximas fatias.
-            </p>
+                    <section className={cardClass}>
+                        <div className="mb-2 flex items-baseline justify-between">
+                            <h2 className="font-display text-xl font-semibold">Metas</h2>
+                            <Link href="/metas" className="text-sm text-brand hover:text-forest">
+                                {activeGoals.length > 0 ? 'Ver metas' : 'Criar meta'}
+                            </Link>
+                        </div>
+                        {goals.data && activeGoals.length === 0 && (
+                            <p className="text-sm text-muted">
+                                Nenhuma meta ativa. Uma boa primeira é a reserva de emergência.
+                            </p>
+                        )}
+                        {activeGoals.slice(0, 3).map((g) => {
+                            const line = goalStatusLine(g);
+                            return (
+                                <Link key={g.id} href="/metas" className="block border-t border-[#eeede7] py-3 first:border-t-0 hover:text-brand">
+                                    <span className="flex items-baseline justify-between gap-3">
+                                        <span className="truncate">{g.name}</span>
+                                        <span className="text-sm text-muted tabular-nums">{g.percent}%</span>
+                                    </span>
+                                    <GoalProgressBar goal={g} className="mt-1.5 h-2" />
+                                    <span className="mt-1 block text-[13px] text-muted tabular-nums">
+                                        {formatBRL(g.saved)} de {formatBRL(g.targetAmount)}
+                                    </span>
+                                    <span className={cn('block text-[13px]', TONE_CLASS[line.tone])}>{line.text}</span>
+                                </Link>
+                            );
+                        })}
+                    </section>
+                </aside>
+            </div>
         </main>
     );
 }
