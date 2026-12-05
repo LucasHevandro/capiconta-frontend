@@ -6,6 +6,7 @@ import type {
     DebtList,
     DebtPaymentInput,
     DebtPaymentKind,
+    InstallmentInput,
     PaymentPreview,
     RenegotiateInput,
 } from '@/core/domain/debt/debt.types';
@@ -35,6 +36,11 @@ export class HttpDebtRepository implements IDebtRepository {
 
     async remove(id: string) {
         await apiClient.delete(`/debts/${id}`);
+    }
+
+    async replaceInstallments(id: string, installments: InstallmentInput[]) {
+        const { data } = await apiClient.put<DebtDetail>(`/debts/${id}/installments`, { installments });
+        return data;
     }
 
     async preview(id: string, params: { kind: DebtPaymentKind; amount?: number; interest?: number }) {

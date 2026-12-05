@@ -132,6 +132,13 @@ export interface PaymentPreview {
     coversInterest: boolean;
 }
 
+/** Parcela do cronograma a gravar (substitui as ainda não pagas) */
+export interface InstallmentInput {
+    number?: number;
+    dueDate: string;
+    amount: number;
+}
+
 export interface RenegotiateInput extends Omit<DebtInput, 'name' | 'kind'> {
     name?: string;
     kind?: DebtKind;

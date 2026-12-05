@@ -4,6 +4,7 @@ import type {
     DebtList,
     DebtPaymentInput,
     DebtPaymentKind,
+    InstallmentInput,
     PaymentPreview,
     RenegotiateInput,
 } from './debt.types';
@@ -14,6 +15,7 @@ export interface IDebtRepository {
     create(input: DebtInput): Promise<DebtDetail>;
     update(id: string, input: Partial<DebtInput>): Promise<DebtDetail>;
     remove(id: string): Promise<void>;
+    replaceInstallments(id: string, installments: InstallmentInput[]): Promise<DebtDetail>;
     preview(
         id: string,
         params: { kind: DebtPaymentKind; amount?: number; interest?: number },

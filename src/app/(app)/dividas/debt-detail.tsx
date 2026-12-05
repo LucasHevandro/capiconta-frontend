@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, HandCoins, Handshake, Pencil } from 'lucide-react';
+import { AlertTriangle, CalendarRange, HandCoins, Handshake, Pencil } from 'lucide-react';
 import { useDebt, useReverseDebtPayment } from '@/hooks/debts/use-debts';
 import { formatBRL, formatDayMonth } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
@@ -9,6 +9,7 @@ import { errorAlertClass } from '@/lib/form-styles';
 import { DEBT_KIND_LABEL, PAYMENT_KIND_LABEL } from '@/core/domain/debt/debt.types';
 import { DebtPaymentDialog } from './debt-payment-dialog';
 import { DebtRenegotiateDialog } from './debt-renegotiate-dialog';
+import { DebtScheduleDialog } from './debt-schedule-dialog';
 
 function formatDateBR(date: string) {
     const [y, m, d] = date.split('-');
@@ -28,7 +29,7 @@ export function DebtDetailPanel({
 }) {
     const query = useDebt(debtId);
     const reverse = useReverseDebtPayment();
-    const [dialog, setDialog] = useState<'pay' | 'renegotiate' | null>(null);
+    const [dialog, setDialog] = useState<'pay' | 'renegotiate' | 'schedule' | null>(null);
     const [confirmReverseId, setConfirmReverseId] = useState<string | null>(null);
     const d = query.data;
 
@@ -251,6 +252,16 @@ export function DebtDetailPanel({
                     <summary className="cursor-pointer text-base font-semibold">
                         Cronograma ({d.installments.filter((i) => i.paid).length} de {d.installments.length} pagas)
                     </summary>
+                    {active && (
+                        <button
+                            type="button"
+                            onClick={() => setDialog('schedule')}
+                            className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-brand hover:bg-ground"
+                        >
+                            <CalendarRange className="size-4" aria-hidden />
+                            Editar cronograma
+                        </button>
+                    )}
                     <ul className="mt-2 text-sm">
                         {d.installments.map((i) => (
                             <li key={i.id} className="flex justify-between gap-3 border-t border-[#eeede7] py-2 tabular-nums">
@@ -267,6 +278,17 @@ export function DebtDetailPanel({
                 </details>
             )}
 
+            {active && d.installments.length === 0 && (
+                <button
+                    type="button"
+                    onClick={() => setDialog('schedule')}
+                    className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-[10px] px-3 text-sm font-medium text-brand hover:bg-ground"
+                >
+                    <CalendarRange className="size-4" aria-hidden />
+                    Parcelas com valores ou datas diferentes? Montar cronograma
+                </button>
+            )}
+
             {active && (
                 <button
                     type="button"
@@ -279,6 +301,7 @@ export function DebtDetailPanel({
             )}
 
             {dialog === 'pay' && <DebtPaymentDialog debt={d} onClose={() => setDialog(null)} />}
+            {dialog === 'schedule' && <DebtScheduleDialog debt={d} onClose={() => setDialog(null)} />}
             {dialog === 'renegotiate' && (
                 <DebtRenegotiateDialog
                     debt={d}

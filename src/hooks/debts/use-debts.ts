@@ -11,6 +11,7 @@ import type {
     DebtInput,
     DebtPaymentInput,
     DebtPaymentKind,
+    InstallmentInput,
     RenegotiateInput,
 } from '@/core/domain/debt/debt.types';
 
@@ -85,6 +86,16 @@ export function useDeleteDebt() {
     const { debt } = useRepositories();
     const invalidate = useInvalidateDebts();
     return useMutation({ mutationFn: (id: string) => debt.remove(id), onSuccess: invalidate });
+}
+
+export function useReplaceInstallments() {
+    const { debt } = useRepositories();
+    const invalidate = useInvalidateDebts();
+    return useMutation({
+        mutationFn: ({ id, installments }: { id: string; installments: InstallmentInput[] }) =>
+            debt.replaceInstallments(id, installments),
+        onSuccess: invalidate,
+    });
 }
 
 export function usePayDebt() {
