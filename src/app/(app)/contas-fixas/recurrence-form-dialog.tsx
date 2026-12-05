@@ -1,0 +1,270 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { Dialog } from '@/components/ui/dialog';
+import { useAccounts } from '@/hooks/accounts/use-accounts';
+import { useCategories } from '@/hooks/categories/use-categories';
+import {
+    useCreateRecurrence,
+    useDeleteRecurrence,
+    useUpdateRecurrence,
+} from '@/hooks/recurrences/use-recurrences';
+import { formatAmountInput, parseBRL } from '@/lib/format';
+import { cn, getErrorMessage } from '@/lib/utils';
+import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/lib/form-styles';
+import type {
+    Recurrence,
+    RecurrenceInput,
+    RecurrenceType,
+} from '@/core/domain/recurrence/recurrence.types';
+
+const selectClass = cn(inputClass, 'px-2');
+
+function lastDayOfMonth(month: string) {
+    const [year, m] = month.split('-').map(Number);
+    return String(new Date(Date.UTC(year, m, 0)).getUTCDate()).padStart(2, '0');
+}
+
+interface Props {
+    recurrence: Recurrence | null;
+    defaultStartMonth: string;
+    onClose: () => void;
+}
+
+export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }: Props) {
+    const isEdit = recurrence !== null;
+
+    const [type, setType] = useState<RecurrenceType>(recurrence?.type ?? 'EXPENSE');
+    const [description, setDescription] = useState(recurrence?.description ?? '');
+    const [amount, setAmount] = useState(recurrence ? formatAmountInput(recurrence.amount) : '');
+    const [variable, setVariable] = useState(recurrence?.variable ?? false);
+    const [dayOfMonth, setDayOfMonth] = useState(String(recurrence?.dayOfMonth ?? ''));
+    const [accountId, setAccountId] = useState(recurrence?.account.id ?? '');
+    const [categoryId, setCategoryId] = useState(recurrence?.category?.id ?? '');
+    const [startMonth, setStartMonth] = useState(recurrence?.startDate.slice(0, 7) ?? defaultStartMonth);
+    const [endMonth, setEndMonth] = useState(recurrence?.endDate?.slice(0, 7) ?? '');
+    const [formError, setFormError] = useState<string | null>(null);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+
+    const accounts = useAccounts(true);
+    const categories = useCategories(type);
+
+    const create = useCreateRecurrence();
+    const update = useUpdateRecurrence();
+    const remove = useDeleteRecurrence();
+    const busy = create.isPending || update.isPending || remove.isPending;
+    const mutationError = create.error ?? update.error ?? remove.error;
+
+    const accountOptions = accounts.data?.filter((a) => !a.archived || a.id === recurrence?.account.id) ?? [];
+    const effectiveAccountId = accountId || accountOptions[0]?.id || '';
+
+    const categoryOptions = [...(categories.data ?? [])];
+    if (recurrence?.category && recurrence.type === type && !categoryOptions.some((c) => c.id === recurrence.category!.id)) {
+        categoryOptions.unshift({ ...recurrence.category, kind: type, icon: null, archived: true, createdAt: '', transactionCount: 0 });
+    }
+
+    function changeType(next: RecurrenceType) {
+        if (next !== type) setCategoryId('');
+        setType(next);
+    }
+
+    function handleSubmit(event: FormEvent) {
+        event.preventDefault();
+        const value = parseBRL(amount);
+        const day = Number(dayOfMonth);
+
+        if (!description.trim()) return setFormError('Informe uma descrição.');
+        if (value === null || value <= 0) return setFormError('Informe um valor maior que zero.');
+        if (!Number.isInteger(day) || day < 1 || day > 31) return setFormError('O dia do vencimento vai de 1 a 31.');
+        if (!effectiveAccountId) return setFormError('Escolha a conta.');
+        if (!categoryId) return setFormError('Escolha uma categoria.');
+        if (endMonth && endMonth < startMonth) return setFormError('O mês final precisa ser depois do inicial.');
+        setFormError(null);
+
+        const input: RecurrenceInput = {
+            type,
+            description: description.trim(),
+            amount: value,
+            variable,
+            dayOfMonth: day,
+            startDate: `${startMonth}-01`,
+            endDate: endMonth ? `${endMonth}-${lastDayOfMonth(endMonth)}` : null,
+            accountId: effectiveAccountId,
+            categoryId,
+        };
+
+        if (isEdit) update.mutate({ id: recurrence.id, input }, { onSuccess: onClose });
+        else create.mutate(input, { onSuccess: onClose });
+    }
+
+    return (
+        <Dialog open title={isEdit ? 'Editar conta fixa' : 'Nova conta fixa'} onClose={onClose}>
+            <form onSubmit={handleSubmit} noValidate>
+                <fieldset disabled={busy} className="flex flex-col gap-3.5">
+                    <div role="group" aria-label="Tipo" className="grid grid-cols-2 gap-1.5">
+                        {(['EXPENSE', 'INCOME'] as const).map((t) => (
+                            <button
+                                key={t}
+                                type="button"
+                                aria-pressed={type === t}
+                                onClick={() => changeType(t)}
+                                className={cn(
+                                    'h-11 rounded-[10px] text-sm',
+                                    type === t
+                                        ? t === 'EXPENSE'
+                                            ? 'border-2 border-expense bg-[#fceee8] font-semibold text-[#8a3412]'
+                                            : 'border-2 border-income bg-[#e8f0fc] font-semibold text-[#1a4fa8]'
+                                        : 'border border-field bg-surface',
+                                )}
+                            >
+                                {t === 'EXPENSE' ? 'Saída' : 'Entrada'}
+                            </button>
+                        ))}
+                    </div>
+
+                    <label className={labelClass}>
+                        Descrição
+                        <input
+                            data-autofocus
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            placeholder={type === 'INCOME' ? 'Ex.: Salário' : 'Ex.: Aluguel'}
+                            maxLength={120}
+                            className={inputClass}
+                        />
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <label className={labelClass}>
+                            Valor por mês
+                            <input
+                                inputMode="decimal"
+                                value={amount}
+                                onChange={(e) => setAmount(e.target.value)}
+                                onBlur={() => {
+                                    const value = parseBRL(amount);
+                                    if (value !== null) setAmount(formatAmountInput(value));
+                                }}
+                                placeholder="0,00"
+                                className={inputClass}
+                            />
+                        </label>
+                        <label className={labelClass}>
+                            Dia do vencimento
+                            <input
+                                type="number"
+                                inputMode="numeric"
+                                min={1}
+                                max={31}
+                                value={dayOfMonth}
+                                onChange={(e) => setDayOfMonth(e.target.value)}
+                                placeholder="Ex.: 10"
+                                className={inputClass}
+                            />
+                        </label>
+                    </div>
+
+                    <label className="flex min-h-11 items-start gap-2.5 text-[15px]">
+                        <input
+                            type="checkbox"
+                            checked={variable}
+                            onChange={(e) => setVariable(e.target.checked)}
+                            className="mt-1 size-5 accent-brand"
+                        />
+                        <span>
+                            O valor varia todo mês
+                            <span className="block text-[13px] text-muted">
+                                Como energia e água: ao pagar, você informa o valor real, e a previsão usa a média dos últimos 3.
+                            </span>
+                        </span>
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <label className={labelClass}>
+                            Categoria
+                            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={selectClass}>
+                                <option value="">Escolha…</option>
+                                {categoryOptions.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                        {c.archived ? ' (arquivada)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className={labelClass}>
+                            {type === 'INCOME' ? 'Recebe em' : 'Paga com'}
+                            <select value={effectiveAccountId} onChange={(e) => setAccountId(e.target.value)} className={selectClass}>
+                                {accountOptions.map((a) => (
+                                    <option key={a.id} value={a.id}>
+                                        {a.name}
+                                        {a.archived ? ' (arquivada)' : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <label className={labelClass}>
+                            Começa em
+                            <input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} className={inputClass} />
+                        </label>
+                        <label className={labelClass}>
+                            Termina em <span className="font-normal text-muted">(opcional)</span>
+                            <input type="month" value={endMonth} onChange={(e) => setEndMonth(e.target.value)} className={inputClass} />
+                        </label>
+                    </div>
+
+                    {(formError || mutationError) && (
+                        <p role="alert" className={errorAlertClass}>
+                            {formError ?? getErrorMessage(mutationError, 'Não foi possível salvar')}
+                        </p>
+                    )}
+
+                    <button type="submit" className={primaryButtonClass}>
+                        {busy ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Criar conta fixa'}
+                    </button>
+
+                    {isEdit && (
+                        <div className="flex flex-col gap-2">
+                            <button
+                                type="button"
+                                onClick={() => update.mutate({ id: recurrence.id, input: { active: !recurrence.active } }, { onSuccess: onClose })}
+                                className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                            >
+                                {recurrence.active ? 'Encerrar conta fixa' : 'Reativar conta fixa'}
+                            </button>
+
+                            {confirmDelete ? (
+                                <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-bg p-3 text-sm text-danger-ink">
+                                    <span className="flex-1">
+                                        Excluir? Os lançamentos já pagos continuam em Lançamentos. Para só parar de cobrar, use Encerrar.
+                                    </span>
+                                    <button type="button" onClick={() => setConfirmDelete(false)} className="h-10 rounded-lg px-3 hover:bg-white/60">
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => remove.mutate(recurrence.id, { onSuccess: onClose })}
+                                        className="h-10 rounded-lg bg-expense px-3 font-semibold text-white"
+                                    >
+                                        Excluir
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => setConfirmDelete(true)}
+                                    className="h-11 rounded-xl font-medium text-expense hover:bg-danger-bg"
+                                >
+                                    Excluir conta fixa
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </fieldset>
+            </form>
+        </Dialog>
+    );
+}

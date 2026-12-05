@@ -21,7 +21,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
     { label: 'Visão geral', icon: House, href: '/inicio' },
     { label: 'Lançamentos', icon: ListOrdered, href: '/lancamentos' },
-    { label: 'Contas fixas', icon: Repeat, href: null },
+    { label: 'Contas fixas', icon: Repeat, href: '/contas-fixas' },
     { label: 'Cartões', icon: CreditCard, href: null },
     { label: 'Orçamento', icon: PieChart, href: null },
     { label: 'Dívidas', icon: HandCoins, href: null },
