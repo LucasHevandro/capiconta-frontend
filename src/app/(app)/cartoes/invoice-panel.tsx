@@ -39,6 +39,8 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
     const undo = useDeleteTransaction();
     const data = invoice.data;
     const remaining = data ? Number(data.remaining) : 0;
+    // Sobra de faturas anteriores (pagamento a mais, estorno) que já abate esta
+    const credit = data ? Number(data.previousCredit ?? 0) : 0;
 
     return (
         <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
@@ -110,7 +112,15 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                                     </span>
                                 </span>
                             )}
-                            {Number(data.paid) > 0 && remaining > 0 && (
+                            {credit > 0 && (
+                                <span>
+                                    <span className="block text-[13px] text-muted">Crédito anterior</span>
+                                    <span className="font-display text-[28px] font-semibold text-brand tabular-nums">
+                                        − {formatBRL(credit)}
+                                    </span>
+                                </span>
+                            )}
+                            {(Number(data.paid) > 0 || credit > 0) && remaining > 0 && (
                                 <span>
                                     <span className="block text-[13px] text-muted">Falta</span>
                                     <span className="font-display text-[28px] font-semibold tabular-nums">{formatBRL(remaining)}</span>

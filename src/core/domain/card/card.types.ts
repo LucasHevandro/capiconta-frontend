@@ -16,6 +16,8 @@ export interface InvoiceSummary {
     status: InvoiceStatus;
     total: string;
     paid: string;
+    /** Crédito das faturas anteriores (pagamento a mais, estorno) que abateu esta */
+    previousCredit?: string;
     remaining: string;
     itemsCount: number;
 }
