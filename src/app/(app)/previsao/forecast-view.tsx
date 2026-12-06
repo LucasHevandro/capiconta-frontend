@@ -164,8 +164,53 @@ export function ForecastView() {
 
                             <div className="rounded-2xl border border-line bg-surface p-5">
                                 <h2 className="mb-2 font-display text-xl font-semibold">Detalhe mês a mês</h2>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[760px] border-collapse text-sm tabular-nums">
+                                {/* Tabela quando cabe; um bloco por mês quando o espaço é estreito (celular) */}
+                                <div className="@container">
+                                    <ul className="flex flex-col @[880px]:hidden">
+                                        {f.items.map((i) => {
+                                            const plannedNet = Number(i.plannedIncome) - Number(i.plannedExpense);
+                                            const rows: { label: string; value: string; tone?: string }[] = [
+                                                { label: 'Entradas', value: formatBRL(i.fixedIncome), tone: 'text-income' },
+                                                { label: 'Contas fixas', value: formatBRL(i.fixedExpense) },
+                                                { label: 'Dívidas', value: formatBRL(i.debtPayments) },
+                                                { label: 'Cartões', value: formatBRL(i.cardInvoices) },
+                                                { label: 'Dia a dia', value: formatBRL(i.variableExpense) },
+                                                {
+                                                    label: 'Previstos',
+                                                    value: plannedNet === 0 ? '—' : `${plannedNet > 0 ? '+' : '−'} ${formatBRL(Math.abs(plannedNet))}`,
+                                                    tone: plannedNet > 0 ? 'text-income' : undefined,
+                                                },
+                                            ];
+                                            return (
+                                                <li key={i.month} className="border-t border-divider py-3 first:border-t-0 first:pt-1">
+                                                    <div className="flex items-baseline justify-between gap-3">
+                                                        <span className="font-semibold">{monthLabel(i.month)}</span>
+                                                        <span className="text-[13px] whitespace-nowrap text-muted">
+                                                            saldo final{' '}
+                                                            <span
+                                                                className={cn(
+                                                                    'text-[15px] font-semibold text-ink tabular-nums',
+                                                                    Number(i.endBalance) < 0 && 'text-expense',
+                                                                )}
+                                                            >
+                                                                {formatBRL(i.endBalance)}
+                                                            </span>
+                                                        </span>
+                                                    </div>
+                                                    <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-2 text-[13px] tabular-nums @[560px]:grid-cols-6">
+                                                        {rows.map((r) => (
+                                                            <div key={r.label} className="min-w-0">
+                                                                <dt className="text-[12px] text-muted">{r.label}</dt>
+                                                                <dd className={cn('whitespace-nowrap', r.tone)}>{r.value}</dd>
+                                                            </div>
+                                                        ))}
+                                                    </dl>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+
+                                    <table className="hidden w-full border-collapse text-sm tabular-nums @[880px]:table">
                                         <thead>
                                             <tr className="text-[13px] text-muted">
                                                 <th className="px-1.5 py-2 text-left font-medium">Mês</th>

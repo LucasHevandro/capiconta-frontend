@@ -36,7 +36,7 @@ function upcomingHref(item: UpcomingItem) {
         case 'INVOICE':
             return `/cartoes?cartao=${item.refId}`;
         case 'DEBT':
-            return '/dividas';
+            return `/dividas?divida=${item.refId}`;
         case 'PLANNED':
             return `/lancamentos?mes=${item.date.slice(0, 7)}`;
     }
@@ -184,9 +184,10 @@ export function InicioView() {
                                     return (
                                         <li key={`${item.kind}-${item.refId}-${item.date}`} className="border-t border-divider first:border-t-0">
                                             <Link href={upcomingHref(item)} className="flex min-h-14 items-center gap-3 py-2.5 hover:text-brand">
+                                                {/* No computador a data fica numa coluna; no celular vai para a linha de baixo */}
                                                 <span
                                                     className={cn(
-                                                        'w-12 shrink-0 text-sm tabular-nums',
+                                                        'hidden w-12 shrink-0 text-sm tabular-nums sm:block',
                                                         item.overdue ? 'font-semibold text-expense' : 'text-muted',
                                                     )}
                                                 >
@@ -196,8 +197,11 @@ export function InicioView() {
                                                     <Icon className="size-4" />
                                                 </span>
                                                 <span className="min-w-0 flex-1">
-                                                    <span className="block truncate">{item.description}</span>
+                                                    <span className="line-clamp-2 leading-snug sm:line-clamp-1">{item.description}</span>
                                                     <span className={cn('block text-[13px]', item.overdue ? 'text-expense' : 'text-muted')}>
+                                                        <span className={cn('tabular-nums sm:hidden', item.overdue && 'font-semibold')}>
+                                                            {formatDayMonth(item.date)} ·{' '}
+                                                        </span>
                                                         {kind.label}
                                                         {item.overdue && ' · atrasada'}
                                                     </span>
