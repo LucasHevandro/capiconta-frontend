@@ -89,7 +89,7 @@ export function BudgetDialog({ month, category, item, excludeIds, onClose }: Pro
                     </label>
 
                     {suggestion && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-3.5 py-2.5 text-sm text-forest">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-3.5 py-2.5 text-sm text-brand-strong">
                             <span>
                                 Média{' '}
                                 {suggestions.data && suggestions.data.basisMonths > 1
@@ -100,7 +100,7 @@ export function BudgetDialog({ month, category, item, excludeIds, onClose }: Pro
                             <button
                                 type="button"
                                 onClick={() => setAmount(formatAmountInput(suggestion.average))}
-                                className="h-9 rounded-lg px-2.5 font-medium hover:bg-white/70"
+                                className="h-9 rounded-lg px-2.5 font-medium hover:bg-surface/70"
                             >
                                 Usar
                             </button>
@@ -119,7 +119,7 @@ export function BudgetDialog({ month, category, item, excludeIds, onClose }: Pro
                                 key={o.value}
                                 className={cn(
                                     'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3.5 text-[15px]',
-                                    scope === o.value ? 'border-2 border-forest bg-brand-soft' : 'border border-field',
+                                    scope === o.value ? 'border-2 border-brand-strong bg-brand-soft' : 'border border-field',
                                 )}
                             >
                                 <input
@@ -158,7 +158,7 @@ export function BudgetDialog({ month, category, item, excludeIds, onClose }: Pro
                             onClick={() =>
                                 resetMonth.mutate({ categoryId: item.category.id, month }, { onSuccess: onClose })
                             }
-                            className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                            className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong"
                         >
                             Voltar ao padrão ({formatBRL(item.defaultAmount)})
                         </button>

@@ -79,7 +79,7 @@ export function GoalsView() {
                         <button
                             type="button"
                             onClick={() => setDialog({ type: 'form', goal: null })}
-                            className="h-11 rounded-xl border border-field px-4 font-medium hover:border-forest"
+                            className="h-11 rounded-xl border border-field px-4 font-medium hover:border-brand-strong"
                         >
                             Outra meta
                         </button>
@@ -169,7 +169,7 @@ function GoalCard({
     return (
         <article className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-[18px]">
             <div className="flex items-start gap-2.5">
-                <span className="mt-1 h-7 w-1.5 shrink-0 rounded-full" style={{ background: goalColor(goal.color) }} aria-hidden />
+                <span className="mt-1 h-7 w-1.5 shrink-0 rounded-full dark:ring-1 dark:ring-white/25" style={{ background: goalColor(goal.color) }} aria-hidden />
                 <div className="min-w-0 flex-1">
                     <h2 className="truncate font-display text-lg font-semibold">{goal.name}</h2>
                     <p className="text-[13px] text-muted">
@@ -233,7 +233,7 @@ function GoalCard({
                     type="button"
                     onClick={() => onContribute('WITHDRAW')}
                     disabled={saved <= 0}
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-field px-3 font-medium hover:border-forest disabled:opacity-40"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-field px-3 font-medium hover:border-brand-strong disabled:opacity-40"
                 >
                     <Minus className="size-4" aria-hidden />
                     Retirar
@@ -242,7 +242,7 @@ function GoalCard({
                     type="button"
                     onClick={onHistory}
                     aria-label="Histórico de aportes"
-                    className="grid size-11 place-items-center rounded-xl border border-field hover:border-forest"
+                    className="grid size-11 place-items-center rounded-xl border border-field hover:border-brand-strong"
                 >
                     <History className="size-4" aria-hidden />
                 </button>
@@ -255,7 +255,7 @@ function SimpleGoalRow({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
     return (
         <li className="border-t border-divider first:border-t-0">
             <button type="button" onClick={onOpen} className="flex min-h-12 w-full items-center gap-3 py-2 text-left hover:text-brand">
-                <span className="size-2.5 shrink-0 rounded-full" style={{ background: goalColor(goal.color) }} aria-hidden />
+                <span className="size-2.5 shrink-0 rounded-full dark:ring-1 dark:ring-white/25" style={{ background: goalColor(goal.color) }} aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{goal.name}</span>
                 <span className="text-sm text-muted tabular-nums">
                     {formatBRL(goal.saved)} de {formatBRL(goal.targetAmount)}

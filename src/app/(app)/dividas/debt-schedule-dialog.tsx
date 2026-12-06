@@ -266,7 +266,7 @@ export function DebtScheduleDialog({ debt: d, onClose }: Props) {
                     <button
                         type="button"
                         onClick={addRow}
-                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-field font-medium hover:border-forest"
+                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-field font-medium hover:border-brand-strong"
                     >
                         <Plus className="size-4" aria-hidden />
                         Adicionar parcela
@@ -308,7 +308,7 @@ export function DebtScheduleDialog({ debt: d, onClose }: Props) {
                                 <button
                                     type="button"
                                     onClick={() => setConfirmClear(false)}
-                                    className="h-10 rounded-lg px-3 hover:bg-white/60"
+                                    className="h-10 rounded-lg px-3 hover:bg-surface/60"
                                 >
                                     Cancelar
                                 </button>

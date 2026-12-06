@@ -214,7 +214,7 @@ function AccountDialog({ account, onClose }: { account: Account | null; onClose:
                                         { onSuccess: onClose },
                                     )
                                 }
-                                className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                                className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong"
                             >
                                 {account.archived ? 'Reativar conta' : 'Arquivar conta'}
                             </button>
@@ -222,7 +222,7 @@ function AccountDialog({ account, onClose }: { account: Account | null; onClose:
                             {confirmDelete ? (
                                 <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-bg p-3 text-sm text-danger-ink">
                                     <span className="flex-1">Excluir a conta? Só funciona se ela não tiver lançamentos.</span>
-                                    <button type="button" onClick={() => setConfirmDelete(false)} className="h-10 rounded-lg px-3 hover:bg-white/60">
+                                    <button type="button" onClick={() => setConfirmDelete(false)} className="h-10 rounded-lg px-3 hover:bg-surface/60">
                                         Cancelar
                                     </button>
                                     <button

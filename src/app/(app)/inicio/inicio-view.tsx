@@ -138,7 +138,7 @@ export function InicioView() {
                     <section className={cardClass}>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <h2 className="font-display text-xl font-semibold">Saldo nos próximos meses</h2>
-                            <Link href="/previsao" className="text-sm text-brand hover:text-forest">
+                            <Link href="/previsao" className="text-sm text-brand hover:text-brand-strong">
                                 Ver previsão
                             </Link>
                         </div>
@@ -223,7 +223,7 @@ export function InicioView() {
                     <section className={cardClass}>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <h2 className="font-display text-xl font-semibold">Gastos de {monthName(month)} por categoria</h2>
-                            <Link href={`/lancamentos?mes=${month}`} className="text-sm text-brand hover:text-forest">
+                            <Link href={`/lancamentos?mes=${month}`} className="text-sm text-brand hover:text-brand-strong">
                                 Ver lançamentos
                             </Link>
                         </div>
@@ -259,7 +259,7 @@ export function InicioView() {
                     <section className={cardClass}>
                         <div className="mb-1 flex items-baseline justify-between">
                             <h2 className="font-display text-xl font-semibold">Orçamento de {monthName(month)}</h2>
-                            <Link href="/orcamento" className="text-sm text-brand hover:text-forest">
+                            <Link href="/orcamento" className="text-sm text-brand hover:text-brand-strong">
                                 {topBudgets.length > 0 ? 'Ver tudo' : 'Definir limites'}
                             </Link>
                         </div>
@@ -308,7 +308,7 @@ export function InicioView() {
                     <section className={cardClass}>
                         <div className="mb-2 flex items-baseline justify-between">
                             <h2 className="font-display text-xl font-semibold">Contas</h2>
-                            <Link href="/configuracoes" className="text-sm text-brand hover:text-forest">
+                            <Link href="/configuracoes" className="text-sm text-brand hover:text-brand-strong">
                                 Gerenciar
                             </Link>
                         </div>
@@ -328,7 +328,7 @@ export function InicioView() {
                         <section className={cardClass}>
                             <div className="mb-2 flex items-baseline justify-between">
                                 <h2 className="font-display text-xl font-semibold">Cartões</h2>
-                                <Link href="/cartoes" className="text-sm text-brand hover:text-forest">
+                                <Link href="/cartoes" className="text-sm text-brand hover:text-brand-strong">
                                     Ver faturas
                                 </Link>
                             </div>
@@ -357,7 +357,7 @@ export function InicioView() {
                     <section className={cardClass}>
                         <div className="mb-2 flex items-baseline justify-between">
                             <h2 className="font-display text-xl font-semibold">Metas</h2>
-                            <Link href="/metas" className="text-sm text-brand hover:text-forest">
+                            <Link href="/metas" className="text-sm text-brand hover:text-brand-strong">
                                 {activeGoals.length > 0 ? 'Ver metas' : 'Criar meta'}
                             </Link>
                         </div>

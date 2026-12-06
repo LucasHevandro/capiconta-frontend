@@ -70,7 +70,7 @@ export function DebtDetailPanel({
                     <button
                         type="button"
                         onClick={onEdit}
-                        className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-field px-4 font-medium hover:border-forest"
+                        className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-field px-4 font-medium hover:border-brand-strong"
                     >
                         <Pencil className="size-4" aria-hidden />
                         Editar
@@ -146,7 +146,7 @@ export function DebtDetailPanel({
                     <button
                         type="button"
                         onClick={() => setDialog('renegotiate')}
-                        className="h-10 rounded-lg bg-white/70 px-3 font-semibold hover:bg-white"
+                        className="h-10 rounded-lg bg-surface/70 px-3 font-semibold hover:bg-surface"
                     >
                         Renegociar
                     </button>

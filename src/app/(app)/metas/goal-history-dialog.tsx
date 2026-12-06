@@ -65,7 +65,7 @@ export function GoalHistoryDialog({ goalId, title, onClose }: Props) {
                                         <button
                                             type="button"
                                             onClick={() => setConfirmId(null)}
-                                            className="h-9 rounded-lg px-2.5 hover:bg-white/60"
+                                            className="h-9 rounded-lg px-2.5 hover:bg-surface/60"
                                         >
                                             Cancelar
                                         </button>

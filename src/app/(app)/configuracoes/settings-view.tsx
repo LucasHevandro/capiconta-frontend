@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { AccountsSection } from './accounts-section';
+import { AppearanceSection } from './appearance-section';
 import { CategoriesSection } from './categories-section';
 
 const TABS = [
     { id: 'contas', label: 'Contas' },
     { id: 'categorias', label: 'Categorias' },
+    { id: 'aparencia', label: 'Aparência' },
 ] as const;
 
 type Tab = (typeof TABS)[number]['id'];
@@ -39,7 +41,9 @@ export function SettingsView() {
                 ))}
             </div>
 
-            {tab === 'contas' ? <AccountsSection /> : <CategoriesSection />}
+            {tab === 'contas' && <AccountsSection />}
+            {tab === 'categorias' && <CategoriesSection />}
+            {tab === 'aparencia' && <AppearanceSection />}
         </main>
     );
 }

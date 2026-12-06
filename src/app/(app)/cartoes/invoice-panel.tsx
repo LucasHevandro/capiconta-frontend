@@ -41,7 +41,7 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                             onClick={() => setMonth(i.month)}
                             className={cn(
                                 'flex min-w-[96px] shrink-0 flex-col items-start rounded-xl px-3 py-2 text-left',
-                                i.month === month ? 'border-2 border-forest bg-brand-soft' : 'border border-line hover:border-field',
+                                i.month === month ? 'border-2 border-brand-strong bg-brand-soft' : 'border border-line hover:border-field',
                             )}
                         >
                             <span className="text-[13px] text-muted capitalize">
@@ -112,7 +112,7 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                                 className={cn(
                                     'h-11 rounded-xl px-[18px] font-medium',
                                     data.status === 'OPEN'
-                                        ? 'border border-field hover:border-forest'
+                                        ? 'border border-field hover:border-brand-strong'
                                         : 'bg-forest text-white hover:bg-forest-2',
                                 )}
                             >

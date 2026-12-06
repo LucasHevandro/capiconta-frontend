@@ -106,7 +106,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                     </label>
 
                     {suggestion && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-3.5 py-2.5 text-sm text-forest">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-3.5 py-2.5 text-sm text-brand-strong">
                             <span>
                                 6 meses dos seus gastos ({formatBRL(suggestion.monthlyAverage)}/mês):{' '}
                                 <b className="font-semibold">{formatBRL(suggestion.suggested)}</b>
@@ -114,7 +114,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                             <button
                                 type="button"
                                 onClick={() => setTarget(formatAmountInput(suggestion.suggested))}
-                                className="h-9 rounded-lg px-2.5 font-medium hover:bg-white/70"
+                                className="h-9 rounded-lg px-2.5 font-medium hover:bg-surface/70"
                             >
                                 Usar
                             </button>
@@ -172,7 +172,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                                     onClick={() => setColor(c)}
                                     className={cn(
                                         'grid size-11 place-items-center rounded-full',
-                                        color === c && 'ring-2 ring-forest ring-offset-2',
+                                        color === c && 'ring-2 ring-brand-strong ring-offset-2 ring-offset-surface',
                                     )}
                                     style={{ background: c }}
                                 >
@@ -209,7 +209,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                                 <button
                                     type="button"
                                     onClick={() => setStatus('COMPLETED')}
-                                    className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                                    className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong"
                                 >
                                     Marcar como concluída
                                 </button>
@@ -218,7 +218,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                                 <button
                                     type="button"
                                     onClick={() => setStatus('ACTIVE')}
-                                    className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                                    className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong"
                                 >
                                     Reabrir meta
                                 </button>
@@ -227,7 +227,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                                 <button
                                     type="button"
                                     onClick={() => setStatus('ARCHIVED')}
-                                    className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                                    className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong"
                                 >
                                     Arquivar meta
                                 </button>
@@ -241,7 +241,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                                     <button
                                         type="button"
                                         onClick={() => setConfirmDelete(false)}
-                                        className="h-10 rounded-lg px-3 hover:bg-white/60"
+                                        className="h-10 rounded-lg px-3 hover:bg-surface/60"
                                     >
                                         Cancelar
                                     </button>

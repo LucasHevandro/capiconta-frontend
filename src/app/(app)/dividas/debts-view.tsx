@@ -48,7 +48,7 @@ export function DebtsView() {
                 </button>
                 <Link
                     href="/dividas/plano"
-                    className="inline-flex h-11 items-center gap-2 rounded-xl border border-field px-4 font-medium hover:border-forest"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl border border-field px-4 font-medium hover:border-brand-strong"
                 >
                     <TrendingDown className="size-4" aria-hidden />
                     Plano de quitação
@@ -88,7 +88,7 @@ export function DebtsView() {
             ) : items.length === 0 ? (
                 <section className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface py-12 text-center text-muted">
                     {includeClosed ? 'Nenhuma dívida cadastrada.' : 'Nenhuma dívida ativa.'}
-                    <button type="button" onClick={() => setForm({ debtId: null })} className="font-medium text-brand hover:text-forest">
+                    <button type="button" onClick={() => setForm({ debtId: null })} className="font-medium text-brand hover:text-brand-strong">
                         Cadastrar dívida
                     </button>
                 </section>

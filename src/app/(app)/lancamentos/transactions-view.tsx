@@ -241,7 +241,7 @@ export function TransactionsView() {
                             <button
                                 type="button"
                                 onClick={() => setDialog({ open: true, transaction: null })}
-                                className="font-medium text-brand hover:text-forest"
+                                className="font-medium text-brand hover:text-brand-strong"
                             >
                                 Lançar o primeiro
                             </button>
@@ -358,7 +358,7 @@ export function TransactionsView() {
                             type="button"
                             disabled={currentPage <= 1 || transactions.isFetching}
                             onClick={() => goToPage(currentPage - 1)}
-                            className="inline-flex h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3.5 font-medium hover:border-forest disabled:opacity-40"
+                            className="inline-flex h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3.5 font-medium hover:border-brand-strong disabled:opacity-40"
                         >
                             <ChevronLeft className="size-4" aria-hidden />
                             Anterior
@@ -370,7 +370,7 @@ export function TransactionsView() {
                             type="button"
                             disabled={currentPage * PAGE_SIZE >= page.total || transactions.isFetching}
                             onClick={() => goToPage(currentPage + 1)}
-                            className="inline-flex h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3.5 font-medium hover:border-forest disabled:opacity-40"
+                            className="inline-flex h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3.5 font-medium hover:border-brand-strong disabled:opacity-40"
                         >
                             Próxima
                             <ChevronRight className="size-4" aria-hidden />

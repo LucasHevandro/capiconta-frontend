@@ -6,6 +6,7 @@ import { LogOut } from 'lucide-react';
 import { CapiIcon } from '@/components/brand/capi-logo';
 import { useLogout, useMe } from '@/hooks/auth/use-auth';
 import { cn } from '@/lib/utils';
+import { ThemeSwitcher } from '@/components/theme/theme-switcher';
 import { NAV_ITEMS, initials } from './nav-items';
 
 export function Sidebar() {
@@ -63,7 +64,9 @@ export function Sidebar() {
                 })}
             </ul>
 
-            <div className="mt-auto flex items-center gap-2.5 border-t border-white/15 px-2 pt-4">
+            <ThemeSwitcher variant="sidebar" className="mt-auto mx-2" />
+
+            <div className="flex items-center gap-2.5 border-t border-white/15 px-2 pt-4">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-forest-3 text-sm font-semibold">
                     {initials(user?.name)}
                 </span>

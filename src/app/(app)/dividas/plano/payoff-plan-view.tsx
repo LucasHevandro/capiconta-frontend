@@ -147,7 +147,7 @@ export function PayoffPlanView() {
                                         onClick={() => setStrategy(s.value)}
                                         className={cn(
                                             'rounded-xl px-3.5 py-2.5 text-left',
-                                            strategy === s.value ? 'border-2 border-forest bg-brand-soft' : 'border border-field hover:border-forest',
+                                            strategy === s.value ? 'border-2 border-brand-strong bg-brand-soft' : 'border border-field hover:border-brand-strong',
                                         )}
                                     >
                                         <span className="block text-[15px] font-semibold">{MODE_LABEL[s.value]}</span>
@@ -215,7 +215,7 @@ export function PayoffPlanView() {
                             <button
                                 type="button"
                                 onClick={addLump}
-                                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-field font-medium hover:border-forest"
+                                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-field font-medium hover:border-brand-strong"
                             >
                                 <Plus className="size-4" aria-hidden />
                                 Adicionar valor pontual
@@ -292,7 +292,7 @@ export function PayoffPlanView() {
                                 {scenarios.map(({ key, s, chosen, switchable }) => (
                                     <div
                                         key={key}
-                                        className={cn('rounded-xl px-3.5 py-3', chosen ? 'border-2 border-forest' : 'border border-line')}
+                                        className={cn('rounded-xl px-3.5 py-3', chosen ? 'border-2 border-brand-strong' : 'border border-line')}
                                     >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <span className="font-semibold">

@@ -256,7 +256,7 @@ export function ForecastView() {
                                                 type="button"
                                                 aria-pressed={strategy === s}
                                                 onClick={() => setStrategy(s)}
-                                                className={cn('h-11 rounded-[10px] text-sm', strategy === s ? 'border-2 border-forest bg-brand-soft font-semibold' : 'border border-field')}
+                                                className={cn('h-11 rounded-[10px] text-sm', strategy === s ? 'border-2 border-brand-strong bg-brand-soft font-semibold' : 'border border-field')}
                                             >
                                                 {s === 'AVALANCHE' ? 'Juros maiores primeiro' : 'Menor saldo primeiro'}
                                             </button>
@@ -322,7 +322,7 @@ export function ForecastView() {
                                 )}
                                 <Link
                                     href="/lancamentos?novo=1"
-                                    className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-field font-medium hover:border-forest"
+                                    className="mt-1 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-field font-medium hover:border-brand-strong"
                                 >
                                     <Plus className="size-4" aria-hidden />
                                     Adicionar valor previsto

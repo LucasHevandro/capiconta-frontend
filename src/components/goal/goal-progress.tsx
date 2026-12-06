@@ -9,7 +9,7 @@ export function GoalProgressBar({ goal, className }: { goal: Goal; className?: s
     const pct = Math.min(100, Math.max(0, goal.percent));
     return (
         <span className={cn('block h-2.5 overflow-hidden rounded-full bg-divider', className)} aria-hidden>
-            <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: goalColor(goal.color) }} />
+            <span className="block h-full rounded-full dark:ring-1 dark:ring-white/25 dark:ring-inset" style={{ width: `${pct}%`, background: goalColor(goal.color) }} />
         </span>
     );
 }

@@ -110,7 +110,7 @@ export function BudgetView() {
                             <button
                                 type="button"
                                 onClick={() => setEditing({ category: null, item: null })}
-                                className="mt-2 font-medium text-brand hover:text-forest"
+                                className="mt-2 font-medium text-brand hover:text-brand-strong"
                             >
                                 Definir o primeiro limite
                             </button>
@@ -197,7 +197,7 @@ function BudgetRow({ item, month, onEdit }: { item: BudgetItem; month: string; o
                     <span className="size-2.5 shrink-0 rounded-full" style={{ background: item.category.color ?? '#9aa39f' }} aria-hidden />
                     <span className="truncate font-medium">{item.category.name}</span>
                     {item.source === 'MONTH' && (
-                        <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] text-forest">só neste mês</span>
+                        <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] text-brand-strong">só neste mês</span>
                     )}
                 </button>
                 <span className="text-[15px] whitespace-nowrap tabular-nums">

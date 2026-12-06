@@ -79,7 +79,7 @@ export function ContributionDialog({ goal, initialKind, onClose }: Props) {
                                 disabled={o.value === 'WITHDRAW' && saved <= 0}
                                 className={cn(
                                     'h-11 rounded-[10px] text-sm disabled:opacity-40',
-                                    kind === o.value ? 'border-2 border-forest bg-brand-soft font-semibold' : 'border border-field',
+                                    kind === o.value ? 'border-2 border-brand-strong bg-brand-soft font-semibold' : 'border border-field',
                                 )}
                             >
                                 {o.label}

@@ -273,7 +273,7 @@ function DebtForm({
                         ) : confirmDelete ? (
                             <div className="flex flex-wrap items-center gap-2 rounded-xl bg-danger-bg p-3 text-sm text-danger-ink">
                                 <span className="flex-1">Excluir esta dívida?</span>
-                                <button type="button" onClick={() => setConfirmDelete(false)} className="h-10 rounded-lg px-3 hover:bg-white/60">
+                                <button type="button" onClick={() => setConfirmDelete(false)} className="h-10 rounded-lg px-3 hover:bg-surface/60">
                                     Cancelar
                                 </button>
                                 <button

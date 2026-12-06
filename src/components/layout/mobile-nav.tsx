@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { HandCoins, House, ListOrdered, LogOut, Menu, Plus } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
+import { ThemeSwitcher } from '@/components/theme/theme-switcher';
 import { useLogout, useMe } from '@/hooks/auth/use-auth';
 import { cn } from '@/lib/utils';
 import { NAV_ITEMS, initials } from './nav-items';
@@ -101,6 +102,11 @@ export function MobileNav() {
                     })}
                 </ul>
 
+                <div className="mt-5 flex flex-col gap-2">
+                    <span className="text-sm font-medium text-muted">Tema</span>
+                    <ThemeSwitcher />
+                </div>
+
                 <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
                     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-forest-2 text-sm font-semibold text-white">
                         {initials(user?.name)}
@@ -113,7 +119,7 @@ export function MobileNav() {
                         type="button"
                         onClick={() => logout.mutate()}
                         disabled={logout.isPending}
-                        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-field px-3.5 font-medium text-ink hover:border-forest disabled:opacity-50"
+                        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-field px-3.5 font-medium text-ink hover:border-brand-strong disabled:opacity-50"
                     >
                         <LogOut className="size-[18px]" aria-hidden />
                         Sair

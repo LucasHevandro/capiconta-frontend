@@ -38,7 +38,7 @@ import type {
 const TYPES: { value: TransactionType; label: string; active: string }[] = [
     { value: 'EXPENSE', label: 'Saída', active: 'border-2 border-expense bg-danger-bg text-expense-ink' },
     { value: 'INCOME', label: 'Entrada', active: 'border-2 border-income bg-info-bg text-info-ink' },
-    { value: 'TRANSFER', label: 'Transferência', active: 'border-2 border-forest bg-brand-soft text-forest' },
+    { value: 'TRANSFER', label: 'Transferência', active: 'border-2 border-brand-strong bg-brand-soft text-brand-strong' },
 ];
 
 const INSTALLMENT_OPTIONS = Array.from({ length: 24 }, (_, i) => i + 1);
@@ -253,7 +253,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                 </p>
             )}
             {installment && (
-                <p className="mb-4 rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-forest">
+                <p className="mb-4 rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-brand-strong">
                     Parcela {installment.number} de {installment.total}
                     {transaction?.invoiceMonth && ` · fatura de ${monthLabel(transaction.invoiceMonth).toLowerCase()}`}.
                     Valor e data mudam só esta parcela.
@@ -404,7 +404,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                     )}
 
                     {card && firstInvoice && (
-                        <p className="rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-forest">
+                        <p className="rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-brand-strong">
                             {split && (
                                 <>
                                     {split.first === split.other
@@ -498,7 +498,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                                 onClick={(e) =>
                                     handleSubmit(e as unknown as FormEvent<HTMLFormElement>, true)
                                 }
-                                className="h-11 rounded-xl border border-field font-medium hover:border-forest disabled:opacity-50"
+                                className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong disabled:opacity-50"
                             >
                                 Salvar e lançar outro
                             </button>
@@ -515,7 +515,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                                     <button
                                         type="button"
                                         onClick={() => setConfirmDelete(false)}
-                                        className="h-10 rounded-lg px-3 hover:bg-white/60"
+                                        className="h-10 rounded-lg px-3 hover:bg-surface/60"
                                     >
                                         Cancelar
                                     </button>

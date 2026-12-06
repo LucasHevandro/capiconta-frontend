@@ -12,4 +12,4 @@ export const errorAlertClass =
 export const successAlertClass =
     'rounded-xl bg-success-bg px-3.5 py-3 text-sm text-brand';
 
-export const linkClass = 'font-medium text-brand hover:text-forest';
+export const linkClass = 'font-medium text-brand hover:text-brand-strong';

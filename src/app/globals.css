@@ -1,10 +1,15 @@
 @import "tailwindcss";
 
+/* dark: vale quando o <html> está com data-theme="dark" (escolha do usuário ou do sistema) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * Paleta da Capiconta. Cada cor é uma variável para que o tema escuro possa
  * redefinir só os valores, sem mexer nas classes das telas.
  */
 :root {
+  color-scheme: light;
+
   /* Fundos e textos */
   --ground: #f4f3ee;
   --surface: #ffffff;
@@ -38,6 +43,8 @@
   --lime: #c7f36b;
   --brand: #0f5c46;
   --brand-soft: #eef3f0;
+  /* Verde-escuro usado como texto e contorno (no claro, é o próprio floresta) */
+  --brand-strong: #12221d;
   --income: #1d5fd1;
   --expense: #b8461b;
   --expense-ink: #8a3412;
@@ -56,6 +63,59 @@
   --success-bg-strong: #ddf3e4;
   --tip-bg: #f1f8de;
   --tip-ink: #2f4a12;
+}
+
+/* Tema escuro: mesmo verde-floresta, mais fundo, com textos e avisos clareados para manter o contraste */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ground: #0c1310;
+  --surface: #141d19;
+  --ink: #e6ece9;
+  --ink-soft: #b3c0b9;
+  --muted: #92a199;
+
+  --line: #24302b;
+  --line-strong: #2e3b35;
+  --divider: #212b27;
+  --field: #3b4943;
+  --segment: #1d2723;
+  --chip: #212c27;
+  --hover: #1f2925;
+  --axis: #47554e;
+  --bar-muted: #5d6c65;
+
+  --forest: #17312a;
+  --forest-2: #1f4136;
+  --forest-3: #2b5447;
+  --forest-ink: #c3d3ca;
+  --forest-text: #e6efe9;
+  --forest-link: #cfdcd4;
+  --forest-muted: #a3b8ad;
+  --forest-faint: #7d9488;
+  --forest-negative: #ffb59a;
+
+  --lime: #c7f36b;
+  --brand: #4cc493;
+  --brand-soft: #18332a;
+  --brand-strong: #b4ecd2;
+  --income: #79a7ff;
+  --expense: #ff9068;
+  --expense-ink: #ffb59a;
+  --expense-bar: #e8714a;
+
+  --danger-bg: #3a1c13;
+  --danger-ink: #ffbfa6;
+  --warn: #e0a830;
+  --warn-text: #f2c55e;
+  --warn-bg: #352a0d;
+  --warn-ink: #f5d785;
+  --info-bg: #162746;
+  --info-ink: #a8c4ff;
+  --success-bg: #153527;
+  --success-bg-strong: #183d2d;
+  --tip-bg: #243318;
+  --tip-ink: #d3eaa6;
 }
 
 @theme inline {
@@ -88,6 +148,7 @@
   --color-lime: var(--lime);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-strong: var(--brand-strong);
   --color-income: var(--income);
   --color-expense: var(--expense);
   --color-expense-ink: var(--expense-ink);

@@ -72,7 +72,7 @@ export function CardsView() {
                         <button
                             type="button"
                             onClick={() => setPurchase({ transaction: null })}
-                            className="inline-flex h-11 items-center gap-2 rounded-xl border border-field bg-surface px-4 font-medium hover:border-forest"
+                            className="inline-flex h-11 items-center gap-2 rounded-xl border border-field bg-surface px-4 font-medium hover:border-brand-strong"
                         >
                             <Plus className="size-5" aria-hidden />
                             Nova compra
@@ -112,7 +112,7 @@ export function CardsView() {
                     <button
                         type="button"
                         onClick={() => setCardForm({ card: null })}
-                        className="mt-2 font-medium text-brand hover:text-forest"
+                        className="mt-2 font-medium text-brand hover:text-brand-strong"
                     >
                         Cadastrar o primeiro cartão
                     </button>
@@ -205,11 +205,11 @@ function CardTile({ card, selected, onSelect }: { card: Card; selected: boolean;
             onClick={onSelect}
             className={cn(
                 'flex flex-col gap-3 rounded-2xl bg-surface p-[18px] text-left transition',
-                selected ? 'border-2 border-forest' : 'border border-line hover:border-field',
+                selected ? 'border-2 border-brand-strong' : 'border border-line hover:border-field',
             )}
         >
             <span className="flex items-center gap-2.5">
-                <span className="h-7 w-1.5 shrink-0 rounded-full" style={{ background: cardColor(card.color) }} aria-hidden />
+                <span className="h-7 w-1.5 shrink-0 rounded-full dark:ring-1 dark:ring-white/25" style={{ background: cardColor(card.color) }} aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-display text-lg font-semibold">{card.name}</span>
                 <InvoiceStatusBadge status={card.currentInvoice.status} />
             </span>

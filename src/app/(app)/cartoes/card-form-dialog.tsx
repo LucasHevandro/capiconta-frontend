@@ -171,7 +171,7 @@ export function CardFormDialog({ card, onClose, onCreated }: Props) {
                                     onClick={() => setColor(c)}
                                     className={cn(
                                         'grid size-11 place-items-center rounded-full',
-                                        color === c && 'ring-2 ring-forest ring-offset-2',
+                                        color === c && 'ring-2 ring-brand-strong ring-offset-2 ring-offset-surface',
                                     )}
                                     style={{ background: c }}
                                 >
@@ -201,7 +201,7 @@ export function CardFormDialog({ card, onClose, onCreated }: Props) {
                                         { onSuccess: onClose },
                                     )
                                 }
-                                className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                                className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong"
                             >
                                 {card.archived ? 'Reativar cartão' : 'Arquivar cartão'}
                             </button>
@@ -212,7 +212,7 @@ export function CardFormDialog({ card, onClose, onCreated }: Props) {
                                     <button
                                         type="button"
                                         onClick={() => setConfirmDelete(false)}
-                                        className="h-10 rounded-lg px-3 hover:bg-white/60"
+                                        className="h-10 rounded-lg px-3 hover:bg-surface/60"
                                     >
                                         Cancelar
                                     </button>

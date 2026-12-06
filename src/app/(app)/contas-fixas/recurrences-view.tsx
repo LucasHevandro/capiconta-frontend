@@ -109,7 +109,7 @@ export function RecurrencesView() {
                 ) : current.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 py-10 text-center text-muted">
                         Nenhuma conta fixa em {monthName(month)}.
-                        <button type="button" onClick={() => setForm({ recurrence: null })} className="font-medium text-brand hover:text-forest">
+                        <button type="button" onClick={() => setForm({ recurrence: null })} className="font-medium text-brand hover:text-brand-strong">
                             Cadastrar a primeira
                         </button>
                     </div>
@@ -213,7 +213,7 @@ function RecurrenceRow({
                     'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm whitespace-nowrap disabled:opacity-50',
                     status === 'PAID' && 'bg-success-bg-strong font-semibold text-brand',
                     status === 'OVERDUE' && 'border border-expense font-medium text-expense hover:bg-danger-bg',
-                    status === 'PENDING' && 'border border-field hover:border-forest',
+                    status === 'PENDING' && 'border border-field hover:border-brand-strong',
                 )}
             >
                 {status === 'PAID' && <Check className="size-4" aria-hidden />}

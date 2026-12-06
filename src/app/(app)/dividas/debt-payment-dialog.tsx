@@ -99,7 +99,7 @@ export function DebtPaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose
                                 onClick={() => changeKind(k.value)}
                                 className={cn(
                                     'h-11 rounded-[10px] text-sm',
-                                    kind === k.value ? 'border-2 border-forest bg-brand-soft font-semibold text-forest' : 'border border-field bg-surface',
+                                    kind === k.value ? 'border-2 border-brand-strong bg-brand-soft font-semibold text-brand-strong' : 'border border-field bg-surface',
                                 )}
                             >
                                 {k.label}

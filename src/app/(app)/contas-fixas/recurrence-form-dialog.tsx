@@ -231,7 +231,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                             <button
                                 type="button"
                                 onClick={() => update.mutate({ id: recurrence.id, input: { active: !recurrence.active } }, { onSuccess: onClose })}
-                                className="h-11 rounded-xl border border-field font-medium hover:border-forest"
+                                className="h-11 rounded-xl border border-field font-medium hover:border-brand-strong"
                             >
                                 {recurrence.active ? 'Encerrar conta fixa' : 'Reativar conta fixa'}
                             </button>
@@ -241,7 +241,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                                     <span className="flex-1">
                                         Excluir? Os lançamentos já pagos continuam em Lançamentos. Para só parar de cobrar, use Encerrar.
                                     </span>
-                                    <button type="button" onClick={() => setConfirmDelete(false)} className="h-10 rounded-lg px-3 hover:bg-white/60">
+                                    <button type="button" onClick={() => setConfirmDelete(false)} className="h-10 rounded-lg px-3 hover:bg-surface/60">
                                         Cancelar
                                     </button>
                                     <button
