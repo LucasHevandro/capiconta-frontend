@@ -125,7 +125,7 @@ export function TransactionsView() {
                     <button
                         type="button"
                         onClick={() => setDialog({ open: true, transaction: null })}
-                        className="hidden h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2 lg:inline-flex"
+                        className="hidden h-11 items-center gap-2 rounded-xl bg-primary px-[18px] font-medium text-primary-ink hover:bg-primary-hover lg:inline-flex"
                     >
                         <Plus className="size-5" aria-hidden />
                         Novo lançamento

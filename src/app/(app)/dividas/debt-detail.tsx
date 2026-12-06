@@ -95,7 +95,7 @@ export function DebtDetailPanel({
                         <button
                             type="button"
                             onClick={() => setDialog('pay')}
-                            className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-forest px-4 font-medium text-white hover:bg-forest-2"
+                            className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-primary px-4 font-medium text-primary-ink hover:bg-primary-hover"
                         >
                             <HandCoins className="size-4" aria-hidden />
                             Registrar pagamento

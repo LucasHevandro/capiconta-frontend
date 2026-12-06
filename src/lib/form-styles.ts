@@ -4,7 +4,7 @@ export const inputClass =
 export const labelClass = 'flex flex-col gap-1.5 text-sm font-medium';
 
 export const primaryButtonClass =
-    'h-[50px] rounded-xl bg-forest font-semibold text-white transition hover:bg-forest-2 disabled:opacity-50';
+    'h-[50px] rounded-xl bg-primary font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50';
 
 export const errorAlertClass =
     'rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink';

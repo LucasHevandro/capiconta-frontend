@@ -42,6 +42,11 @@
   --forest-faint: #7f948a;
   --forest-negative: #ffb59a;
 
+  /* Botão principal (no claro, é o próprio floresta) */
+  --primary: #12221d;
+  --primary-hover: #1b332b;
+  --primary-ink: #ffffff;
+
   /* Marca e valores */
   --lime: #c7f36b;
   --brand: #0f5c46;
@@ -98,6 +103,11 @@
   --forest-faint: #7d9488;
   --forest-negative: #ffb59a;
 
+  /* Botão principal: verde médio, que se destaca do fundo escuro e mantém o texto branco legível */
+  --primary: #2f8062;
+  --primary-hover: #36906e;
+  --primary-ink: #ffffff;
+
   --lime: #c7f36b;
   --brand: #4cc493;
   --brand-soft: #18332a;
@@ -147,6 +157,10 @@
   --color-forest-muted: var(--forest-muted);
   --color-forest-faint: var(--forest-faint);
   --color-forest-negative: var(--forest-negative);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
 
   --color-lime: var(--lime);
   --color-brand: var(--brand);

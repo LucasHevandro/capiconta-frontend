@@ -44,7 +44,7 @@ export function GoalsView() {
                 <button
                     type="button"
                     onClick={() => setDialog({ type: 'form', goal: null })}
-                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-[18px] font-medium text-primary-ink hover:bg-primary-hover"
                 >
                     <Plus className="size-5" aria-hidden />
                     Nova meta
@@ -71,7 +71,7 @@ export function GoalsView() {
                             <button
                                 type="button"
                                 onClick={() => setDialog({ type: 'form', goal: null, preset: 'emergency' })}
-                                className="h-11 rounded-xl bg-forest px-4 font-medium text-white hover:bg-forest-2"
+                                className="h-11 rounded-xl bg-primary px-4 font-medium text-primary-ink hover:bg-primary-hover"
                             >
                                 Começar pela reserva de emergência
                             </button>
@@ -224,7 +224,7 @@ function GoalCard({
                 <button
                     type="button"
                     onClick={() => onContribute('DEPOSIT')}
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-forest font-medium text-white hover:bg-forest-2"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary font-medium text-primary-ink hover:bg-primary-hover"
                 >
                     <Plus className="size-4" aria-hidden />
                     Guardar

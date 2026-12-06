@@ -51,7 +51,7 @@ export function CategoriesSection() {
                 <button
                     type="button"
                     onClick={() => setEditing({ category: null })}
-                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-[18px] font-medium text-primary-ink hover:bg-primary-hover"
                 >
                     <Plus className="size-5" aria-hidden />
                     Nova categoria

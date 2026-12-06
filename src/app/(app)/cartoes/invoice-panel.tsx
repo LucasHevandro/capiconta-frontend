@@ -125,7 +125,7 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                                     'h-11 rounded-xl px-[18px] font-medium',
                                     data.status === 'OPEN'
                                         ? 'border border-field hover:border-brand-strong'
-                                        : 'bg-forest text-white hover:bg-forest-2',
+                                        : 'bg-primary text-primary-ink hover:bg-primary-hover',
                                 )}
                             >
                                 {data.status === 'OPEN' ? 'Antecipar pagamento' : 'Pagar fatura'}

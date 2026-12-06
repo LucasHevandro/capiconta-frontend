@@ -188,7 +188,7 @@ export function DebtScheduleDialog({ debt: d, onClose }: Props) {
                                 <button
                                     type="button"
                                     onClick={generate}
-                                    className="h-11 rounded-xl bg-forest px-4 font-medium text-white hover:bg-forest-2"
+                                    className="h-11 rounded-xl bg-primary px-4 font-medium text-primary-ink hover:bg-primary-hover"
                                 >
                                     {rows.length > 0 ? 'Substituir pela lista gerada' : 'Gerar parcelas'}
                                 </button>
