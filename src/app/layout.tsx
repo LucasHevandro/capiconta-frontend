@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from 'next/font/google';
 import { AppProviders } from '@/providers/app-providers';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { SIDEBAR_INIT_SCRIPT } from '@/lib/sidebar';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -35,10 +36,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    // data-theme é definido pelo script antes da hidratação, por isso o aviso é suprimido
+    // data-theme e data-sidebar são definidos pelo script antes da hidratação, por isso o aviso é suprimido
     <html lang="pt-BR" className={`${inter.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SIDEBAR_INIT_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">
         <AppProviders>{children}</AppProviders>

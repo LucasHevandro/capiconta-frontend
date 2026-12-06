@@ -57,3 +57,27 @@ export function ThemeSwitcher({ variant = 'default', className }: { variant?: 'd
         </div>
     );
 }
+
+/** Versão de um botão só (menu lateral recolhido): cada clique passa para o próximo tema. */
+export function ThemeCycleButton({ className }: { className?: string }) {
+    const { preference, setPreference } = useTheme();
+    const index = OPTIONS.findIndex((o) => o.value === preference);
+    const current = OPTIONS[index];
+    const next = OPTIONS[(index + 1) % OPTIONS.length];
+    const Icon = current.icon;
+
+    return (
+        <button
+            type="button"
+            onClick={() => setPreference(next.value)}
+            aria-label={`Tema: ${current.label}. Mudar para ${next.label}`}
+            title={`Tema: ${current.label} (clique para ${next.label})`}
+            className={cn(
+                'size-9 place-items-center rounded-[10px] bg-forest-2 text-forest-muted hover:text-white',
+                className,
+            )}
+        >
+            <Icon className="size-4" aria-hidden />
+        </button>
+    );
+}

@@ -3,6 +3,9 @@
 /* dark: vale quando o <html> está com data-theme="dark" (escolha do usuário ou do sistema) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* collapsed: vale quando o menu lateral está recolhido (data-sidebar="collapsed" no <html>) */
+@custom-variant collapsed (&:where([data-sidebar="collapsed"] *));
+
 /*
  * Paleta da Capiconta. Cada cor é uma variável para que o tema escuro possa
  * redefinir só os valores, sem mexer nas classes das telas.
