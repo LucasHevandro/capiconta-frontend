@@ -1,26 +1,32 @@
 import type { ReactNode } from 'react';
 import { CapiLogo } from '@/components/brand/capi-logo';
 
-/** Painel escuro com a marca à esquerda e o formulário à direita (empilha no celular). */
+/**
+ * Celular: faixa escura curta com a marca e o formulário numa "folha" clara que sobe por cima.
+ * Tablet e computador: painel da marca à esquerda e formulário à direita.
+ */
 export function AuthShell({ children }: { children: ReactNode }) {
     return (
-        <div className="flex min-h-screen flex-wrap">
-            <section className="flex flex-[1_1_420px] flex-col justify-between gap-10 bg-forest p-7 text-white sm:p-12 lg:p-16">
+        <div className="flex min-h-dvh flex-col bg-forest md:flex-row">
+            <section className="flex flex-col gap-5 px-6 pt-[max(28px,env(safe-area-inset-top))] pb-11 text-white md:flex-1 md:justify-between md:gap-10 md:p-12 lg:p-16">
                 <CapiLogo />
 
                 <div className="max-w-xl">
-                    <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight sm:text-5xl">
+                    <h1 className="font-display text-[28px] leading-[1.1] font-semibold tracking-tight md:text-5xl md:leading-[1.05]">
                         Seu dinheiro, de boa.
                     </h1>
-                    <p className="mt-4 text-[17px] leading-relaxed text-forest-ink">
-                        Saiba quanto vai sobrar antes do mês acabar, acompanhe faturas e
-                        parcelas e veja a data em que suas dívidas terminam.
+                    <p className="mt-2 text-[15px] leading-relaxed text-forest-ink md:mt-4 md:text-[17px]">
+                        <span className="md:hidden">Saiba quanto vai sobrar antes do mês acabar.</span>
+                        <span className="hidden md:inline">
+                            Saiba quanto vai sobrar antes do mês acabar, acompanhe faturas e parcelas e veja a data em
+                            que suas dívidas terminam.
+                        </span>
                     </p>
                 </div>
 
                 <div
                     aria-hidden="true"
-                    className="hidden max-w-md flex-col gap-3 rounded-2xl bg-forest-2 p-5 sm:flex"
+                    className="hidden max-w-md flex-col gap-3 rounded-2xl bg-forest-2 p-5 md:flex"
                 >
                     <div className="flex justify-between text-sm text-[#a9bdb3]">
                         <span>Saldo previsto</span>
@@ -42,8 +48,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 </div>
             </section>
 
-            <section className="grid flex-[1_1_420px] place-items-center bg-ground px-4 py-10">
-                <div className="w-full max-w-[400px]">{children}</div>
+            <section className="-mt-6 flex flex-1 flex-col rounded-t-[28px] bg-ground px-5 pt-8 pb-[max(32px,env(safe-area-inset-bottom))] md:mt-0 md:justify-center md:rounded-none md:px-8 md:py-10">
+                <div className="mx-auto w-full max-w-[400px]">{children}</div>
             </section>
         </div>
     );
