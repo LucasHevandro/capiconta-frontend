@@ -28,20 +28,20 @@ export function AuthShell({ children }: { children: ReactNode }) {
                     aria-hidden="true"
                     className="hidden max-w-md flex-col gap-3 rounded-2xl bg-forest-2 p-5 md:flex"
                 >
-                    <div className="flex justify-between text-sm text-[#a9bdb3]">
+                    <div className="flex justify-between text-sm text-forest-muted">
                         <span>Saldo previsto</span>
                         <span>próximos 6 meses</span>
                     </div>
                     <svg viewBox="0 0 420 110" className="h-auto w-full">
                         <path
                             d="M0 20 L80 62 L160 84 L240 70 L320 78 L420 60 L420 110 L0 110 Z"
-                            fill="#C7F36B"
+                            className="fill-lime"
                             opacity=".25"
                         />
                         <path
                             d="M0 20 L80 62 L160 84 L240 70 L320 78 L420 60"
                             fill="none"
-                            stroke="#C7F36B"
+                            className="stroke-lime"
                             strokeWidth="3"
                         />
                     </svg>

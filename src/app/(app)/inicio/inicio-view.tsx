@@ -93,7 +93,7 @@ export function InicioView() {
 
             <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
                 <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
-                    <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Saldo em contas hoje</div>
+                    <div className="text-[13px] text-forest-muted sm:text-sm">Saldo em contas hoje</div>
                     <div className="mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]">{formatBRL(total)}</div>
                 </div>
                 <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
@@ -182,7 +182,7 @@ export function InicioView() {
                                     const kind = UPCOMING_KIND[item.kind];
                                     const Icon = kind.icon;
                                     return (
-                                        <li key={`${item.kind}-${item.refId}-${item.date}`} className="border-t border-[#eeede7] first:border-t-0">
+                                        <li key={`${item.kind}-${item.refId}-${item.date}`} className="border-t border-divider first:border-t-0">
                                             <Link href={upcomingHref(item)} className="flex min-h-14 items-center gap-3 py-2.5 hover:text-brand">
                                                 <span
                                                     className={cn(
@@ -239,7 +239,7 @@ export function InicioView() {
                                         return (
                                             <li key={s.category?.id ?? name} className="grid grid-cols-[minmax(0,8.5em)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
                                                 <span className="truncate">{name}</span>
-                                                <span className="h-2.5 overflow-hidden rounded-full bg-[#eeede7]" aria-hidden>
+                                                <span className="h-2.5 overflow-hidden rounded-full bg-divider" aria-hidden>
                                                     <span
                                                         className="block h-full rounded-full"
                                                         style={{ width: `${Math.max(2, s.percent)}%`, background: s.category?.color ?? '#9aa39f' }}
@@ -314,7 +314,7 @@ export function InicioView() {
                         </div>
                         {accounts.isLoading && <p className="py-4 text-muted">Carregando…</p>}
                         {moneyAccounts.map((a) => (
-                            <div key={a.id} className="flex items-center justify-between gap-3 border-t border-[#eeede7] py-3">
+                            <div key={a.id} className="flex items-center justify-between gap-3 border-t border-divider py-3">
                                 <span className="min-w-0">
                                     <span className="block truncate">{a.name}</span>
                                     <span className="block text-[13px] text-muted">{ACCOUNT_TYPE_LABEL[a.type]}</span>
@@ -336,7 +336,7 @@ export function InicioView() {
                                 <Link
                                     key={c.id}
                                     href={`/cartoes?cartao=${c.id}`}
-                                    className="flex items-center justify-between gap-3 border-t border-[#eeede7] py-3 hover:text-brand"
+                                    className="flex items-center justify-between gap-3 border-t border-divider py-3 hover:text-brand"
                                 >
                                     <span className="min-w-0">
                                         <span className="block truncate">{c.name}</span>
@@ -369,7 +369,7 @@ export function InicioView() {
                         {activeGoals.slice(0, 3).map((g) => {
                             const line = goalStatusLine(g);
                             return (
-                                <Link key={g.id} href="/metas" className="block border-t border-[#eeede7] py-3 first:border-t-0 hover:text-brand">
+                                <Link key={g.id} href="/metas" className="block border-t border-divider py-3 first:border-t-0 hover:text-brand">
                                     <span className="flex items-baseline justify-between gap-3">
                                         <span className="truncate">{g.name}</span>
                                         <span className="text-sm text-muted tabular-nums">{g.percent}%</span>

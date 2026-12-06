@@ -32,7 +32,7 @@ export function CategoriesSection() {
     return (
         <section className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div role="group" aria-label="Tipo" className="flex rounded-xl bg-[#e6e4dc] p-1">
+                <div role="group" aria-label="Tipo" className="flex rounded-xl bg-segment p-1">
                     {(['EXPENSE', 'INCOME'] as const).map((k) => (
                         <button
                             key={k}
@@ -41,7 +41,7 @@ export function CategoriesSection() {
                             onClick={() => setKind(k)}
                             className={cn(
                                 'h-10 rounded-[9px] px-4 text-[15px]',
-                                kind === k ? 'bg-surface font-semibold text-ink' : 'text-[#4a5651] hover:text-ink',
+                                kind === k ? 'bg-surface font-semibold text-ink' : 'text-ink-soft hover:text-ink',
                             )}
                         >
                             {k === 'EXPENSE' ? 'Saídas' : 'Entradas'}
@@ -100,7 +100,7 @@ export function CategoriesSection() {
 
 function CategoryRow({ category, onEdit }: { category: Category; onEdit: () => void }) {
     return (
-        <li className="border-t border-[#eeede7] first:border-t-0">
+        <li className="border-t border-divider first:border-t-0">
             <button
                 type="button"
                 onClick={onEdit}

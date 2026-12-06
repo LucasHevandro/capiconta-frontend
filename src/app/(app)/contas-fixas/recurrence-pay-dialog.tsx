@@ -43,7 +43,7 @@ export function RecurrencePayDialog({ recurrence, month, onClose }: Props) {
         <Dialog open title={recurrence.description} onClose={onClose}>
             {transaction ? (
                 <div className="flex flex-col gap-4">
-                    <p className="rounded-xl bg-[#ddf3e4] px-3.5 py-3 text-[15px] text-brand">
+                    <p className="rounded-xl bg-success-bg-strong px-3.5 py-3 text-[15px] text-brand">
                         {verb[0].toUpperCase() + verb.slice(1)} em {formatDayMonth(transaction.date)}:{' '}
                         <b className="font-semibold">{formatBRL(transaction.amount)}</b>
                     </p>

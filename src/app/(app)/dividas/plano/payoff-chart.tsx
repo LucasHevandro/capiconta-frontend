@@ -66,26 +66,26 @@ export function PayoffChart({
         >
             {ticks.map((t) => (
                 <g key={t}>
-                    <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} stroke={t === 0 ? '#c9c7bf' : '#eeede7'} />
-                    <text x={pad.left - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#5b6762">
+                    <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} className={t === 0 ? 'stroke-axis' : 'stroke-divider'} />
+                    <text x={pad.left - 8} y={y(t) + 4} textAnchor="end" fontSize="12" className="fill-muted">
                         {compact(t)}
                     </text>
                 </g>
             ))}
 
-            <path d={area} fill="#c7f36b" opacity="0.35" />
-            <path d={path} fill="none" stroke="#0f5c46" strokeWidth="2" strokeLinejoin="round" />
+            <path d={area} className="fill-lime" opacity="0.35" />
+            <path d={path} fill="none" className="stroke-brand" strokeWidth="2" strokeLinejoin="round" />
 
             {all.map((p, i) =>
                 i % labelEvery === 0 ? (
-                    <text key={`l${i}`} x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#5b6762">
+                    <text key={`l${i}`} x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" className="fill-muted">
                         {p.label}
                     </text>
                 ) : null,
             )}
 
             {[...grouped.keys()].map((i) => (
-                <circle key={`m${i}`} cx={x(i)} cy={y(all[i].balance)} r={5.5} fill="#c7f36b" stroke="#12221d" strokeWidth="2" />
+                <circle key={`m${i}`} cx={x(i)} cy={y(all[i].balance)} r={5.5} className="fill-lime stroke-forest" strokeWidth="2" />
             ))}
 
             {/* Áreas de hover: mais largas que o ponto, com o valor do mês */}

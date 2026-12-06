@@ -89,7 +89,7 @@ export function BudgetDialog({ month, category, item, excludeIds, onClose }: Pro
                     </label>
 
                     {suggestion && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#eef3f0] px-3.5 py-2.5 text-sm text-forest">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-3.5 py-2.5 text-sm text-forest">
                             <span>
                                 Média{' '}
                                 {suggestions.data && suggestions.data.basisMonths > 1
@@ -119,7 +119,7 @@ export function BudgetDialog({ month, category, item, excludeIds, onClose }: Pro
                                 key={o.value}
                                 className={cn(
                                     'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3.5 text-[15px]',
-                                    scope === o.value ? 'border-2 border-forest bg-[#eef3f0]' : 'border border-field',
+                                    scope === o.value ? 'border-2 border-forest bg-brand-soft' : 'border border-field',
                                 )}
                             >
                                 <input

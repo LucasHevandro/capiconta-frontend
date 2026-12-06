@@ -88,7 +88,7 @@ export function DebtDetailPanel({
                 </p>
             )}
             {d.renegotiatedInto && (
-                <p className="rounded-xl bg-[#f1f8de] px-3.5 py-3 text-sm text-[#2f4a12]">
+                <p className="rounded-xl bg-tip-bg px-3.5 py-3 text-sm text-tip-ink">
                     Renegociada. Agora quem vale é o acordo{' '}
                     <button type="button" onClick={() => onOpenDebt(d.renegotiatedInto!.id)} className="font-semibold underline">
                         {d.renegotiatedInto.name}
@@ -97,7 +97,7 @@ export function DebtDetailPanel({
                 </p>
             )}
             {d.status === 'PAID_OFF' && (
-                <p className="rounded-xl bg-[#ddf3e4] px-3.5 py-3 text-sm font-medium text-brand">
+                <p className="rounded-xl bg-success-bg-strong px-3.5 py-3 text-sm font-medium text-brand">
                     Dívida quitada. Ufa!
                 </p>
             )}
@@ -190,7 +190,7 @@ export function DebtDetailPanel({
                             </thead>
                             <tbody>
                                 {d.payments.map((p) => (
-                                    <tr key={p.id} className="border-t border-[#eeede7]">
+                                    <tr key={p.id} className="border-t border-divider">
                                         <td className="px-1.5 py-2 whitespace-nowrap">{formatDateBR(p.paidAt)}</td>
                                         <td className="px-1.5 py-2 whitespace-nowrap">{PAYMENT_KIND_LABEL[p.kind]}</td>
                                         <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.amount)}</td>
@@ -264,7 +264,7 @@ export function DebtDetailPanel({
                     )}
                     <ul className="mt-2 text-sm">
                         {d.installments.map((i) => (
-                            <li key={i.id} className="flex justify-between gap-3 border-t border-[#eeede7] py-2 tabular-nums">
+                            <li key={i.id} className="flex justify-between gap-3 border-t border-divider py-2 tabular-nums">
                                 <span>
                                     {i.number}ª · {formatDateBR(i.dueDate)}
                                 </span>

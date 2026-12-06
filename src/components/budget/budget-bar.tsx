@@ -9,13 +9,13 @@ export const BUDGET_STATUS_LABEL: Record<BudgetStatus, string> = {
 
 const BAR_COLOR: Record<BudgetStatus, string> = {
     OK: 'bg-brand',
-    WARNING: 'bg-[#c98a00]',
+    WARNING: 'bg-warn',
     OVER: 'bg-expense',
 };
 
 export const BUDGET_TEXT_COLOR: Record<BudgetStatus, string> = {
     OK: 'text-brand',
-    WARNING: 'text-[#8a5d00]',
+    WARNING: 'text-warn-text',
     OVER: 'text-expense',
 };
 
@@ -42,7 +42,7 @@ export function BudgetBar({
     const limitPct = amount > 0 ? Math.min(100, (amount / base) * 100) : 0;
 
     return (
-        <span className={cn('relative block h-2.5 overflow-hidden rounded-full bg-[#eeede7]', className)} aria-hidden>
+        <span className={cn('relative block h-2.5 overflow-hidden rounded-full bg-divider', className)} aria-hidden>
             <span className={cn('absolute inset-y-0 left-0', BAR_COLOR[status])} style={{ width: `${spentPct}%` }} />
             <span
                 className={cn('absolute inset-y-0 opacity-35', BAR_COLOR[status])}

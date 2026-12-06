@@ -37,7 +37,7 @@ export function GoalHistoryDialog({ goalId, title, onClose }: Props) {
                     {contributions.map((c) => {
                         const deposit = c.kind === 'DEPOSIT';
                         return (
-                            <li key={c.id} className="border-t border-[#eeede7] py-2.5 first:border-t-0">
+                            <li key={c.id} className="border-t border-divider py-2.5 first:border-t-0">
                                 <div className="flex items-center gap-3">
                                     <span className="w-11 shrink-0 text-sm text-muted tabular-nums">{formatDayMonth(c.date)}</span>
                                     <span className="min-w-0 flex-1">

@@ -8,7 +8,7 @@ export const goalColor = (color: string | null) => color ?? '#0f5c46';
 export function GoalProgressBar({ goal, className }: { goal: Goal; className?: string }) {
     const pct = Math.min(100, Math.max(0, goal.percent));
     return (
-        <span className={cn('block h-2.5 overflow-hidden rounded-full bg-[#eeede7]', className)} aria-hidden>
+        <span className={cn('block h-2.5 overflow-hidden rounded-full bg-divider', className)} aria-hidden>
             <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: goalColor(goal.color) }} />
         </span>
     );
@@ -32,6 +32,6 @@ export function goalStatusLine(goal: Goal): { text: string; tone: 'good' | 'warn
 
 export const TONE_CLASS = {
     good: 'text-brand',
-    warn: 'text-[#8a5d00]',
+    warn: 'text-warn-text',
     muted: 'text-muted',
 } as const;

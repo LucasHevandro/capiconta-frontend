@@ -79,8 +79,8 @@ export function BudgetView() {
                                 )}
                             </div>
                             <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
-                                <div className="text-[13px] text-[#a9bdb3] sm:text-sm">{remaining >= 0 ? 'Ainda cabe' : 'Passou do orçado'}</div>
-                                <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', remaining >= 0 ? 'text-lime' : 'text-[#ffb59a]')}>
+                                <div className="text-[13px] text-forest-muted sm:text-sm">{remaining >= 0 ? 'Ainda cabe' : 'Passou do orçado'}</div>
+                                <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', remaining >= 0 ? 'text-lime' : 'text-forest-negative')}>
                                     {formatBRL(Math.abs(remaining))}
                                 </div>
                                 <div className="text-xs sm:text-[13px] text-forest-ink">já descontado o comprometido</div>
@@ -142,7 +142,7 @@ export function BudgetView() {
                                 {b.unbudgeted.map((u) => (
                                     <li
                                         key={u.category.id}
-                                        className="flex flex-wrap items-center gap-3 border-t border-[#eeede7] py-2.5 first:border-t-0"
+                                        className="flex flex-wrap items-center gap-3 border-t border-divider py-2.5 first:border-t-0"
                                     >
                                         <span className="size-2.5 shrink-0 rounded-full" style={{ background: u.category.color ?? '#9aa39f' }} aria-hidden />
                                         <span className="min-w-0 flex-1">
@@ -191,13 +191,13 @@ function BudgetRow({ item, month, onEdit }: { item: BudgetItem; month: string; o
     const projected = item.projected !== null ? Number(item.projected) : null;
 
     return (
-        <li className="border-t border-[#eeede7] py-3.5 first:border-t-0">
+        <li className="border-t border-divider py-3.5 first:border-t-0">
             <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
                 <button type="button" onClick={onEdit} className="flex min-w-0 flex-1 items-center gap-2.5 text-left hover:text-brand">
                     <span className="size-2.5 shrink-0 rounded-full" style={{ background: item.category.color ?? '#9aa39f' }} aria-hidden />
                     <span className="truncate font-medium">{item.category.name}</span>
                     {item.source === 'MONTH' && (
-                        <span className="shrink-0 rounded-full bg-[#eef3f0] px-2 py-0.5 text-[12px] text-forest">só neste mês</span>
+                        <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[12px] text-forest">só neste mês</span>
                     )}
                 </button>
                 <span className="text-[15px] whitespace-nowrap tabular-nums">

@@ -11,7 +11,7 @@ export function MonthSwitcher({
     onChange: (month: string) => void;
 }) {
     return (
-        <div className="flex items-center rounded-xl border border-[#dedcd3] bg-surface">
+        <div className="flex items-center rounded-xl border border-line-strong bg-surface">
             <button
                 type="button"
                 onClick={() => onChange(shiftMonth(month, -1))}

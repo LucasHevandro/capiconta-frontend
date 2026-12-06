@@ -41,7 +41,7 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                             onClick={() => setMonth(i.month)}
                             className={cn(
                                 'flex min-w-[96px] shrink-0 flex-col items-start rounded-xl px-3 py-2 text-left',
-                                i.month === month ? 'border-2 border-forest bg-[#eef3f0]' : 'border border-line hover:border-field',
+                                i.month === month ? 'border-2 border-forest bg-brand-soft' : 'border border-line hover:border-field',
                             )}
                         >
                             <span className="text-[13px] text-muted capitalize">
@@ -126,7 +126,7 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                     ) : (
                         <ul>
                             {data.items.map((item) => (
-                                <li key={item.id} className="border-t border-[#eeede7] first:border-t-0">
+                                <li key={item.id} className="border-t border-divider first:border-t-0">
                                     <button
                                         type="button"
                                         onClick={() => onOpenPurchase(item.id)}

@@ -10,6 +10,6 @@ export const errorAlertClass =
     'rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink';
 
 export const successAlertClass =
-    'rounded-xl bg-[#e3f4ea] px-3.5 py-3 text-sm text-brand';
+    'rounded-xl bg-success-bg px-3.5 py-3 text-sm text-brand';
 
 export const linkClass = 'font-medium text-brand hover:text-forest';

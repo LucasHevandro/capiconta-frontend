@@ -61,28 +61,28 @@ export function BalanceChart({
         >
             {ticks.map((t) => (
                 <g key={t}>
-                    <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} stroke="#eeede7" />
-                    <text x={pad.left - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#5b6762">
+                    <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} className="stroke-divider" />
+                    <text x={pad.left - 8} y={y(t) + 4} textAnchor="end" fontSize="12" className="fill-muted">
                         {compact(t)}
                     </text>
                 </g>
             ))}
             {min < 0 && (
                 <>
-                    <rect x={pad.left} y={y(0)} width={W - pad.left - pad.right} height={H - pad.bottom - y(0)} fill="#fceee8" />
-                    <line x1={pad.left} x2={W - pad.right} y1={y(0)} y2={y(0)} stroke="#b8461b" strokeDasharray="4 4" />
-                    <text x={W - pad.right} y={y(0) - 6} textAnchor="end" fontSize="12" fill="#b8461b">
+                    <rect x={pad.left} y={y(0)} width={W - pad.left - pad.right} height={H - pad.bottom - y(0)} className="fill-danger-bg" />
+                    <line x1={pad.left} x2={W - pad.right} y1={y(0)} y2={y(0)} className="stroke-expense" strokeDasharray="4 4" />
+                    <text x={W - pad.right} y={y(0) - 6} textAnchor="end" fontSize="12" className="fill-expense">
                         zero
                     </text>
                 </>
             )}
-            <path d={area} fill="#c7f36b" opacity="0.35" />
-            <path d={path} fill="none" stroke="#0f5c46" strokeWidth="2.5" strokeLinejoin="round" />
+            <path d={area} className="fill-lime" opacity="0.35" />
+            <path d={path} fill="none" className="stroke-brand" strokeWidth="2.5" strokeLinejoin="round" />
             {all.map((p, i) => (
                 <g key={p.label + i}>
-                    <circle cx={x(i)} cy={y(p.balance)} r={i === lowestIndex ? 5 : 3.5} fill={p.balance < 0 ? '#b8461b' : '#0f5c46'} />
+                    <circle cx={x(i)} cy={y(p.balance)} r={i === lowestIndex ? 5 : 3.5} className={p.balance < 0 ? 'fill-expense' : 'fill-brand'} />
                     {(i % labelEvery === 0 || i === n) && (
-                        <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#5b6762">
+                        <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" className="fill-muted">
                             {p.label}
                         </text>
                     )}

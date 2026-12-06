@@ -16,7 +16,7 @@ export function Sidebar() {
     return (
         <nav
             aria-label="Menu principal"
-            className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 bg-forest px-4 py-6 text-[#e8efea] lg:flex"
+            className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 bg-forest px-4 py-6 text-forest-text lg:flex"
         >
             <Link href="/inicio" className="flex items-center gap-2.5 px-2 text-white">
                 <span className="grid size-9 place-items-center rounded-[10px] bg-forest-2">
@@ -43,14 +43,14 @@ export function Sidebar() {
                                         base,
                                         active
                                             ? 'bg-lime font-semibold text-forest'
-                                            : 'text-[#d3ded8] hover:bg-forest-2',
+                                            : 'text-forest-link hover:bg-forest-2',
                                     )}
                                 >
                                     <Icon className="size-5" aria-hidden />
                                     {label}
                                 </Link>
                             ) : (
-                                <span className={cn(base, 'cursor-default text-[#7f948a]')}>
+                                <span className={cn(base, 'cursor-default text-forest-faint')}>
                                     <Icon className="size-5" aria-hidden />
                                     {label}
                                     <span className="ml-auto rounded-full bg-forest-2 px-2 py-0.5 text-[11px]">
@@ -64,19 +64,19 @@ export function Sidebar() {
             </ul>
 
             <div className="mt-auto flex items-center gap-2.5 border-t border-white/15 px-2 pt-4">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#2b4a40] text-sm font-semibold">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-forest-3 text-sm font-semibold">
                     {initials(user?.name)}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col text-sm leading-tight">
                     <span className="truncate font-medium text-white">{user?.name}</span>
-                    <span className="truncate text-[13px] text-[#a9bdb3]">{user?.email}</span>
+                    <span className="truncate text-[13px] text-forest-muted">{user?.email}</span>
                 </span>
                 <button
                     type="button"
                     onClick={() => logout.mutate()}
                     disabled={logout.isPending}
                     aria-label="Sair"
-                    className="grid size-11 shrink-0 place-items-center rounded-[10px] text-[#a9bdb3] hover:bg-forest-2 hover:text-white"
+                    className="grid size-11 shrink-0 place-items-center rounded-[10px] text-forest-muted hover:bg-forest-2 hover:text-white"
                 >
                     <LogOut className="size-5" aria-hidden />
                 </button>

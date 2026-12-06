@@ -39,7 +39,7 @@ export function MobileNav() {
                 key={label}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={cn(tabClass, active ? 'font-semibold text-brand' : 'text-[#4a5651]')}
+                className={cn(tabClass, active ? 'font-semibold text-brand' : 'text-ink-soft')}
             >
                 <Icon className="size-[22px]" aria-hidden />
                 {label}
@@ -68,7 +68,7 @@ export function MobileNav() {
                     onClick={() => setMoreOpen(true)}
                     aria-haspopup="dialog"
                     aria-expanded={moreOpen}
-                    className={cn(tabClass, moreActive ? 'font-semibold text-brand' : 'text-[#4a5651]')}
+                    className={cn(tabClass, moreActive ? 'font-semibold text-brand' : 'text-ink-soft')}
                 >
                     <Menu className="size-[22px]" aria-hidden />
                     Mais

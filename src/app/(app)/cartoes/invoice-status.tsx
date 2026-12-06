@@ -2,10 +2,10 @@ import { cn } from '@/lib/utils';
 import { INVOICE_STATUS_LABEL, type InvoiceStatus } from '@/core/domain/card/card.types';
 
 const STATUS_CLASS: Record<InvoiceStatus, string> = {
-    OPEN: 'bg-[#e8f0fc] text-[#1a4fa8]',
-    CLOSED: 'bg-[#fff6dc] text-[#6b5200]',
-    PARTIAL: 'bg-[#fff6dc] text-[#6b5200]',
-    PAID: 'bg-[#e3f4ea] text-brand',
+    OPEN: 'bg-info-bg text-info-ink',
+    CLOSED: 'bg-warn-bg text-warn-ink',
+    PARTIAL: 'bg-warn-bg text-warn-ink',
+    PAID: 'bg-success-bg text-brand',
     OVERDUE: 'bg-danger-bg text-danger-ink',
 };
 

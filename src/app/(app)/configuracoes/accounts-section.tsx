@@ -91,7 +91,7 @@ export function AccountsSection() {
 
 function AccountRow({ account, onEdit }: { account: Account; onEdit: () => void }) {
     return (
-        <li className="border-t border-[#eeede7] first:border-t-0">
+        <li className="border-t border-divider first:border-t-0">
             <button
                 type="button"
                 onClick={onEdit}

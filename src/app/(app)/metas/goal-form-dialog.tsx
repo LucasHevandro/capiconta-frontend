@@ -106,7 +106,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                     </label>
 
                     {suggestion && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#eef3f0] px-3.5 py-2.5 text-sm text-forest">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft px-3.5 py-2.5 text-sm text-forest">
                             <span>
                                 6 meses dos seus gastos ({formatBRL(suggestion.monthlyAverage)}/mês):{' '}
                                 <b className="font-semibold">{formatBRL(suggestion.suggested)}</b>

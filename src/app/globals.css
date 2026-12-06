@@ -1,21 +1,110 @@
 @import "tailwindcss";
 
+/*
+ * Paleta da Capiconta. Cada cor é uma variável para que o tema escuro possa
+ * redefinir só os valores, sem mexer nas classes das telas.
+ */
+:root {
+  /* Fundos e textos */
+  --ground: #f4f3ee;
+  --surface: #ffffff;
+  --ink: #15201c;
+  --ink-soft: #4a5651;
+  --muted: #5b6762;
+
+  /* Linhas, trilhos e controles */
+  --line: #e6e4dc;
+  --line-strong: #dedcd3;
+  --divider: #eeede7;
+  --field: #c9c6bb;
+  --segment: #e6e4dc;
+  --chip: #efeee7;
+  --hover: #f1efe8;
+  --axis: #c9c7bf;
+  --bar-muted: #9aa8a2;
+
+  /* Floresta (menu, cartões de destaque, telas de login) */
+  --forest: #12221d;
+  --forest-2: #1b332b;
+  --forest-3: #2b4a40;
+  --forest-ink: #c9d6cf;
+  --forest-text: #e8efea;
+  --forest-link: #d3ded8;
+  --forest-muted: #a9bdb3;
+  --forest-faint: #7f948a;
+  --forest-negative: #ffb59a;
+
+  /* Marca e valores */
+  --lime: #c7f36b;
+  --brand: #0f5c46;
+  --brand-soft: #eef3f0;
+  --income: #1d5fd1;
+  --expense: #b8461b;
+  --expense-ink: #8a3412;
+  --expense-bar: #e0643a;
+
+  /* Avisos */
+  --danger-bg: #fceee8;
+  --danger-ink: #7a2e10;
+  --warn: #c98a00;
+  --warn-text: #8a5d00;
+  --warn-bg: #fff6dc;
+  --warn-ink: #6b5200;
+  --info-bg: #e8f0fc;
+  --info-ink: #1a4fa8;
+  --success-bg: #e3f4ea;
+  --success-bg-strong: #ddf3e4;
+  --tip-bg: #f1f8de;
+  --tip-ink: #2f4a12;
+}
+
 @theme inline {
-  --color-ground: #f4f3ee;
-  --color-surface: #ffffff;
-  --color-ink: #15201c;
-  --color-muted: #5b6762;
-  --color-line: #e6e4dc;
-  --color-field: #c9c6bb;
-  --color-forest: #12221d;
-  --color-forest-2: #1b332b;
-  --color-forest-ink: #c9d6cf;
-  --color-lime: #c7f36b;
-  --color-brand: #0f5c46;
-  --color-income: #1d5fd1;
-  --color-expense: #b8461b;
-  --color-danger-bg: #fceee8;
-  --color-danger-ink: #7a2e10;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-divider: var(--divider);
+  --color-field: var(--field);
+  --color-segment: var(--segment);
+  --color-chip: var(--chip);
+  --color-hover: var(--hover);
+  --color-axis: var(--axis);
+  --color-bar-muted: var(--bar-muted);
+
+  --color-forest: var(--forest);
+  --color-forest-2: var(--forest-2);
+  --color-forest-3: var(--forest-3);
+  --color-forest-ink: var(--forest-ink);
+  --color-forest-text: var(--forest-text);
+  --color-forest-link: var(--forest-link);
+  --color-forest-muted: var(--forest-muted);
+  --color-forest-faint: var(--forest-faint);
+  --color-forest-negative: var(--forest-negative);
+
+  --color-lime: var(--lime);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-expense-ink: var(--expense-ink);
+  --color-expense-bar: var(--expense-bar);
+
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
+  --color-warn: var(--warn);
+  --color-warn-text: var(--warn-text);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-info-bg: var(--info-bg);
+  --color-info-ink: var(--info-ink);
+  --color-success-bg: var(--success-bg);
+  --color-success-bg-strong: var(--success-bg-strong);
+  --color-tip-bg: var(--tip-bg);
+  --color-tip-ink: var(--tip-ink);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;

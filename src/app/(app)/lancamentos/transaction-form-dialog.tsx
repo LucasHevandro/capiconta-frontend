@@ -36,9 +36,9 @@ import type {
 } from '@/core/domain/transaction/transaction.types';
 
 const TYPES: { value: TransactionType; label: string; active: string }[] = [
-    { value: 'EXPENSE', label: 'Saída', active: 'border-2 border-expense bg-[#fceee8] text-[#8a3412]' },
-    { value: 'INCOME', label: 'Entrada', active: 'border-2 border-income bg-[#e8f0fc] text-[#1a4fa8]' },
-    { value: 'TRANSFER', label: 'Transferência', active: 'border-2 border-forest bg-[#eef3f0] text-forest' },
+    { value: 'EXPENSE', label: 'Saída', active: 'border-2 border-expense bg-danger-bg text-expense-ink' },
+    { value: 'INCOME', label: 'Entrada', active: 'border-2 border-income bg-info-bg text-info-ink' },
+    { value: 'TRANSFER', label: 'Transferência', active: 'border-2 border-forest bg-brand-soft text-forest' },
 ];
 
 const INSTALLMENT_OPTIONS = Array.from({ length: 24 }, (_, i) => i + 1);
@@ -248,12 +248,12 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
             onClose={onClose}
         >
             {readOnly && (
-                <p className="mb-4 rounded-xl bg-[#f1f8de] px-3.5 py-3 text-sm text-[#2f4a12]">
+                <p className="mb-4 rounded-xl bg-tip-bg px-3.5 py-3 text-sm text-tip-ink">
                     Este lançamento é um pagamento de dívida. Para alterar ou estornar, use a tela de Dívidas.
                 </p>
             )}
             {installment && (
-                <p className="mb-4 rounded-xl bg-[#eef3f0] px-3.5 py-3 text-sm text-forest">
+                <p className="mb-4 rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-forest">
                     Parcela {installment.number} de {installment.total}
                     {transaction?.invoiceMonth && ` · fatura de ${monthLabel(transaction.invoiceMonth).toLowerCase()}`}.
                     Valor e data mudam só esta parcela.
@@ -404,7 +404,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                     )}
 
                     {card && firstInvoice && (
-                        <p className="rounded-xl bg-[#eef3f0] px-3.5 py-3 text-sm text-forest">
+                        <p className="rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-forest">
                             {split && (
                                 <>
                                     {split.first === split.other

@@ -147,7 +147,7 @@ export function PayoffPlanView() {
                                         onClick={() => setStrategy(s.value)}
                                         className={cn(
                                             'rounded-xl px-3.5 py-2.5 text-left',
-                                            strategy === s.value ? 'border-2 border-forest bg-[#eef3f0]' : 'border border-field hover:border-forest',
+                                            strategy === s.value ? 'border-2 border-forest bg-brand-soft' : 'border border-field hover:border-forest',
                                         )}
                                     >
                                         <span className="block text-[15px] font-semibold">{MODE_LABEL[s.value]}</span>
@@ -206,7 +206,7 @@ export function PayoffPlanView() {
                                         type="button"
                                         aria-label="Remover valor pontual"
                                         onClick={() => removeLump(r.id)}
-                                        className="grid size-11 place-items-center rounded-xl text-muted hover:bg-[#f1efe8] hover:text-expense"
+                                        className="grid size-11 place-items-center rounded-xl text-muted hover:bg-hover hover:text-expense"
                                     >
                                         <Trash2 className="size-4" aria-hidden />
                                     </button>
@@ -226,8 +226,8 @@ export function PayoffPlanView() {
                     <div className={cn('flex min-w-0 flex-[999_1_520px] flex-col gap-5', query.isFetching && 'opacity-70 transition-opacity')}>
                         <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
                             <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
-                                <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Livre das dívidas em</div>
-                                <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', paysOff ? 'text-lime' : 'text-[#ffb59a]')}>
+                                <div className="text-[13px] text-forest-muted sm:text-sm">Livre das dívidas em</div>
+                                <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', paysOff ? 'text-lime' : 'text-forest-negative')}>
                                     {paysOff ? monthLabel(p.plan.payoffMonth!) : 'Não quita'}
                                 </div>
                                 <div className="text-xs sm:text-[13px] text-forest-ink">
@@ -315,9 +315,9 @@ export function PayoffPlanView() {
                                                     Quita em {monthLabel(s.payoffMonth)} · {duration(s.monthsToPayoff!)} · juros{' '}
                                                     <span className="font-medium text-ink tabular-nums">{formatBRL(s.totalInterest)}</span>
                                                 </div>
-                                                <div className="mt-2 h-2 rounded-full bg-[#eeede7]">
+                                                <div className="mt-2 h-2 rounded-full bg-divider">
                                                     <div
-                                                        className={cn('h-2 rounded-full', chosen ? 'bg-brand' : 'bg-[#9aa8a2]')}
+                                                        className={cn('h-2 rounded-full', chosen ? 'bg-brand' : 'bg-bar-muted')}
                                                         style={{ width: `${Math.max(2, (Number(s.totalInterest) / maxInterest) * 100)}%` }}
                                                     />
                                                 </div>
@@ -335,8 +335,8 @@ export function PayoffPlanView() {
                             <h2 className="mb-2 font-display text-xl font-semibold">Ordem de quitação</h2>
                             <ol className="text-sm">
                                 {p.plan.debts.map((d, i) => (
-                                    <li key={d.id} className="flex items-center gap-3 border-t border-[#eeede7] py-2.5 first:border-t-0">
-                                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#eef3f0] text-[13px] font-semibold text-brand">
+                                    <li key={d.id} className="flex items-center gap-3 border-t border-divider py-2.5 first:border-t-0">
+                                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand">
                                             {i + 1}
                                         </span>
                                         <span className="min-w-0 flex-1">

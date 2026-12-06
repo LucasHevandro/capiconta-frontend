@@ -84,7 +84,7 @@ export function RecurrencesView() {
                         <div className="text-xs sm:text-[13px] text-muted">{formatBRL(summary.expense.paid)} pago</div>
                     </div>
                     <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
-                        <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Falta pagar em {monthName(month)}</div>
+                        <div className="text-[13px] text-forest-muted sm:text-sm">Falta pagar em {monthName(month)}</div>
                         <div className="mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px] text-lime">{formatBRL(summary.expense.pending)}</div>
                         <div className="text-xs sm:text-[13px] text-forest-ink">
                             {summary.pendingCount === 0
@@ -179,7 +179,7 @@ function RecurrenceRow({
                 : isIncome ? 'Marcar recebido' : 'Marcar pago';
 
     return (
-        <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#eeede7] py-3 first:border-t-0">
+        <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-divider py-3 first:border-t-0">
             <span className="w-11 text-center leading-tight">
                 <span className="block font-display text-lg font-semibold">{d}</span>
                 <span className="text-xs text-muted">{MONTH_SHORT[Number(m) - 1]}</span>
@@ -211,7 +211,7 @@ function RecurrenceRow({
                 disabled={busy}
                 className={cn(
                     'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm whitespace-nowrap disabled:opacity-50',
-                    status === 'PAID' && 'bg-[#ddf3e4] font-semibold text-brand',
+                    status === 'PAID' && 'bg-success-bg-strong font-semibold text-brand',
                     status === 'OVERDUE' && 'border border-expense font-medium text-expense hover:bg-danger-bg',
                     status === 'PENDING' && 'border border-field hover:border-forest',
                 )}
@@ -239,7 +239,7 @@ function CollapsedList({
             </summary>
             <ul className="mt-2">
                 {items.map((r) => (
-                    <li key={r.id} className="border-t border-[#eeede7] first:border-t-0">
+                    <li key={r.id} className="border-t border-divider first:border-t-0">
                         <button type="button" onClick={() => onEdit(r)} className="flex min-h-12 w-full items-center justify-between gap-3 py-2.5 text-left hover:text-brand">
                             <span>
                                 {r.description}

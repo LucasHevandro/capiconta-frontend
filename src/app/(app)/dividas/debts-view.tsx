@@ -58,7 +58,7 @@ export function DebtsView() {
             {summary && (
                 <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
                     <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
-                        <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Total devido</div>
+                        <div className="text-[13px] text-forest-muted sm:text-sm">Total devido</div>
                         <div className="mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]">{formatBRL(summary.totalBalance)}</div>
                         <div className="text-xs sm:text-[13px] text-forest-ink">
                             {summary.activeCount} {summary.activeCount === 1 ? 'dívida ativa' : 'dívidas ativas'}
@@ -175,7 +175,7 @@ function DebtCard({
                 <span className="font-display text-xl font-semibold whitespace-nowrap">{formatBRL(d.currentBalance)}</span>
             </span>
 
-            <span className="mt-2.5 mb-2 block h-2 rounded bg-[#eeede7]">
+            <span className="mt-2.5 mb-2 block h-2 rounded bg-divider">
                 <span
                     className="block h-full rounded"
                     style={{ width: `${Math.max(progress, closed ? 100 : 2)}%`, background: color }}

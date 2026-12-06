@@ -155,7 +155,7 @@ export function CardsView() {
                     </summary>
                     <ul className="mt-2">
                         {archived.map((c) => (
-                            <li key={c.id} className="border-t border-[#eeede7] first:border-t-0">
+                            <li key={c.id} className="border-t border-divider first:border-t-0">
                                 <button
                                     type="button"
                                     onClick={() => select(c.id)}
@@ -222,7 +222,7 @@ function CardTile({ card, selected, onSelect }: { card: Card; selected: boolean;
             </span>
 
             <span className="flex flex-col gap-1.5">
-                <span className="h-2 rounded-full bg-[#eeede7]">
+                <span className="h-2 rounded-full bg-divider">
                     <span
                         className={cn('block h-2 rounded-full', usedPct > 90 ? 'bg-expense' : 'bg-brand')}
                         style={{ width: `${usedPct}%` }}
@@ -238,7 +238,7 @@ function CardTile({ card, selected, onSelect }: { card: Card; selected: boolean;
                 <span
                     className={cn(
                         'rounded-xl px-3 py-2 text-[13px]',
-                        nextPending.status === 'OVERDUE' ? 'bg-danger-bg text-danger-ink' : 'bg-[#fff6dc] text-[#6b5200]',
+                        nextPending.status === 'OVERDUE' ? 'bg-danger-bg text-danger-ink' : 'bg-warn-bg text-warn-ink',
                     )}
                 >
                     {nextPending.status === 'OVERDUE' ? 'Vencida' : 'A pagar'}: fatura de {monthName(nextPending.month)},{' '}

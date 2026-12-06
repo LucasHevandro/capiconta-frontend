@@ -19,7 +19,7 @@ export function SettingsView() {
         <main className="mx-auto flex max-w-[860px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Configurações</h1>
 
-            <div role="tablist" aria-label="Seções" className="flex gap-1 border-b border-[#dedcd3]">
+            <div role="tablist" aria-label="Seções" className="flex gap-1 border-b border-line-strong">
                 {TABS.map((t) => (
                     <button
                         key={t.id}
@@ -31,7 +31,7 @@ export function SettingsView() {
                             '-mb-px h-[46px] border-b-[3px] px-4 text-[15px]',
                             tab === t.id
                                 ? 'border-brand font-semibold text-ink'
-                                : 'border-transparent text-[#4a5651] hover:text-ink',
+                                : 'border-transparent text-ink-soft hover:text-ink',
                         )}
                     >
                         {t.label}

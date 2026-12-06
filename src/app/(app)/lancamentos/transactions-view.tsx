@@ -140,7 +140,7 @@ export function TransactionsView() {
                     aria-label="Tipo"
                     className="col-span-2 -mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
                 >
-                    <div className="flex shrink-0 rounded-xl bg-[#e6e4dc] p-1">
+                    <div className="flex shrink-0 rounded-xl bg-segment p-1">
                         {TYPE_FILTERS.map((f) => (
                             <button
                                 key={f.value}
@@ -149,7 +149,7 @@ export function TransactionsView() {
                                 onClick={() => setType(f.value)}
                                 className={cn(
                                     'h-10 rounded-[9px] px-3.5 text-[15px] whitespace-nowrap',
-                                    type === f.value ? 'bg-surface font-semibold text-ink' : 'text-[#4a5651] hover:text-ink',
+                                    type === f.value ? 'bg-surface font-semibold text-ink' : 'text-ink-soft hover:text-ink',
                                 )}
                             >
                                 {f.label}
@@ -254,7 +254,7 @@ export function TransactionsView() {
                             {page?.items.map((t) => {
                                 const tags = transactionTags(t);
                                 return (
-                                    <li key={t.id} className="border-t border-[#eeede7] first:border-t-0">
+                                    <li key={t.id} className="border-t border-divider first:border-t-0">
                                         <button
                                             type="button"
                                             onClick={() => setDialog({ open: true, transaction: t })}
@@ -301,7 +301,7 @@ export function TransactionsView() {
                             </thead>
                             <tbody>
                                 {page?.items.map((t) => (
-                                    <tr key={t.id} className="border-t border-[#eeede7]">
+                                    <tr key={t.id} className="border-t border-divider">
                                         <td className="px-1.5 py-[11px] whitespace-nowrap text-muted">{formatDayMonth(t.date)}</td>
                                         <td className="px-1.5 py-[11px]">
                                             <button
@@ -320,7 +320,7 @@ export function TransactionsView() {
                                         </td>
                                         <td className="px-1.5 py-[11px]">
                                             {t.category ? (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#efeee7] px-2.5 py-[3px] text-[13px] whitespace-nowrap">
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-chip px-2.5 py-[3px] text-[13px] whitespace-nowrap">
                                                     <span className="size-2 rounded-full" style={{ background: t.category.color ?? '#9aa39f' }} aria-hidden />
                                                     {t.category.name}
                                                 </span>

@@ -112,8 +112,8 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                                     'h-11 rounded-[10px] text-sm',
                                     type === t
                                         ? t === 'EXPENSE'
-                                            ? 'border-2 border-expense bg-[#fceee8] font-semibold text-[#8a3412]'
-                                            : 'border-2 border-income bg-[#e8f0fc] font-semibold text-[#1a4fa8]'
+                                            ? 'border-2 border-expense bg-danger-bg font-semibold text-expense-ink'
+                                            : 'border-2 border-income bg-info-bg font-semibold text-info-ink'
                                         : 'border border-field bg-surface',
                                 )}
                             >

@@ -53,14 +53,14 @@ export function ForecastView() {
                     <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Previsão</h1>
                     <p className="text-sm text-muted sm:text-[15px]">Quanto vai entrar, sair e sobrar nos próximos meses.</p>
                 </div>
-                <div role="group" aria-label="Período" className="flex rounded-xl bg-[#e6e4dc] p-1">
+                <div role="group" aria-label="Período" className="flex rounded-xl bg-segment p-1">
                     {HORIZONS.map((h) => (
                         <button
                             key={h}
                             type="button"
                             aria-pressed={months === h}
                             onClick={() => setMonths(h)}
-                            className={cn('h-10 rounded-[9px] px-3.5 text-[15px]', months === h ? 'bg-surface font-semibold text-ink' : 'text-[#4a5651] hover:text-ink')}
+                            className={cn('h-10 rounded-[9px] px-3.5 text-[15px]', months === h ? 'bg-surface font-semibold text-ink' : 'text-ink-soft hover:text-ink')}
                         >
                             {h} meses
                         </button>
@@ -81,8 +81,8 @@ export function ForecastView() {
                             <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">{formatBRL(f.startingBalance)}</div>
                         </div>
                         <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
-                            <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Fim de {monthLabel(f.items.at(-1)!.month).toLowerCase()}</div>
-                            <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', Number(f.endBalance) < 0 ? 'text-[#ffb59a]' : 'text-lime')}>
+                            <div className="text-[13px] text-forest-muted sm:text-sm">Fim de {monthLabel(f.items.at(-1)!.month).toLowerCase()}</div>
+                            <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', Number(f.endBalance) < 0 ? 'text-forest-negative' : 'text-lime')}>
                                 {formatBRL(f.endBalance)}
                             </div>
                             <div className="text-xs sm:text-[13px] text-forest-ink">saldo previsto</div>
@@ -119,7 +119,7 @@ export function ForecastView() {
                         </p>
                     )}
                     {f.warnings.map((w) => (
-                        <p key={w} className="flex items-start gap-2.5 rounded-xl bg-[#fff6dc] px-3.5 py-3 text-sm text-[#6b5200]">
+                        <p key={w} className="flex items-start gap-2.5 rounded-xl bg-warn-bg px-3.5 py-3 text-sm text-warn-ink">
                             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
                             {w}
                         </p>
@@ -139,7 +139,7 @@ export function ForecastView() {
                                 <h2 className="font-display text-xl font-semibold">Entradas e saídas por mês</h2>
                                 <div className="mt-1 mb-3 flex flex-wrap gap-x-5 text-[13px] text-muted">
                                     <span><span className="mr-1.5 inline-block size-3 rounded-[3px] bg-income align-[-1px]" />Entradas</span>
-                                    <span><span className="mr-1.5 inline-block size-3 rounded-[3px] bg-[#e0643a] align-[-1px]" />Saídas</span>
+                                    <span><span className="mr-1.5 inline-block size-3 rounded-[3px] bg-expense-bar align-[-1px]" />Saídas</span>
                                 </div>
                                 <div className="flex flex-col gap-2.5">
                                     {f.items.map((i) => (
@@ -147,7 +147,7 @@ export function ForecastView() {
                                             <span className="font-medium">{monthName(i.month).slice(0, 3)}</span>
                                             <span className="flex flex-col gap-[3px]">
                                                 <span className="block h-2.5 rounded-r bg-income" style={{ width: `${(Number(i.income) / maxFlow) * 100}%` }} />
-                                                <span className="block h-2.5 rounded-r bg-[#e0643a]" style={{ width: `${(Number(i.expense) / maxFlow) * 100}%` }} />
+                                                <span className="block h-2.5 rounded-r bg-expense-bar" style={{ width: `${(Number(i.expense) / maxFlow) * 100}%` }} />
                                             </span>
                                             <span className={cn('text-right font-semibold whitespace-nowrap tabular-nums', Number(i.net) < 0 && 'text-expense')}>
                                                 {Number(i.net) >= 0 ? '+ ' : '− '}
@@ -182,7 +182,7 @@ export function ForecastView() {
                                             {f.items.map((i) => {
                                                 const plannedNet = Number(i.plannedIncome) - Number(i.plannedExpense);
                                                 return (
-                                                    <tr key={i.month} className="border-t border-[#eeede7]">
+                                                    <tr key={i.month} className="border-t border-divider">
                                                         <td className="px-1.5 py-2 font-medium whitespace-nowrap">{monthLabel(i.month)}</td>
                                                         <td className="px-1.5 py-2 text-right whitespace-nowrap text-income">{formatBRL(i.fixedIncome)}</td>
                                                         <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(i.fixedExpense)}</td>
@@ -256,7 +256,7 @@ export function ForecastView() {
                                                 type="button"
                                                 aria-pressed={strategy === s}
                                                 onClick={() => setStrategy(s)}
-                                                className={cn('h-11 rounded-[10px] text-sm', strategy === s ? 'border-2 border-forest bg-[#eef3f0] font-semibold' : 'border border-field')}
+                                                className={cn('h-11 rounded-[10px] text-sm', strategy === s ? 'border-2 border-forest bg-brand-soft font-semibold' : 'border border-field')}
                                             >
                                                 {s === 'AVALANCHE' ? 'Juros maiores primeiro' : 'Menor saldo primeiro'}
                                             </button>
@@ -278,7 +278,7 @@ export function ForecastView() {
                                         {invoiceItems.map((inv) => (
                                             <li
                                                 key={`${inv.cardId}-${inv.invoiceMonth}`}
-                                                className="flex justify-between gap-3 border-t border-[#eeede7] py-2 first:border-t-0"
+                                                className="flex justify-between gap-3 border-t border-divider py-2 first:border-t-0"
                                             >
                                                 <span>
                                                     {inv.cardName}
@@ -307,7 +307,7 @@ export function ForecastView() {
                                 ) : (
                                     <ul className="text-sm">
                                         {plannedItems.map((p, idx) => (
-                                            <li key={`${p.date}-${idx}`} className="flex justify-between gap-3 border-t border-[#eeede7] py-2 first:border-t-0">
+                                            <li key={`${p.date}-${idx}`} className="flex justify-between gap-3 border-t border-divider py-2 first:border-t-0">
                                                 <span>
                                                     {p.description}
                                                     <span className="block text-[13px] text-muted">{formatDayMonth(p.date)}</span>
