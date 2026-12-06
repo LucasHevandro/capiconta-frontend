@@ -29,6 +29,8 @@ export interface Transaction {
     invoiceMonth: string | null;
     installment: TransactionInstallment | null;
     isDebtPayment: boolean;
+    /** Aporte ou retirada de meta: só muda pela tela de Metas */
+    isGoalContribution?: boolean;
     createdAt: string;
 }
 

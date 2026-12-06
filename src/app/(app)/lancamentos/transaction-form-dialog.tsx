@@ -79,7 +79,13 @@ function AccountOptions({ accounts }: { accounts: Account[] }) {
 
 export function TransactionFormDialog({ open, transaction, onClose, defaultAccountId }: Props) {
     const isEdit = transaction !== null;
-    const readOnly = transaction?.isDebtPayment ?? false;
+    // Lançamentos criados por outra tela só mudam por ela
+    const readOnlyReason = transaction?.isDebtPayment
+        ? 'Este lançamento é um pagamento de dívida. Para alterar ou estornar, use a tela de Dívidas.'
+        : transaction?.isGoalContribution
+            ? 'Este lançamento é um aporte ou retirada de meta. Para desfazer, use o histórico da meta em Metas.'
+            : null;
+    const readOnly = readOnlyReason !== null;
     const installment = transaction?.installment ?? null;
 
     const [type, setType] = useState<TransactionType>(transaction?.type ?? 'EXPENSE');
@@ -247,10 +253,8 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
             title={isEdit ? 'Editar lançamento' : 'Novo lançamento'}
             onClose={onClose}
         >
-            {readOnly && (
-                <p className="mb-4 rounded-xl bg-tip-bg px-3.5 py-3 text-sm text-tip-ink">
-                    Este lançamento é um pagamento de dívida. Para alterar ou estornar, use a tela de Dívidas.
-                </p>
+            {readOnlyReason && (
+                <p className="mb-4 rounded-xl bg-tip-bg px-3.5 py-3 text-sm text-tip-ink">{readOnlyReason}</p>
             )}
             {installment && (
                 <p className="mb-4 rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-brand-strong">

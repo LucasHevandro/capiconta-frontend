@@ -35,6 +35,7 @@ function transactionTags(t: Transaction) {
         t.type === 'TRANSFER' && t.destinationAccount?.type === 'CREDIT_CARD' && 'Pagamento de fatura',
         t.recurrenceId && 'Conta fixa',
         t.isDebtPayment && 'Pagamento de dívida',
+        t.isGoalContribution && 'Meta',
     ].filter((tag): tag is string => Boolean(tag));
 }
 
