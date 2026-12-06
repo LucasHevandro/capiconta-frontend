@@ -6,13 +6,7 @@ import { LogOut } from 'lucide-react';
 import { CapiIcon } from '@/components/brand/capi-logo';
 import { useLogout, useMe } from '@/hooks/auth/use-auth';
 import { cn } from '@/lib/utils';
-import { NAV_ITEMS } from './nav-items';
-
-function initials(name?: string) {
-    if (!name) return '';
-    const parts = name.trim().split(/\s+/);
-    return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts.at(-1)![0] : '')).toUpperCase();
-}
+import { NAV_ITEMS, initials } from './nav-items';
 
 export function Sidebar() {
     const pathname = usePathname();

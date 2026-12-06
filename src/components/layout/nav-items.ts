@@ -29,3 +29,10 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Metas', icon: Target, href: '/metas' },
     { label: 'Configurações', icon: Settings, href: '/configuracoes' },
 ];
+
+/** Iniciais do nome para o avatar ("Lucas Hevandro" → "LH"). */
+export function initials(name?: string) {
+    if (!name) return '';
+    const parts = name.trim().split(/\s+/);
+    return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts.at(-1)![0] : '')).toUpperCase();
+}
