@@ -16,8 +16,8 @@ export function SettingsView() {
     const [tab, setTab] = useState<Tab>('contas');
 
     return (
-        <main className="mx-auto flex max-w-[860px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
-            <h1 className="font-display text-[36px] font-semibold tracking-tight">Configurações</h1>
+        <main className="mx-auto flex max-w-[860px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
+            <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Configurações</h1>
 
             <div role="tablist" aria-label="Seções" className="flex gap-1 border-b border-[#dedcd3]">
                 {TABS.map((t) => (

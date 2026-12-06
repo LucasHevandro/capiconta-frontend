@@ -31,12 +31,12 @@ export function GoalsView() {
     const hasEmergency = goals.data?.some((g) => /reserva|emerg/i.test(g.name));
 
     return (
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="font-display text-[36px] font-semibold tracking-tight">Metas</h1>
+                    <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Metas</h1>
                     {active.length > 0 && (
-                        <p className="text-[15px] text-muted">
+                        <p className="text-sm text-muted sm:text-[15px]">
                             {formatBRL(totalSaved)} guardados de {formatBRL(totalTarget)} nas metas ativas
                         </p>
                     )}

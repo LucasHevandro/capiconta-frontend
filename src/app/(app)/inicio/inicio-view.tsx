@@ -75,55 +75,56 @@ export function InicioView() {
     const o = overview.data;
 
     return (
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-6 sm:px-8 sm:pt-7 lg:px-10">
             <header className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p className="text-[15px] text-muted">Olá{firstName ? `, ${firstName}` : ''}</p>
-                    <h1 className="font-display text-[36px] font-semibold tracking-tight">Visão geral</h1>
+                    <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Visão geral</h1>
                 </div>
+                {/* No celular o "+" da barra inferior faz o mesmo */}
                 <Link
                     href="/lancamentos?novo=1"
-                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                    className="hidden h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2 lg:inline-flex"
                 >
                     <Plus className="size-5" aria-hidden />
                     Novo lançamento
                 </Link>
             </header>
 
-            <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
-                <div className="rounded-2xl bg-forest px-5 py-[18px] text-white">
-                    <div className="text-sm text-[#a9bdb3]">Saldo em contas hoje</div>
-                    <div className="mt-1.5 font-display text-[32px] font-semibold">{formatBRL(total)}</div>
+            <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
+                <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
+                    <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Saldo em contas hoje</div>
+                    <div className="mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]">{formatBRL(total)}</div>
                 </div>
-                <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                    <div className="text-sm text-muted">Entradas em {monthName(month)}</div>
-                    <div className="mt-1.5 font-display text-[28px] font-semibold text-income">
+                <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                    <div className="text-[13px] text-muted sm:text-sm">Entradas em {monthName(month)}</div>
+                    <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px] text-income">
                         {summary.data ? formatBRL(summary.data.income.total) : '—'}
                     </div>
                 </div>
-                <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                    <div className="text-sm text-muted">Saídas em {monthName(month)}</div>
-                    <div className="mt-1.5 font-display text-[28px] font-semibold text-expense">
+                <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                    <div className="text-[13px] text-muted sm:text-sm">Saídas em {monthName(month)}</div>
+                    <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px] text-expense">
                         {summary.data ? formatBRL(summary.data.expense.total) : '—'}
                     </div>
                     {summary.data && Number(summary.data.expense.pending) > 0 && (
-                        <div className="mt-1 text-[13px] text-muted">
+                        <div className="mt-1 text-xs sm:text-[13px] text-muted">
                             {formatBRL(summary.data.expense.pending)} ainda a pagar
                         </div>
                     )}
                 </div>
                 {cards.data && cards.data.length > 0 && (
-                    <Link href="/cartoes" className="rounded-2xl border border-line bg-surface px-5 py-[18px] hover:border-field">
-                        <div className="text-sm text-muted">Faturas fechadas a pagar</div>
+                    <Link href="/cartoes" className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px] hover:border-field">
+                        <div className="text-[13px] text-muted sm:text-sm">Faturas fechadas a pagar</div>
                         <div
                             className={cn(
-                                'mt-1.5 font-display text-[28px] font-semibold',
+                                'mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]',
                                 pending.some((i) => i.status === 'OVERDUE') && 'text-expense',
                             )}
                         >
                             {formatBRL(pendingTotal)}
                         </div>
-                        <div className="mt-1 text-[13px] text-muted">
+                        <div className="mt-1 text-xs sm:text-[13px] text-muted">
                             {pending[0] ? `${pending[0].cardName} vence ${formatDayMonth(pending[0].dueDate)}` : 'nenhuma fechada'}
                             {openTotal > 0 && ` · ${formatBRL(openTotal)} em faturas abertas`}
                         </div>

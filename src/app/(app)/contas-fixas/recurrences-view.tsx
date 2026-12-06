@@ -52,11 +52,11 @@ export function RecurrencesView() {
     const summary = query.data?.summary;
 
     return (
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="font-display text-[36px] font-semibold tracking-tight">Contas fixas</h1>
-                    <p className="text-[15px] text-muted">O que se repete todo mês. Marque como pago para criar o lançamento.</p>
+                    <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Contas fixas</h1>
+                    <p className="text-sm text-muted sm:text-[15px]">O que se repete todo mês. Marque como pago para criar o lançamento.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <MonthSwitcher month={month} onChange={setMonth} />
@@ -72,21 +72,21 @@ export function RecurrencesView() {
             </header>
 
             {summary && (
-                <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-                    <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                        <div className="text-sm text-muted">Entradas fixas</div>
-                        <div className="mt-1 font-display text-[28px] font-semibold text-income">{formatBRL(summary.income.total)}</div>
-                        <div className="text-[13px] text-muted">{formatBRL(summary.income.received)} recebido</div>
+                <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
+                    <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                        <div className="text-[13px] text-muted sm:text-sm">Entradas fixas</div>
+                        <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px] text-income">{formatBRL(summary.income.total)}</div>
+                        <div className="text-xs sm:text-[13px] text-muted">{formatBRL(summary.income.received)} recebido</div>
                     </div>
-                    <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                        <div className="text-sm text-muted">Saídas fixas</div>
-                        <div className="mt-1 font-display text-[28px] font-semibold">{formatBRL(summary.expense.total)}</div>
-                        <div className="text-[13px] text-muted">{formatBRL(summary.expense.paid)} pago</div>
+                    <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                        <div className="text-[13px] text-muted sm:text-sm">Saídas fixas</div>
+                        <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">{formatBRL(summary.expense.total)}</div>
+                        <div className="text-xs sm:text-[13px] text-muted">{formatBRL(summary.expense.paid)} pago</div>
                     </div>
-                    <div className="rounded-2xl bg-forest px-5 py-[18px] text-white">
-                        <div className="text-sm text-[#a9bdb3]">Falta pagar em {monthName(month)}</div>
-                        <div className="mt-1 font-display text-[28px] font-semibold text-lime">{formatBRL(summary.expense.pending)}</div>
-                        <div className="text-[13px] text-forest-ink">
+                    <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
+                        <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Falta pagar em {monthName(month)}</div>
+                        <div className="mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px] text-lime">{formatBRL(summary.expense.pending)}</div>
+                        <div className="text-xs sm:text-[13px] text-forest-ink">
                             {summary.pendingCount === 0
                                 ? 'Tudo em dia'
                                 : `${summary.pendingCount} pendente${summary.pendingCount > 1 ? 's' : ''}`}

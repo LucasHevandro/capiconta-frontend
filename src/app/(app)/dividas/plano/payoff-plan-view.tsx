@@ -103,14 +103,14 @@ export function PayoffPlanView() {
     );
 
     return (
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <header>
                 <Link href="/dividas" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
                     <ArrowLeft className="size-4" aria-hidden />
                     Dívidas
                 </Link>
-                <h1 className="mt-1 font-display text-[36px] font-semibold tracking-tight">Plano de quitação</h1>
-                <p className="text-[15px] text-muted">
+                <h1 className="mt-1 font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Plano de quitação</h1>
+                <p className="text-sm text-muted sm:text-[15px]">
                     Simule quando você fica livre das dívidas. Nada aqui é gravado: é só para planejar.
                 </p>
             </header>
@@ -224,33 +224,33 @@ export function PayoffPlanView() {
                     </aside>
 
                     <div className={cn('flex min-w-0 flex-[999_1_520px] flex-col gap-5', query.isFetching && 'opacity-70 transition-opacity')}>
-                        <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
-                            <div className="rounded-2xl bg-forest px-5 py-[18px] text-white">
-                                <div className="text-sm text-[#a9bdb3]">Livre das dívidas em</div>
-                                <div className={cn('mt-1 font-display text-[30px] font-semibold', paysOff ? 'text-lime' : 'text-[#ffb59a]')}>
+                        <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
+                            <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
+                                <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Livre das dívidas em</div>
+                                <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', paysOff ? 'text-lime' : 'text-[#ffb59a]')}>
                                     {paysOff ? monthLabel(p.plan.payoffMonth!) : 'Não quita'}
                                 </div>
-                                <div className="text-[13px] text-forest-ink">
+                                <div className="text-xs sm:text-[13px] text-forest-ink">
                                     {paysOff ? `${duration(p.plan.monthsToPayoff!)} de pagamentos` : 'em 50 anos, nesse ritmo'}
                                 </div>
                             </div>
-                            <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                                <div className="text-sm text-muted">Dívida hoje</div>
-                                <div className="mt-1 font-display text-[28px] font-semibold">{formatBRL(p.totalBalance)}</div>
+                            <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                                <div className="text-[13px] text-muted sm:text-sm">Dívida hoje</div>
+                                <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">{formatBRL(p.totalBalance)}</div>
                             </div>
-                            <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                                <div className="text-sm text-muted">Juros até quitar</div>
-                                <div className="mt-1 font-display text-[28px] font-semibold">
+                            <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                                <div className="text-[13px] text-muted sm:text-sm">Juros até quitar</div>
+                                <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">
                                     {paysOff ? formatBRL(p.plan.totalInterest) : '—'}
                                 </div>
-                                {paysOff && <div className="text-[13px] text-muted">total pago {formatBRL(p.plan.totalPaid)}</div>}
+                                {paysOff && <div className="text-xs sm:text-[13px] text-muted">total pago {formatBRL(p.plan.totalPaid)}</div>}
                             </div>
-                            <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                                <div className="text-sm text-muted">Economia de juros</div>
-                                <div className="mt-1 font-display text-[28px] font-semibold text-brand">
+                            <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                                <div className="text-[13px] text-muted sm:text-sm">Economia de juros</div>
+                                <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px] text-brand">
                                     {saved !== null ? formatBRL(saved) : '—'}
                                 </div>
-                                <div className="text-[13px] text-muted">
+                                <div className="text-xs sm:text-[13px] text-muted">
                                     {saved === null
                                         ? p.minimumOnly.payoffMonth === null
                                             ? 'só com as parcelas, as dívidas não terminam'

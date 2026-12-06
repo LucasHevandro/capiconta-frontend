@@ -37,11 +37,11 @@ export function BudgetView() {
     const usedIds = new Set([...(b?.items ?? []), ...(b?.unbudgeted ?? [])].map((i) => i.category.id));
 
     return (
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="font-display text-[36px] font-semibold tracking-tight">Orçamento</h1>
-                    <p className="text-[15px] text-muted">Quanto você quer gastar por categoria, e quanto já foi.</p>
+                    <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Orçamento</h1>
+                    <p className="text-sm text-muted sm:text-[15px]">Quanto você quer gastar por categoria, e quanto já foi.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <MonthSwitcher month={month} onChange={changeMonth} />
@@ -66,32 +66,32 @@ export function BudgetView() {
             {b && (
                 <div className={cn('flex flex-col gap-5', budget.isFetching && 'opacity-70 transition-opacity')}>
                     {b.items.length > 0 && (
-                        <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
-                            <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                                <div className="text-sm text-muted">Orçado em {monthName(month)}</div>
-                                <div className="mt-1 font-display text-[28px] font-semibold">{formatBRL(b.totals.budgeted)}</div>
+                        <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
+                            <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                                <div className="text-[13px] text-muted sm:text-sm">Orçado em {monthName(month)}</div>
+                                <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">{formatBRL(b.totals.budgeted)}</div>
                             </div>
-                            <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                                <div className="text-sm text-muted">Gasto</div>
-                                <div className="mt-1 font-display text-[28px] font-semibold">{formatBRL(b.totals.spent)}</div>
+                            <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                                <div className="text-[13px] text-muted sm:text-sm">Gasto</div>
+                                <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">{formatBRL(b.totals.spent)}</div>
                                 {Number(b.totals.committed) > 0 && (
-                                    <div className="text-[13px] text-muted">+ {formatBRL(b.totals.committed)} comprometido</div>
+                                    <div className="text-xs sm:text-[13px] text-muted">+ {formatBRL(b.totals.committed)} comprometido</div>
                                 )}
                             </div>
-                            <div className="rounded-2xl bg-forest px-5 py-[18px] text-white">
-                                <div className="text-sm text-[#a9bdb3]">{remaining >= 0 ? 'Ainda cabe' : 'Passou do orçado'}</div>
-                                <div className={cn('mt-1 font-display text-[30px] font-semibold', remaining >= 0 ? 'text-lime' : 'text-[#ffb59a]')}>
+                            <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
+                                <div className="text-[13px] text-[#a9bdb3] sm:text-sm">{remaining >= 0 ? 'Ainda cabe' : 'Passou do orçado'}</div>
+                                <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', remaining >= 0 ? 'text-lime' : 'text-[#ffb59a]')}>
                                     {formatBRL(Math.abs(remaining))}
                                 </div>
-                                <div className="text-[13px] text-forest-ink">já descontado o comprometido</div>
+                                <div className="text-xs sm:text-[13px] text-forest-ink">já descontado o comprometido</div>
                             </div>
                             {b.totals.dailyAllowance !== null && (
-                                <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                                    <div className="text-sm text-muted">Por dia até o fim do mês</div>
-                                    <div className="mt-1 font-display text-[28px] font-semibold">
+                                <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                                    <div className="text-[13px] text-muted sm:text-sm">Por dia até o fim do mês</div>
+                                    <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">
                                         {formatBRL(b.totals.dailyAllowance)}
                                     </div>
-                                    <div className="text-[13px] text-muted">
+                                    <div className="text-xs sm:text-[13px] text-muted">
                                         {b.daysLeft} {b.daysLeft === 1 ? 'dia' : 'dias'}
                                         {b.isCurrent ? ', contando hoje' : ''}
                                     </div>

@@ -47,11 +47,11 @@ export function ForecastView() {
     const lowestNegative = f ? Number(f.lowest.balance) < 0 : false;
 
     return (
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 pt-7 pb-12 sm:px-8 lg:px-10">
+        <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <header className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="font-display text-[36px] font-semibold tracking-tight">Previsão</h1>
-                    <p className="text-[15px] text-muted">Quanto vai entrar, sair e sobrar nos próximos meses.</p>
+                    <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Previsão</h1>
+                    <p className="text-sm text-muted sm:text-[15px]">Quanto vai entrar, sair e sobrar nos próximos meses.</p>
                 </div>
                 <div role="group" aria-label="Período" className="flex rounded-xl bg-[#e6e4dc] p-1">
                     {HORIZONS.map((h) => (
@@ -75,33 +75,33 @@ export function ForecastView() {
 
             {f && (
                 <div className={cn('flex flex-col gap-5', query.isFetching && 'opacity-70 transition-opacity')}>
-                    <section aria-label="Resumo" className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
-                        <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                            <div className="text-sm text-muted">Saldo hoje</div>
-                            <div className="mt-1 font-display text-[28px] font-semibold">{formatBRL(f.startingBalance)}</div>
+                    <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
+                        <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                            <div className="text-[13px] text-muted sm:text-sm">Saldo hoje</div>
+                            <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">{formatBRL(f.startingBalance)}</div>
                         </div>
-                        <div className="rounded-2xl bg-forest px-5 py-[18px] text-white">
-                            <div className="text-sm text-[#a9bdb3]">Fim de {monthLabel(f.items.at(-1)!.month).toLowerCase()}</div>
-                            <div className={cn('mt-1 font-display text-[30px] font-semibold', Number(f.endBalance) < 0 ? 'text-[#ffb59a]' : 'text-lime')}>
+                        <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
+                            <div className="text-[13px] text-[#a9bdb3] sm:text-sm">Fim de {monthLabel(f.items.at(-1)!.month).toLowerCase()}</div>
+                            <div className={cn('mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]', Number(f.endBalance) < 0 ? 'text-[#ffb59a]' : 'text-lime')}>
                                 {formatBRL(f.endBalance)}
                             </div>
-                            <div className="text-[13px] text-forest-ink">saldo previsto</div>
+                            <div className="text-xs sm:text-[13px] text-forest-ink">saldo previsto</div>
                         </div>
-                        <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                            <div className="text-sm text-muted">Mês mais apertado</div>
-                            <div className={cn('mt-1 font-display text-[28px] font-semibold', lowestNegative && 'text-expense')}>
+                        <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                            <div className="text-[13px] text-muted sm:text-sm">Mês mais apertado</div>
+                            <div className={cn('mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]', lowestNegative && 'text-expense')}>
                                 {monthName(f.lowest.month)}
                             </div>
-                            <div className={cn('text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
+                            <div className={cn('text-xs sm:text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
                                 saldo cai para {formatBRL(f.lowest.balance)}
                             </div>
                         </div>
-                        <div className="rounded-2xl border border-line bg-surface px-5 py-[18px]">
-                            <div className="text-sm text-muted">Dívidas terminam em</div>
-                            <div className="mt-1 font-display text-[28px] font-semibold">
+                        <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
+                            <div className="text-[13px] text-muted sm:text-sm">Dívidas terminam em</div>
+                            <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">
                                 {f.assumptions.debtsFreeMonth ? monthLabel(f.assumptions.debtsFreeMonth) : '—'}
                             </div>
-                            <div className="text-[13px] text-muted">
+                            <div className="text-xs sm:text-[13px] text-muted">
                                 {f.assumptions.debtsFreeMonth
                                     ? Number(f.assumptions.debtExtra) > 0
                                         ? `com ${formatBRL(f.assumptions.debtExtra)} extra por mês`
