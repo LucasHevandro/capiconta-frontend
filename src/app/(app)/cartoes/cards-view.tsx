@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { CreditCard, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, CreditCard, Pencil, Plus } from 'lucide-react';
 import { useCards } from '@/hooks/cards/use-cards';
+import { useDetailParam } from '@/hooks/use-detail-param';
 import { useRepositories } from '@/providers/repositories.provider';
 import { formatBRL, formatDayMonth, monthName } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
@@ -18,27 +18,21 @@ import { InvoiceStatusBadge, cardColor } from './invoice-status';
 type PurchaseDialog = { transaction: Transaction | null } | null;
 
 export function CardsView() {
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
     const { transaction: transactionRepository } = useRepositories();
+    // ?cartao=<id>: no celular abre a fatura como tela própria
+    const detail = useDetailParam('cartao');
 
     const cards = useCards(true);
     const active = cards.data?.filter((c) => !c.archived) ?? [];
     const archived = cards.data?.filter((c) => c.archived) ?? [];
 
-    const selectedId = searchParams.get('cartao');
-    const selected = cards.data?.find((c) => c.id === selectedId) ?? active[0] ?? null;
+    const selected = cards.data?.find((c) => c.id === detail.value) ?? active[0] ?? null;
+    // Celular com um cartão aberto: mostra só a fatura dele
+    const showingDetail = Boolean(detail.value && selected);
 
     const [cardForm, setCardForm] = useState<{ card: Card | null } | null>(null);
     const [purchase, setPurchase] = useState<PurchaseDialog>(null);
     const [openError, setOpenError] = useState<string | null>(null);
-
-    function select(id: string) {
-        const params = new URLSearchParams(searchParams);
-        params.set('cartao', id);
-        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    }
 
     async function openPurchase(id: string) {
         setOpenError(null);
@@ -56,7 +50,18 @@ export function CardsView() {
 
     return (
         <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
-            <header className="flex flex-wrap items-center justify-between gap-3">
+            {showingDetail && (
+                <button
+                    type="button"
+                    onClick={detail.close}
+                    className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand hover:underline lg:hidden"
+                >
+                    <ArrowLeft className="size-4" aria-hidden />
+                    Cartões
+                </button>
+            )}
+
+            <header className={cn('flex flex-wrap items-center justify-between gap-3', showingDetail && 'max-lg:hidden')}>
                 <div>
                     <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Cartões</h1>
                     {active.length > 0 && (
@@ -68,11 +73,12 @@ export function CardsView() {
                     )}
                 </div>
                 <div className="flex flex-wrap gap-2.5">
+                    {/* No celular, "Nova compra" fica dentro do cartão aberto */}
                     {selected && !selected.archived && (
                         <button
                             type="button"
                             onClick={() => setPurchase({ transaction: null })}
-                            className="inline-flex h-11 items-center gap-2 rounded-xl border border-field bg-surface px-4 font-medium hover:border-brand-strong"
+                            className="hidden h-11 items-center gap-2 rounded-xl border border-field bg-surface px-4 font-medium hover:border-brand-strong lg:inline-flex"
                         >
                             <Plus className="size-5" aria-hidden />
                             Nova compra
@@ -120,15 +126,37 @@ export function CardsView() {
             )}
 
             {active.length > 0 && (
-                <section aria-label="Seus cartões" className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5">
+                <section
+                    aria-label="Seus cartões"
+                    className={cn('grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3.5', showingDetail && 'max-lg:hidden')}
+                >
                     {active.map((c) => (
-                        <CardTile key={c.id} card={c} selected={c.id === selected?.id} onSelect={() => select(c.id)} />
+                        <CardTile key={c.id} card={c} selected={c.id === selected?.id} onSelect={() => detail.open(c.id)} />
                     ))}
                 </section>
             )}
 
             {selected && (
-                <div className="flex flex-col gap-3">
+                <div className={cn('flex flex-col gap-3', !showingDetail && 'max-lg:hidden')}>
+                    {/* Celular: nome do cartão como título da tela */}
+                    <div className="flex items-center gap-2.5 lg:hidden">
+                        <span
+                            className="h-8 w-1.5 shrink-0 rounded-full dark:ring-1 dark:ring-white/25"
+                            style={{ background: cardColor(selected.color) }}
+                            aria-hidden
+                        />
+                        <h1 className="min-w-0 flex-1 truncate font-display text-[26px] font-semibold tracking-tight">{selected.name}</h1>
+                        {!selected.archived && (
+                            <button
+                                type="button"
+                                onClick={() => setPurchase({ transaction: null })}
+                                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-field bg-surface px-3.5 font-medium hover:border-brand-strong"
+                            >
+                                <Plus className="size-5" aria-hidden />
+                                Compra
+                            </button>
+                        )}
+                    </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-sm text-muted">
                             {selected.name}: fecha dia {selected.closingDay}, vence dia {selected.dueDay}
@@ -149,7 +177,7 @@ export function CardsView() {
             )}
 
             {archived.length > 0 && (
-                <details className="rounded-2xl border border-line bg-surface px-[18px] py-3">
+                <details className={cn('rounded-2xl border border-line bg-surface px-[18px] py-3', showingDetail && 'max-lg:hidden')}>
                     <summary className="cursor-pointer text-[15px] font-medium text-muted">
                         Arquivados ({archived.length})
                     </summary>
@@ -158,7 +186,7 @@ export function CardsView() {
                             <li key={c.id} className="border-t border-divider first:border-t-0">
                                 <button
                                     type="button"
-                                    onClick={() => select(c.id)}
+                                    onClick={() => detail.open(c.id)}
                                     className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-muted hover:text-brand"
                                 >
                                     {c.name}
@@ -175,7 +203,7 @@ export function CardsView() {
                     key={cardForm.card?.id ?? 'new'}
                     card={cardForm.card}
                     onClose={() => setCardForm(null)}
-                    onCreated={(card) => select(card.id)}
+                    onCreated={(card) => detail.open(card.id)}
                 />
             )}
 
@@ -205,7 +233,8 @@ function CardTile({ card, selected, onSelect }: { card: Card; selected: boolean;
             onClick={onSelect}
             className={cn(
                 'flex flex-col gap-3 rounded-2xl bg-surface p-[18px] text-left transition',
-                selected ? 'border-2 border-brand-strong' : 'border border-line hover:border-field',
+                // A seleção só aparece no computador; no celular o cartão abre em outra tela
+                selected ? 'border border-line hover:border-field lg:border-2 lg:border-brand-strong' : 'border border-line hover:border-field',
             )}
         >
             <span className="flex items-center gap-2.5">

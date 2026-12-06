@@ -1,15 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { AlertTriangle, Plus, TrendingDown } from 'lucide-react';
+import { useState } from 'react';
+import Link from 'next/link';
+import { AlertTriangle, ArrowLeft, Plus, TrendingDown } from 'lucide-react';
 import { useDebts } from '@/hooks/debts/use-debts';
+import { useDetailParam } from '@/hooks/use-detail-param';
 import { formatBRL, formatDayMonth } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass } from '@/lib/form-styles';
 import type { Debt } from '@/core/domain/debt/debt.types';
 import { DebtDetailPanel } from './debt-detail';
 import { DebtFormDialog } from './debt-form-dialog';
-import Link from 'next/link';
 
 /** Cores fixas por posição na lista: a mesma dívida mantém a cor entre telas. */
 export const DEBT_COLORS = ['#E0643A', '#1D5FD1', '#0F8F7A', '#8A6A00', '#7C5CC4', '#C2417A'];
@@ -17,46 +18,57 @@ export const DEBT_COLORS = ['#E0643A', '#1D5FD1', '#0F8F7A', '#8A6A00', '#7C5CC4
 export function DebtsView() {
     const [includeClosed, setIncludeClosed] = useState(false);
     const debts = useDebts(includeClosed);
-    const [selectedId, setSelectedId] = useState<string | null>(null);
     const [form, setForm] = useState<{ debtId: string | null } | null>(null);
-    const detailRef = useRef<HTMLDivElement>(null);
+    // ?divida=<id>: no celular abre o detalhe como tela própria
+    const detail = useDetailParam('divida');
 
     const items = debts.data?.items ?? [];
     const summary = debts.data?.summary;
-    // Se a dívida escolhida sumiu da lista (ex.: excluída), cai na primeira
-    const selected = items.find((d) => d.id === selectedId) ?? items[0] ?? null;
-
-    function select(debt: Debt) {
-        setSelectedId(debt.id);
-        // No celular o detalhe fica embaixo da lista
-        if (window.matchMedia('(max-width: 900px)').matches) {
-            setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
-        }
-    }
+    // O detalhe carrega pelo id, então funciona mesmo para dívida quitada fora da lista
+    const selectedId = detail.value ?? items[0]?.id ?? null;
+    // Celular com uma dívida aberta: mostra só o detalhe
+    const showingDetail = Boolean(detail.value);
 
     return (
         <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Dívidas</h1>
+            {showingDetail && (
                 <button
                     type="button"
-                    onClick={() => setForm({ debtId: null })}
-                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                    onClick={detail.close}
+                    className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand hover:underline lg:hidden"
                 >
-                    <Plus className="size-5" aria-hidden />
-                    Nova dívida
+                    <ArrowLeft className="size-4" aria-hidden />
+                    Dívidas
                 </button>
-                <Link
-                    href="/dividas/plano"
-                    className="inline-flex h-11 items-center gap-2 rounded-xl border border-field px-4 font-medium hover:border-brand-strong"
-                >
-                    <TrendingDown className="size-4" aria-hidden />
-                    Plano de quitação
-                </Link>
+            )}
+
+            <header className={cn('flex flex-wrap items-center justify-between gap-3', showingDetail && 'max-lg:hidden')}>
+                <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Dívidas</h1>
+                <div className="flex flex-wrap gap-2.5">
+                    <Link
+                        href="/dividas/plano"
+                        className="inline-flex h-11 items-center gap-2 rounded-xl border border-field bg-surface px-4 font-medium hover:border-brand-strong"
+                    >
+                        <TrendingDown className="size-4" aria-hidden />
+                        Plano de quitação
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={() => setForm({ debtId: null })}
+                        className="inline-flex h-11 items-center gap-2 rounded-xl bg-forest px-[18px] font-medium text-white hover:bg-forest-2"
+                    >
+                        <Plus className="size-5" aria-hidden />
+                        Nova dívida
+                    </button>
+                </div>
             </header>
 
             {summary && (
-                <section aria-label="Resumo" className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5">
+                <section aria-label="Resumo" className={cn(
+                    'grid grid-cols-2 gap-2.5 max-sm:[&>:last-child:nth-child(even)]:col-span-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] sm:gap-3.5',
+                    showingDetail && 'max-lg:hidden',
+                )}
+                >
                     <div className="col-span-2 rounded-2xl bg-forest px-4 py-3.5 text-white max-sm:order-first sm:col-span-1 sm:px-5 sm:py-[18px]">
                         <div className="text-[13px] text-forest-muted sm:text-sm">Total devido</div>
                         <div className="mt-1 font-display text-[28px] leading-tight font-semibold sm:text-[32px]">{formatBRL(summary.totalBalance)}</div>
@@ -85,7 +97,7 @@ export function DebtsView() {
 
             {debts.isLoading ? (
                 <p className="text-muted">Carregando…</p>
-            ) : items.length === 0 ? (
+            ) : items.length === 0 && !detail.value ? (
                 <section className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface py-12 text-center text-muted">
                     {includeClosed ? 'Nenhuma dívida cadastrada.' : 'Nenhuma dívida ativa.'}
                     <button type="button" onClick={() => setForm({ debtId: null })} className="font-medium text-brand hover:text-brand-strong">
@@ -93,15 +105,18 @@ export function DebtsView() {
                     </button>
                 </section>
             ) : (
-                <div className="flex flex-wrap items-start gap-5">
-                    <section aria-label="Lista de dívidas" className="flex flex-[1_1_340px] flex-col gap-2.5">
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+                    <section
+                        aria-label="Lista de dívidas"
+                        className={cn('flex flex-col gap-2.5 lg:w-[360px] lg:shrink-0', showingDetail && 'max-lg:hidden')}
+                    >
                         {items.map((d, index) => (
                             <DebtCard
                                 key={d.id}
                                 debt={d}
                                 color={DEBT_COLORS[index % DEBT_COLORS.length]}
-                                selected={selected?.id === d.id}
-                                onSelect={() => select(d)}
+                                selected={selectedId === d.id}
+                                onSelect={() => detail.open(d.id)}
                             />
                         ))}
                         <label className="mt-1 flex min-h-11 items-center gap-2.5 text-sm text-muted">
@@ -115,14 +130,15 @@ export function DebtsView() {
                         </label>
                     </section>
 
-                    <div ref={detailRef} className="min-w-0 flex-[999_1_480px] scroll-mt-4">
-                        {selected && (
+                    {/* No celular, o detalhe só aparece quando uma dívida foi aberta */}
+                    <div className={cn('min-w-0 flex-1', !showingDetail && 'max-lg:hidden')}>
+                        {selectedId && (
                             <DebtDetailPanel
-                                debtId={selected.id}
-                                onEdit={() => setForm({ debtId: selected.id })}
+                                debtId={selectedId}
+                                onEdit={() => setForm({ debtId: selectedId })}
                                 onOpenDebt={(id) => {
                                     setIncludeClosed(true);
-                                    setSelectedId(id);
+                                    detail.replace(id);
                                 }}
                             />
                         )}
@@ -135,7 +151,7 @@ export function DebtsView() {
                     key={form.debtId ?? 'new'}
                     debtId={form.debtId}
                     onClose={() => setForm(null)}
-                    onCreated={(id) => setSelectedId(id)}
+                    onCreated={(id) => detail.open(id)}
                 />
             )}
         </main>
@@ -163,7 +179,8 @@ function DebtCard({
             aria-pressed={selected}
             className={cn(
                 'w-full rounded-[14px] bg-surface p-4 text-left',
-                selected ? 'border-2 border-brand' : 'border border-line hover:border-field',
+                // A seleção só aparece no computador; no celular a dívida abre em outra tela
+                selected ? 'border border-line hover:border-field lg:border-2 lg:border-brand' : 'border border-line hover:border-field',
                 closed && 'opacity-70',
             )}
         >

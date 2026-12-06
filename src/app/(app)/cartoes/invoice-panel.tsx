@@ -7,9 +7,21 @@ import { MonthSwitcher } from '@/components/ui/month-switcher';
 import { formatBRL, formatDayMonth, monthLabel, monthName } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass } from '@/lib/form-styles';
-import type { Card } from '@/core/domain/card/card.types';
+import type { Card, InvoiceItem } from '@/core/domain/card/card.types';
 import { InvoiceStatusBadge } from './invoice-status';
 import { PayInvoiceDialog } from './pay-invoice-dialog';
+
+/** Parcela, categoria e origem da compra, numa linha só */
+function itemMeta(item: InvoiceItem) {
+    return [
+        item.installment && `Parcela ${item.installment.number}/${item.installment.total}`,
+        item.category?.name,
+        item.recurrenceId && 'Conta fixa',
+        item.kind === 'CREDIT' && 'Estorno',
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
 
 interface Props {
     card: Card;
@@ -132,18 +144,18 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                                         onClick={() => onOpenPurchase(item.id)}
                                         className="flex min-h-14 w-full items-center gap-3 py-2.5 text-left hover:text-brand"
                                     >
-                                        <span className="w-11 shrink-0 text-sm text-muted tabular-nums">{formatDayMonth(item.date)}</span>
+                                        <span className="hidden w-11 shrink-0 text-sm text-muted tabular-nums sm:block">
+                                            {formatDayMonth(item.date)}
+                                        </span>
                                         <span className="min-w-0 flex-1">
                                             <span className="block truncate">{item.description}</span>
                                             <span className="block text-[13px] text-muted">
-                                                {[
-                                                    item.installment && `Parcela ${item.installment.number}/${item.installment.total}`,
-                                                    item.category?.name,
-                                                    item.recurrenceId && 'Conta fixa',
-                                                    item.kind === 'CREDIT' && 'Estorno',
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ')}
+                                                {/* No celular a data vem aqui, para sobrar espaço para a descrição */}
+                                                <span className="sm:hidden">
+                                                    {formatDayMonth(item.date)}
+                                                    {itemMeta(item) && ' · '}
+                                                </span>
+                                                {itemMeta(item)}
                                             </span>
                                         </span>
                                         <span

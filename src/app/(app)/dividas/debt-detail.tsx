@@ -44,6 +44,40 @@ export function DebtDetailPanel({
     const canReverse = d.status !== 'RENEGOTIATED';
     const latestPaymentId = d.payments[0]?.id;
 
+    // Estornar (com confirmação), usado na lista do celular e na tabela do computador
+    const reverseControl = (paymentId: string) =>
+        confirmReverseId === paymentId ? (
+            <span className="inline-flex items-center gap-1">
+                <button type="button" onClick={() => setConfirmReverseId(null)} className="h-9 rounded-md px-2 text-muted hover:bg-ground">
+                    Não
+                </button>
+                <button
+                    type="button"
+                    disabled={reverse.isPending}
+                    onClick={() =>
+                        reverse.mutate(
+                            { id: d.id, paymentId },
+                            { onSettled: () => setConfirmReverseId(null) },
+                        )
+                    }
+                    className="h-9 rounded-md bg-expense px-2.5 font-semibold text-white disabled:opacity-50"
+                >
+                    {reverse.isPending ? 'Estornando…' : 'Confirmar estorno'}
+                </button>
+            </span>
+        ) : (
+            <button
+                type="button"
+                onClick={() => {
+                    reverse.reset();
+                    setConfirmReverseId(paymentId);
+                }}
+                className="h-9 rounded-md px-2 text-expense hover:bg-danger-bg"
+            >
+                Estornar
+            </button>
+        );
+
     return (
         <section className={cn('flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5', query.isFetching && 'opacity-80')}>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -175,69 +209,62 @@ export function DebtDetailPanel({
                 {d.payments.length === 0 ? (
                     <p className="text-sm text-muted">Nenhum pagamento ainda.</p>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[600px] border-collapse text-sm tabular-nums">
-                            <thead>
-                                <tr className="text-[13px] text-muted">
-                                    <th className="px-1.5 py-2 text-left font-medium">Data</th>
-                                    <th className="px-1.5 py-2 text-left font-medium">Tipo</th>
-                                    <th className="px-1.5 py-2 text-right font-medium">Pago</th>
-                                    <th className="px-1.5 py-2 text-right font-medium">Juros</th>
-                                    <th className="px-1.5 py-2 text-right font-medium">Abateu</th>
-                                    <th className="px-1.5 py-2 text-right font-medium">Saldo depois</th>
-                                    <th className="px-1.5 py-2" />
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {d.payments.map((p) => (
-                                    <tr key={p.id} className="border-t border-divider">
-                                        <td className="px-1.5 py-2 whitespace-nowrap">{formatDateBR(p.paidAt)}</td>
-                                        <td className="px-1.5 py-2 whitespace-nowrap">{PAYMENT_KIND_LABEL[p.kind]}</td>
-                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.amount)}</td>
-                                        <td className="px-1.5 py-2 text-right whitespace-nowrap text-expense">{formatBRL(p.interest)}</td>
-                                        <td className={cn('px-1.5 py-2 text-right whitespace-nowrap', Number(p.principal) < 0 && 'text-expense')}>
-                                            {formatBRL(p.principal)}
-                                        </td>
-                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.balanceAfter)}</td>
-                                        <td className="px-1.5 py-2 text-right whitespace-nowrap">
-                                            {canReverse && p.id === latestPaymentId && (
-                                                confirmReverseId === p.id ? (
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <button type="button" onClick={() => setConfirmReverseId(null)} className="h-9 rounded-md px-2 text-muted hover:bg-ground">
-                                                            Não
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            disabled={reverse.isPending}
-                                                            onClick={() =>
-                                                                reverse.mutate(
-                                                                    { id: d.id, paymentId: p.id },
-                                                                    { onSettled: () => setConfirmReverseId(null) },
-                                                                )
-                                                            }
-                                                            className="h-9 rounded-md bg-expense px-2.5 font-semibold text-white disabled:opacity-50"
-                                                        >
-                                                            {reverse.isPending ? 'Estornando…' : 'Confirmar estorno'}
-                                                        </button>
-                                                    </span>
-                                                ) : (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            reverse.reset();
-                                                            setConfirmReverseId(p.id);
-                                                        }}
-                                                        className="h-9 rounded-md px-2 text-expense hover:bg-danger-bg"
-                                                    >
-                                                        Estornar
-                                                    </button>
-                                                )
-                                            )}
-                                        </td>
+                    // Lista quando o painel é estreito (celular ou ao lado da lista); tabela quando cabe
+                    <div className="@container">
+                        <ul className="text-sm tabular-nums @[640px]:hidden">
+                            {d.payments.map((p) => (
+                                <li key={p.id} className="border-t border-divider py-2.5 first:border-t-0">
+                                    <div className="flex items-baseline justify-between gap-3">
+                                        <span>
+                                            {formatDateBR(p.paidAt)} · {PAYMENT_KIND_LABEL[p.kind]}
+                                        </span>
+                                        <span className="font-semibold whitespace-nowrap">{formatBRL(p.amount)}</span>
+                                    </div>
+                                    <div className="mt-0.5 text-[13px] text-muted">
+                                        juros <span className="text-expense">{formatBRL(p.interest)}</span>
+                                        {' · '}abateu{' '}
+                                        <span className={cn(Number(p.principal) < 0 && 'text-expense')}>{formatBRL(p.principal)}</span>
+                                        {' · '}saldo {formatBRL(p.balanceAfter)}
+                                    </div>
+                                    {canReverse && p.id === latestPaymentId && (
+                                        <div className="mt-1.5">{reverseControl(p.id)}</div>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="hidden @[640px]:block">
+                            <table className="w-full border-collapse text-sm tabular-nums">
+                                <thead>
+                                    <tr className="text-[13px] text-muted">
+                                        <th className="px-1.5 py-2 text-left font-medium">Data</th>
+                                        <th className="px-1.5 py-2 text-left font-medium">Tipo</th>
+                                        <th className="px-1.5 py-2 text-right font-medium">Pago</th>
+                                        <th className="px-1.5 py-2 text-right font-medium">Juros</th>
+                                        <th className="px-1.5 py-2 text-right font-medium">Abateu</th>
+                                        <th className="px-1.5 py-2 text-right font-medium">Saldo depois</th>
+                                        <th className="px-1.5 py-2" />
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {d.payments.map((p) => (
+                                        <tr key={p.id} className="border-t border-divider">
+                                            <td className="px-1.5 py-2 whitespace-nowrap">{formatDateBR(p.paidAt)}</td>
+                                            <td className="px-1.5 py-2 whitespace-nowrap">{PAYMENT_KIND_LABEL[p.kind]}</td>
+                                            <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.amount)}</td>
+                                            <td className="px-1.5 py-2 text-right whitespace-nowrap text-expense">{formatBRL(p.interest)}</td>
+                                            <td className={cn('px-1.5 py-2 text-right whitespace-nowrap', Number(p.principal) < 0 && 'text-expense')}>
+                                                {formatBRL(p.principal)}
+                                            </td>
+                                            <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.balanceAfter)}</td>
+                                            <td className="px-1.5 py-2 text-right whitespace-nowrap">
+                                                {canReverse && p.id === latestPaymentId && reverseControl(p.id)}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 )}
                 {canReverse && d.payments.length > 0 && (
