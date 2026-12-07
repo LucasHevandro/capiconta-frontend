@@ -218,12 +218,25 @@ export function DebtDetailPanel({
                                         <span>
                                             {formatDateBR(p.paidAt)} · {PAYMENT_KIND_LABEL[p.kind]}
                                         </span>
-                                        <span className="font-semibold whitespace-nowrap">{formatBRL(p.amount)}</span>
+                                        <span className="font-semibold whitespace-nowrap">
+                                            {p.kind === 'ADJUSTMENT' ? '—' : formatBRL(p.amount)}
+                                        </span>
                                     </div>
                                     <div className="mt-0.5 text-[13px] text-muted">
-                                        juros <span className="text-expense">{formatBRL(p.interest)}</span>
-                                        {' · '}abateu{' '}
-                                        <span className={cn(Number(p.principal) < 0 && 'text-expense')}>{formatBRL(p.principal)}</span>
+                                        {p.kind === 'ADJUSTMENT' ? (
+                                            <>
+                                                {Number(p.principal) < 0 ? 'subiu' : 'baixou'}{' '}
+                                                <span className={cn(Number(p.principal) < 0 && 'text-expense')}>
+                                                    {formatBRL(Math.abs(Number(p.principal)))}
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                juros <span className="text-expense">{formatBRL(p.interest)}</span>
+                                                {' · '}abateu{' '}
+                                                <span className={cn(Number(p.principal) < 0 && 'text-expense')}>{formatBRL(p.principal)}</span>
+                                            </>
+                                        )}
                                         {' · '}saldo {formatBRL(p.balanceAfter)}
                                     </div>
                                     {canReverse && p.id === latestPaymentId && (
@@ -251,8 +264,12 @@ export function DebtDetailPanel({
                                         <tr key={p.id} className="border-t border-divider">
                                             <td className="px-1.5 py-2 whitespace-nowrap">{formatDateBR(p.paidAt)}</td>
                                             <td className="px-1.5 py-2 whitespace-nowrap">{PAYMENT_KIND_LABEL[p.kind]}</td>
-                                            <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.amount)}</td>
-                                            <td className="px-1.5 py-2 text-right whitespace-nowrap text-expense">{formatBRL(p.interest)}</td>
+                                            <td className="px-1.5 py-2 text-right whitespace-nowrap">
+                                                {p.kind === 'ADJUSTMENT' ? '—' : formatBRL(p.amount)}
+                                            </td>
+                                            <td className="px-1.5 py-2 text-right whitespace-nowrap text-expense">
+                                                {p.kind === 'ADJUSTMENT' ? '' : formatBRL(p.interest)}
+                                            </td>
                                             <td className={cn('px-1.5 py-2 text-right whitespace-nowrap', Number(p.principal) < 0 && 'text-expense')}>
                                                 {formatBRL(p.principal)}
                                             </td>
@@ -269,7 +286,7 @@ export function DebtDetailPanel({
                 )}
                 {canReverse && d.payments.length > 0 && (
                     <p className="mt-1.5 text-[13px] text-muted">
-                        Estornar apaga o lançamento e devolve o saldo da dívida. Só o pagamento mais recente pode ser estornado.
+                        Estornar desfaz o registro mais recente e devolve o saldo da dívida (num pagamento, apaga também o lançamento).
                     </p>
                 )}
             </div>

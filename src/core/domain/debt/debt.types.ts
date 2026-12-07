@@ -17,13 +17,15 @@ export const DEBT_KIND_LABEL: Record<DebtKind, string> = {
 
 export type DebtStatus = 'ACTIVE' | 'PAID_OFF' | 'RENEGOTIATED';
 
-export type DebtPaymentKind = 'REGULAR' | 'EXTRA' | 'DOWN_PAYMENT' | 'PAYOFF';
+/** ADJUSTMENT: ajuste de saldo pelo extrato, feito ao editar a dívida (sem dinheiro, sem lançamento) */
+export type DebtPaymentKind = 'REGULAR' | 'EXTRA' | 'DOWN_PAYMENT' | 'PAYOFF' | 'ADJUSTMENT';
 
 export const PAYMENT_KIND_LABEL: Record<DebtPaymentKind, string> = {
     REGULAR: 'Parcela',
     EXTRA: 'Amortização extra',
     DOWN_PAYMENT: 'Entrada do acordo',
     PAYOFF: 'Quitação',
+    ADJUSTMENT: 'Ajuste de saldo',
 };
 
 interface Ref {
@@ -75,7 +77,8 @@ export interface DebtPayment {
     principal: string;
     balanceAfter: string;
     paidAt: string;
-    transactionId: string;
+    /** null no ajuste de saldo */
+    transactionId: string | null;
 }
 
 export interface DebtDetail extends Debt {

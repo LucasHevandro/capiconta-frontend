@@ -175,6 +175,11 @@ function DebtForm({
                         <label className={labelClass}>
                             Saldo devedor hoje
                             <input inputMode="decimal" value={balance} onChange={(e) => setBalance(e.target.value)} onBlur={blurMoney(balance, setBalance)} placeholder="0,00" className={inputClass} />
+                            {debt && debt.paymentsCount > 0 && (
+                                <span className="text-[13px] font-normal text-muted">
+                                    Mudar o saldo registra um ajuste no histórico de pagamentos.
+                                </span>
+                            )}
                         </label>
                         <label className={labelClass}>
                             Juros ao mês (%)
