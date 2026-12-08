@@ -15,9 +15,11 @@ export function proxy(request: NextRequest) {
     const { pathname, search } = request.nextUrl;
     if (isPublicAsset(pathname)) return NextResponse.next();
 
-    // O refresh token (7 dias) indica sessão; o access token vence em 15 min
-    // e é renovado pelo interceptor do Axios.
-    const hasSession = Boolean(request.cookies.get('cc_refresh_token')?.value);
+    // O cookie cc_session marca que há sessão (vale enquanto o refresh token valer);
+    // o access token vence em 15 min e é renovado pelo interceptor do Axios.
+    // cc_refresh_token: cookie das versões antigas, aceito até a próxima renovação trocá-lo.
+    const hasSession =
+        request.cookies.has('cc_session') || Boolean(request.cookies.get('cc_refresh_token')?.value);
     const isAuthRoute = AUTH_ROUTES.includes(pathname);
 
     if (!hasSession && !isAuthRoute) {

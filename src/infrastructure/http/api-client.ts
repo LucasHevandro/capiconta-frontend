@@ -30,30 +30,61 @@ const NO_REFRESH = [
 
 type RetriableRequest = InternalAxiosRequestConfig & { _retry?: boolean };
 
+/** O servidor recusou o refresh token (ou não há um): a sessão acabou de verdade. */
+class SessionExpiredError extends Error { }
+
 let refreshing: Promise<string> | null = null;
 
-/** Um único refresh por vez; requisições paralelas esperam a mesma promessa. */
-function refreshAccessToken(): Promise<string> {
-    refreshing ??= (async () => {
-        const refreshToken = tokenStorage.getRefreshToken();
-        if (!refreshToken) throw new Error('Sem refresh token');
+/** Troca o refresh token guardado por um par novo. */
+async function requestNewTokens(): Promise<string> {
+    const refreshToken = tokenStorage.getRefreshToken();
+    if (!refreshToken) throw new SessionExpiredError('Sem refresh token');
 
-        const { data } = await axios.post<{
-            accessToken: string;
-            refreshToken: string;
-        }>(
+    try {
+        const { data } = await axios.post<{ accessToken: string; refreshToken: string }>(
             `${API_URL}/auth/refresh`,
             {},
-            { headers: { Authorization: `Bearer ${refreshToken}` } },
+            { headers: { Authorization: `Bearer ${refreshToken}` }, timeout: 15_000 },
         );
-
         tokenStorage.setTokens(data.accessToken, data.refreshToken);
         return data.accessToken;
-    })().finally(() => {
+    } catch (err) {
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+        if (status === 401 || status === 403) throw new SessionExpiredError('Sessão expirada');
+        // Sem internet, timeout, API reiniciando: não é motivo para encerrar a sessão
+        throw err;
+    }
+}
+
+/** Trava entre abas: só uma renova por vez. Sem suporte no navegador, roda sem trava. */
+async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+    if (typeof navigator !== 'undefined' && navigator.locks) {
+        return await navigator.locks.request('cc-refresh', task);
+    }
+    return task();
+}
+
+/**
+ * Um único refresh por vez, na aba (promessa compartilhada) e entre abas (navigator.locks).
+ * Dentro da trava, se o access token guardado já não é o que a requisição usou, outra aba
+ * (ou uma requisição anterior) já renovou: usa o novo sem chamar a API. Sem isso, a segunda
+ * aba renovava com o refresh token já trocado, levava 401 e deslogava.
+ */
+function refreshAccessToken(usedToken: string | null): Promise<string> {
+    refreshing ??= withRefreshLock(async () => {
+        const current = tokenStorage.getAccessToken();
+        if (current && current !== usedToken) return current;
+        return requestNewTokens();
+    }).finally(() => {
         refreshing = null;
     });
 
     return refreshing;
+}
+
+function bearerOf(config: InternalAxiosRequestConfig) {
+    const header = config.headers.Authorization;
+    return typeof header === 'string' ? header.replace(/^Bearer /, '') : null;
 }
 
 apiClient.interceptors.response.use(
@@ -72,10 +103,13 @@ apiClient.interceptors.response.use(
 
         original._retry = true;
         try {
-            const accessToken = await refreshAccessToken();
+            const accessToken = await refreshAccessToken(bearerOf(original));
             original.headers.Authorization = `Bearer ${accessToken}`;
             return apiClient(original);
-        } catch {
+        } catch (refreshError) {
+            // Falha de rede no refresh: a sessão continua; só esta requisição falha
+            if (!(refreshError instanceof SessionExpiredError)) return Promise.reject(refreshError);
+
             tokenStorage.clearTokens();
             if (typeof window !== 'undefined') {
                 const redirect = encodeURIComponent(window.location.pathname);
