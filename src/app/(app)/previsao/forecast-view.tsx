@@ -9,6 +9,7 @@ import { formatAmountInput, formatBRL, formatDayMonth, monthLabel, monthName, pa
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass, inputClass } from '@/lib/form-styles';
 import type { ForecastParams, PayoffStrategy } from '@/core/domain/forecast/forecast.types';
+import { NoIncomeHint, forecastHasNoIncome } from '@/components/forecast/no-income-hint';
 import { BalanceChart } from './balance-chart';
 
 const HORIZONS = [3, 6, 12] as const;
@@ -16,6 +17,7 @@ const HORIZONS = [3, 6, 12] as const;
 const BASIS_TEXT = {
     LAST_MONTHS: (n: number) => `média dos últimos ${n} ${n === 1 ? 'mês' : 'meses'}`,
     CURRENT_MONTH_PACE: () => 'ritmo deste mês projetado para o mês inteiro (ainda não há meses completos)',
+    CURRENT_MONTH_SO_FAR: () => 'o que você já gastou neste mês (ainda é cedo para projetar o ritmo)',
     MANUAL: () => 'valor informado por você',
     NONE: () => 'ainda não há gastos para calcular',
 };
@@ -45,6 +47,7 @@ export function ForecastView() {
     const plannedItems = f?.items.flatMap((i) => i.planned.map((p) => ({ ...p, month: i.month }))) ?? [];
     const invoiceItems = f?.items.flatMap((i) => i.invoices) ?? [];
     const lowestNegative = f ? Number(f.lowest.balance) < 0 : false;
+    const noIncome = f ? forecastHasNoIncome(f) : false;
 
     return (
         <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
@@ -111,7 +114,8 @@ export function ForecastView() {
                         </div>
                     </section>
 
-                    {f.firstNegativeMonth && (
+                    {noIncome && <NoIncomeHint />}
+                    {f.firstNegativeMonth && !noIncome && (
                         <p className="flex items-start gap-2.5 rounded-xl bg-danger-bg px-3.5 py-3 text-sm text-danger-ink">
                             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
                             Pela previsão, o saldo fica negativo em {monthName(f.firstNegativeMonth)}. Dá para ajustar o gasto do dia a dia

@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { ACCOUNT_TYPE_LABEL, isCardAccount } from '@/core/domain/account/account.types';
 import { INVOICE_STATUS_LABEL } from '@/core/domain/card/card.types';
 import type { UpcomingItem, UpcomingKind } from '@/core/domain/overview/overview.types';
+import { NoIncomeHint, forecastHasNoIncome } from '@/components/forecast/no-income-hint';
 import { BalanceChart } from '../previsao/balance-chart';
 
 const FORECAST_PARAMS = { months: 6 };
@@ -144,10 +145,14 @@ export function InicioView() {
                         </div>
                         {f && (
                             <>
-                                <p className={cn('mb-1 text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
-                                    Mês mais apertado: {monthName(f.lowest.month)}, com {formatBRL(f.lowest.balance)}
-                                    {f.firstNegativeMonth && ' · o saldo fica negativo'}
-                                </p>
+                                {forecastHasNoIncome(f) ? (
+                                    <NoIncomeHint className="my-2" />
+                                ) : (
+                                    <p className={cn('mb-1 text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
+                                        Mês mais apertado: {monthName(f.lowest.month)}, com {formatBRL(f.lowest.balance)}
+                                        {f.firstNegativeMonth && ' · o saldo fica negativo'}
+                                    </p>
+                                )}
                                 <BalanceChart
                                     startingBalance={Number(f.startingBalance)}
                                     points={f.items.map((i) => ({ month: i.month, balance: Number(i.endBalance) }))}
