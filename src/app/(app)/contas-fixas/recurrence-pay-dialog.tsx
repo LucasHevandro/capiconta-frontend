@@ -8,6 +8,8 @@ import { formatAmountInput, formatBRL, formatDayMonth, monthName, parseBRL, toda
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/lib/form-styles';
 import type { Recurrence } from '@/core/domain/recurrence/recurrence.types';
+import { useSubmitOnce } from '@/hooks/use-submit-once';
+
 
 interface Props {
     recurrence: Recurrence;
@@ -29,6 +31,7 @@ export function RecurrencePayDialog({ recurrence, month, onClose }: Props) {
     const accounts = useAccounts();
     const pay = usePayRecurrence();
     const unpay = useUnpayRecurrence();
+    const submitOnce = useSubmitOnce();
     const error = pay.error ?? unpay.error;
 
     function handleSubmit(event: FormEvent) {
@@ -36,7 +39,12 @@ export function RecurrencePayDialog({ recurrence, month, onClose }: Props) {
         const value = parseBRL(amount);
         if (value === null || value <= 0) return setFormError('Informe um valor maior que zero.');
         setFormError(null);
-        pay.mutate({ id: recurrence.id, input: { month, amount: value, date, accountId } }, { onSuccess: onClose });
+        submitOnce((release) =>
+            pay.mutate(
+                { id: recurrence.id, input: { month, amount: value, date, accountId } },
+                { onSuccess: onClose, onSettled: release },
+            ),
+        );
     }
 
     return (

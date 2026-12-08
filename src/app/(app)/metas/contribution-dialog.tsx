@@ -9,6 +9,7 @@ import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/lib/form-styles';
 import { isCardAccount } from '@/core/domain/account/account.types';
 import type { Goal, GoalContributionKind } from '@/core/domain/goal/goal.types';
+import { useSubmitOnce } from '@/hooks/use-submit-once';
 
 interface Props {
     goal: Goal;
@@ -30,6 +31,7 @@ export function ContributionDialog({ goal, initialKind, onClose }: Props) {
 
     const accounts = useAccounts();
     const contribute = useContribute();
+    const submitOnce = useSubmitOnce();
 
     const isDeposit = kind === 'DEPOSIT';
     const saved = Number(goal.saved);
@@ -45,18 +47,20 @@ export function ContributionDialog({ goal, initialKind, onClose }: Props) {
         if (goal.account && !effectiveAccountId) return setFormError('Escolha a conta.');
         setFormError(null);
 
-        contribute.mutate(
-            {
-                id: goal.id,
-                input: {
-                    kind,
-                    amount: value,
-                    date,
-                    note: note.trim() || null,
-                    ...(goal.account && { accountId: effectiveAccountId }),
+        submitOnce((release) =>
+            contribute.mutate(
+                {
+                    id: goal.id,
+                    input: {
+                        kind,
+                        amount: value,
+                        date,
+                        note: note.trim() || null,
+                        ...(goal.account && { accountId: effectiveAccountId }),
+                    },
                 },
-            },
-            { onSuccess: onClose },
+                { onSuccess: onClose, onSettled: release },
+            ),
         );
     }
 

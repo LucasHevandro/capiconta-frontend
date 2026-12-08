@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, PartyPopper } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
 import { usePayDebt, usePaymentPreview } from '@/hooks/debts/use-debts';
+import { useSubmitOnce } from '@/hooks/use-submit-once';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { formatAmountInput, formatBRL, parseBRL, todayISO } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
@@ -35,15 +36,22 @@ export function DebtPaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose
     const [formError, setFormError] = useState<string | null>(null);
 
     const pay = usePayDebt();
+    const submitOnce = useSubmitOnce();
     const effectiveAccountId = accountId || accounts.data?.[0]?.id || '';
 
     const amountValue = parseBRL(amount);
     const interestValue = overrideInterest ? parseBRL(interest) : null;
-    const previewParams = useDebouncedValue({
-        kind,
-        amount: amountValue !== null && amountValue > 0 ? amountValue : undefined,
-        interest: kind !== 'PAYOFF' && interestValue !== null && interestValue >= 0 ? interestValue : undefined,
-    });
+    const previewKey = useDebouncedValue(
+        JSON.stringify({
+            kind,
+            amount: amountValue !== null && amountValue > 0 ? amountValue : undefined,
+            interest: kind !== 'PAYOFF' && interestValue !== null && interestValue >= 0 ? interestValue : undefined,
+        }),
+    );
+    const previewParams = useMemo(
+        () => JSON.parse(previewKey) as { kind: DebtPaymentKind; amount?: number; interest?: number },
+        [previewKey],
+    );
     const preview = usePaymentPreview(
         debt.id,
         previewParams,
@@ -65,18 +73,20 @@ export function DebtPaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose
         if (!effectiveAccountId) return setFormError('Escolha a conta usada no pagamento.');
         setFormError(null);
 
-        pay.mutate(
-            {
-                id: debt.id,
-                input: {
-                    kind,
-                    amount: amountValue,
-                    ...(overrideInterest && interestValue !== null && kind !== 'PAYOFF' && { interest: interestValue }),
-                    date,
-                    accountId: effectiveAccountId,
+        submitOnce((release) =>
+            pay.mutate(
+                {
+                    id: debt.id,
+                    input: {
+                        kind,
+                        amount: amountValue,
+                        ...(overrideInterest && interestValue !== null && kind !== 'PAYOFF' && { interest: interestValue }),
+                        date,
+                        accountId: effectiveAccountId,
+                    },
                 },
-            },
-            { onSuccess: onClose },
+                { onSuccess: onClose, onSettled: release },
+            ),
         );
     }
 

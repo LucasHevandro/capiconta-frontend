@@ -9,9 +9,9 @@ export function TanStackQueryProvider({ children }: { children: ReactNode }) {
             new QueryClient({
                 defaultOptions: {
                     queries: {
-                        staleTime: 1000 * 60 * 5,
+                        staleTime: 60_000,
                         retry: 1,
-                        refetchOnWindowFocus: false,
+                        refetchOnWindowFocus: true,
                     },
                     mutations: { retry: 0 },
                 },

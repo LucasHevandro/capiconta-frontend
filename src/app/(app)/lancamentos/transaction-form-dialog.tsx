@@ -21,6 +21,7 @@ import {
 } from '@/lib/format';
 import { dayInMonth, dueDateForInvoice, invoiceMonthFor, splitInstallments } from '@/lib/card-invoice';
 import { cn, getErrorMessage } from '@/lib/utils';
+import { changedFields } from '@/lib/transaction-changes';
 import {
     errorAlertClass,
     inputClass,
@@ -224,7 +225,14 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
 
         if (isEdit) {
             const scope: TransactionScope = installment && applyToGroup ? 'group' : 'one';
-            update.mutate({ id: transaction.id, input, scope }, { onSuccess: onClose });
+            // Só o que mudou; ao aplicar às parcelas, os campos compartilhados vão sempre
+            const changes = changedFields(
+                input,
+                transaction,
+                scope === 'group' ? ['description', 'categoryId', 'notes'] : [],
+            );
+            if (Object.keys(changes).length === 0) return onClose();
+            update.mutate({ id: transaction.id, input: changes, scope }, { onSuccess: onClose });
             return;
         }
 
