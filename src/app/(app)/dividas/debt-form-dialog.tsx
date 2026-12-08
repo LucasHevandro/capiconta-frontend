@@ -166,7 +166,7 @@ function DebtForm({
                             </select>
                         </label>
                         <label className={labelClass}>
-                            Credor <span className="font-normal text-muted">(opcional)</span>
+                            <span>Credor <span className="font-normal text-muted">(opcional)</span></span>
                             <input value={creditor} onChange={(e) => setCreditor(e.target.value)} placeholder="Banco, financeira" maxLength={80} className={inputClass} />
                         </label>
                     </div>
@@ -210,7 +210,7 @@ function DebtForm({
 
                     <div className="grid grid-cols-2 gap-2.5">
                         <label className={labelClass}>
-                            Total de parcelas <span className="font-normal text-muted">(opcional)</span>
+                            <span>Total de parcelas <span className="font-normal text-muted">(opcional)</span></span>
                             <input type="number" inputMode="numeric" min={1} value={total} onChange={(e) => setTotal(e.target.value)} placeholder="Ex.: 24" className={inputClass} />
                         </label>
                         <label className={labelClass}>
@@ -228,7 +228,7 @@ function DebtForm({
                                 <span className="text-[13px] font-normal text-muted">Ex.: o valor contratado. A barra mostra quanto já foi abatido dele.</span>
                             </label>
                             <label className={labelClass}>
-                                Carência: 1ª parcela em <span className="font-normal text-muted">(opcional)</span>
+                                <span>Carência: 1ª parcela em <span className="font-normal text-muted">(opcional)</span></span>
                                 <input type="date" value={firstDueDate} onChange={(e) => setFirstDueDate(e.target.value)} className={inputClass} />
                             </label>
                             <label className={labelClass}>

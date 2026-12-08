@@ -145,7 +145,7 @@ export function ContributionDialog({ goal, initialKind, onClose }: Props) {
                     </p>
 
                     <label className={labelClass}>
-                        Observação <span className="font-normal text-muted">(opcional)</span>
+                        <span>Observação <span className="font-normal text-muted">(opcional)</span></span>
                         <input
                             value={note}
                             onChange={(e) => setNote(e.target.value)}

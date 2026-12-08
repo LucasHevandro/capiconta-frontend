@@ -380,7 +380,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
 
                     {canSplit && splitCount > 1 && (
                         <label className={labelClass}>
-                            Parcelas que já passaram <span className="font-normal text-muted">(compra antiga)</span>
+                            <span>Parcelas que já passaram <span className="font-normal text-muted">(compra antiga)</span></span>
                             <input
                                 type="number"
                                 min={0}
@@ -445,7 +445,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                     )}
 
                     <label className={labelClass}>
-                        Observação <span className="font-normal text-muted">(opcional)</span>
+                        <span>Observação <span className="font-normal text-muted">(opcional)</span></span>
                         <textarea
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}

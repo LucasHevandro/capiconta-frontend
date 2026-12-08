@@ -211,7 +211,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                             <input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} className={inputClass} />
                         </label>
                         <label className={labelClass}>
-                            Termina em <span className="font-normal text-muted">(opcional)</span>
+                            <span>Termina em <span className="font-normal text-muted">(opcional)</span></span>
                             <input type="month" value={endMonth} onChange={(e) => setEndMonth(e.target.value)} className={inputClass} />
                         </label>
                     </div>
