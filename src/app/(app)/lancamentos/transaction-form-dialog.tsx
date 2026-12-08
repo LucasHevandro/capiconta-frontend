@@ -28,7 +28,8 @@ import {
     labelClass,
     primaryButtonClass,
 } from '@/lib/form-styles';
-import { isCardAccount, type Account } from '@/core/domain/account/account.types';
+import { isCardAccount } from '@/core/domain/account/account.types';
+import { AccountOptions } from '@/components/account-options';
 import type {
     Transaction,
     TransactionInput,
@@ -58,24 +59,6 @@ interface Props {
 /** Soma meses a uma data mantendo o dia: ("2027-01-31", 1) → "2027-02-28" */
 function shiftDate(date: string, months: number) {
     return dayInMonth(shiftMonth(date.slice(0, 7), months), Number(date.slice(8, 10)));
-}
-
-function AccountOptions({ accounts }: { accounts: Account[] }) {
-    const money = accounts.filter((a) => !isCardAccount(a));
-    const cards = accounts.filter((a) => isCardAccount(a));
-    const option = (a: Account) => (
-        <option key={a.id} value={a.id}>
-            {a.name}
-            {a.archived ? ' (arquivada)' : ''}
-        </option>
-    );
-    if (cards.length === 0) return <>{money.map(option)}</>;
-    return (
-        <>
-            {money.length > 0 && <optgroup label="Contas">{money.map(option)}</optgroup>}
-            <optgroup label="Cartões">{cards.map(option)}</optgroup>
-        </>
-    );
 }
 
 export function TransactionFormDialog({ open, transaction, onClose, defaultAccountId }: Props) {

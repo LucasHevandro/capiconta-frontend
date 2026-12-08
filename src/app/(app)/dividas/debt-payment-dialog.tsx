@@ -4,6 +4,8 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, PartyPopper } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
+import { AccountOptions, pickAccount } from '@/components/account-options';
+import { isCardAccount } from '@/core/domain/account/account.types';
 import { usePayDebt, usePaymentPreview } from '@/hooks/debts/use-debts';
 import { useSubmitOnce } from '@/hooks/use-submit-once';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -37,7 +39,8 @@ export function DebtPaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose
 
     const pay = usePayDebt();
     const submitOnce = useSubmitOnce();
-    const effectiveAccountId = accountId || accounts.data?.[0]?.id || '';
+    const chosen = pickAccount(accounts.data, accountId);
+    const effectiveAccountId = chosen?.id ?? '';
 
     const amountValue = parseBRL(amount);
     const interestValue = overrideInterest ? parseBRL(interest) : null;
@@ -206,10 +209,13 @@ export function DebtPaymentDialog({ debt, onClose }: { debt: DebtDetail; onClose
                         <label className={labelClass}>
                             Pago com
                             <select value={effectiveAccountId} onChange={(e) => setAccountId(e.target.value)} className={cn(inputClass, 'px-2')}>
-                                {accounts.data?.map((a) => (
-                                    <option key={a.id} value={a.id}>{a.name}</option>
-                                ))}
+                                <AccountOptions accounts={accounts.data ?? []} />
                             </select>
+                            {isCardAccount(chosen) && (
+                                <span className="text-[13px] font-normal text-muted">
+                                    Vira uma compra no cartão: o dinheiro sai quando você pagar a fatura.
+                                </span>
+                            )}
                         </label>
                     </div>
 
