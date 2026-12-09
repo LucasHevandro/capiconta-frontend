@@ -5,10 +5,12 @@ import { cn } from '@/lib/utils';
 import { AccountsSection } from './accounts-section';
 import { AppearanceSection } from './appearance-section';
 import { CategoriesSection } from './categories-section';
+import { RemindersSection } from './reminders-section';
 
 const TABS = [
     { id: 'contas', label: 'Contas' },
     { id: 'categorias', label: 'Categorias' },
+    { id: 'lembretes', label: 'Lembretes' },
     { id: 'aparencia', label: 'Aparência' },
 ] as const;
 
@@ -43,6 +45,7 @@ export function SettingsView() {
 
             {tab === 'contas' && <AccountsSection />}
             {tab === 'categorias' && <CategoriesSection />}
+            {tab === 'lembretes' && <RemindersSection />}
             {tab === 'aparencia' && <AppearanceSection />}
         </main>
     );
