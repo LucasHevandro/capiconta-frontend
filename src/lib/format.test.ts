@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmountInput, parseBRL, shiftMonth } from './format';
+import { formatAmountInput, formatBRL, parseBRL, shiftMonth } from './format';
 
 /** FT1 do code review: o que a pessoa digita vira o valor gravado. */
 describe('parseBRL', () => {
@@ -20,6 +20,17 @@ describe('parseBRL', () => {
 
     it.each(['', 'R$', 'abc', '12,3,4'])('"%s" não é valor', (input) => {
         expect(parseBRL(input)).toBeNull();
+    });
+});
+
+describe('formatBRL', () => {
+    it('positivo no formato brasileiro', () => {
+        expect(formatBRL('1234.5')).toBe('R$\u00a01.234,50');
+    });
+
+    it('negativo com o sinal de menos, que não fica sozinho no fim da linha', () => {
+        expect(formatBRL(-11320)).toBe('\u2212R$\u00a011.320,00');
+        expect(formatBRL('-0.5')).toBe('\u2212R$\u00a00,50');
     });
 });
 
