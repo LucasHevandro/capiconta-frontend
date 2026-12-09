@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRepositories } from '@/providers/repositories.provider';
 import { getRedirectTarget } from '@/lib/auth-routing';
+import { turnOffPushOnThisDevice } from '@/lib/push-device';
 import type {
     AuthResponse,
     LoginCredentials,
@@ -60,12 +61,16 @@ export function useGoogleLogin() {
 }
 
 export function useLogout() {
-    const { auth } = useRepositories();
+    const { auth, push } = useRepositories();
     const router = useRouter();
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: () => auth.logout(),
+        mutationFn: async () => {
+            // Antes do logout (ainda com o token): o aparelho para de receber os lembretes desta conta
+            await turnOffPushOnThisDevice(push).catch(() => undefined);
+            await auth.logout();
+        },
         onSettled: () => {
             queryClient.clear();
             router.replace('/login');

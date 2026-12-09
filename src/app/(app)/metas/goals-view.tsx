@@ -21,14 +21,15 @@ type DialogState =
 export function GoalsView() {
     const [showArchived, setShowArchived] = useState(false);
     const [dialog, setDialog] = useState<DialogState>(null);
-    const goals = useGoals(showArchived);
+    // Vêm todas, arquivadas inclusive: são poucas, e assim o link só aparece quando há arquivadas
+    const goals = useGoals(true);
 
     const active = goals.data?.filter((g) => g.status === 'ACTIVE') ?? [];
     const completed = goals.data?.filter((g) => g.status === 'COMPLETED') ?? [];
     const archived = goals.data?.filter((g) => g.status === 'ARCHIVED') ?? [];
     const totalSaved = active.reduce((s, g) => s + Number(g.saved), 0);
     const totalTarget = active.reduce((s, g) => s + Number(g.targetAmount), 0);
-    const hasEmergency = goals.data?.some((g) => /reserva|emerg/i.test(g.name));
+    const hasEmergency = [...active, ...completed].some((g) => /reserva|emerg/i.test(g.name));
 
     return (
         <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
@@ -123,13 +124,14 @@ export function GoalsView() {
                 </section>
             )}
 
-            {goals.data && (
+            {archived.length > 0 && (
                 <button
                     type="button"
                     onClick={() => setShowArchived((v) => !v)}
-                    className="self-start text-sm font-medium text-muted hover:text-brand"
+                    aria-expanded={showArchived}
+                    className="min-h-11 self-start text-sm font-medium text-muted hover:text-brand"
                 >
-                    {showArchived ? 'Esconder arquivadas' : 'Mostrar arquivadas'}
+                    {showArchived ? 'Esconder arquivadas' : `Mostrar arquivadas (${archived.length})`}
                 </button>
             )}
 

@@ -3,9 +3,13 @@ const brl = new Intl.NumberFormat('pt-BR', {
     currency: 'BRL',
 });
 
-/** "1234.5" | 1234.5 → "R$ 1.234,50" */
+/**
+ * "1234.5" | 1234.5 → "R$ 1.234,50"; negativo → "−R$ 1.234,50".
+ * O Intl usa o hífen ("-R$"), e o navegador pode quebrar a linha depois dele, deixando o sinal sozinho
+ * no fim da linha. O sinal de menos (U+2212) não quebra antes do "R$" e é o sinal certo tipograficamente.
+ */
 export function formatBRL(value: string | number): string {
-    return brl.format(Number(value));
+    return brl.format(Number(value)).replace('-', '\u2212');
 }
 
 /** Valor para preencher um campo de edição: "1234.5" → "1.234,50" */
