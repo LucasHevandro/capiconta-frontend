@@ -17,8 +17,11 @@ export const DEBT_KIND_LABEL: Record<DebtKind, string> = {
 
 export type DebtStatus = 'ACTIVE' | 'PAID_OFF' | 'RENEGOTIATED';
 
-/** ADJUSTMENT: ajuste de saldo pelo extrato, feito ao editar a dívida (sem dinheiro, sem lançamento) */
-export type DebtPaymentKind = 'REGULAR' | 'EXTRA' | 'DOWN_PAYMENT' | 'PAYOFF' | 'ADJUSTMENT';
+/**
+ * ADJUSTMENT: ajuste de saldo pelo extrato, feito ao editar a dívida (sem dinheiro, sem lançamento).
+ * PAYROLL: parcela descontada no holerite (consignado), sem lançamento próprio.
+ */
+export type DebtPaymentKind = 'REGULAR' | 'EXTRA' | 'DOWN_PAYMENT' | 'PAYOFF' | 'ADJUSTMENT' | 'PAYROLL';
 
 export const PAYMENT_KIND_LABEL: Record<DebtPaymentKind, string> = {
     REGULAR: 'Parcela',
@@ -26,6 +29,7 @@ export const PAYMENT_KIND_LABEL: Record<DebtPaymentKind, string> = {
     DOWN_PAYMENT: 'Entrada do acordo',
     PAYOFF: 'Quitação',
     ADJUSTMENT: 'Ajuste de saldo',
+    PAYROLL: 'Desconto em folha',
 };
 
 interface Ref {
@@ -67,6 +71,8 @@ export interface Debt {
     hasSchedule: boolean;
     paymentsCount: number;
     lastPaymentAt: string | null;
+    /** Descontada em folha: o salário (conta fixa com holerite) que paga a parcela */
+    payroll: { id: string; description: string } | null;
 }
 
 export interface DebtPayment {
