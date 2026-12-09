@@ -85,6 +85,8 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
     const [notes, setNotes] = useState(transaction?.notes ?? '');
     const [installments, setInstallments] = useState(1);
     const [paidInstallments, setPaidInstallments] = useState(0);
+    // "Parcelas que já passaram" só aparece quando pedido: é raro e alongava o formulário no celular
+    const [showPastInstallments, setShowPastInstallments] = useState(false);
     const [applyToGroup, setApplyToGroup] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
@@ -241,7 +243,15 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
     return (
         <Dialog
             open={open}
-            title={isEdit ? 'Editar lançamento' : 'Novo lançamento'}
+            title={
+                originIsCard && type === 'EXPENSE'
+                    ? isEdit
+                        ? 'Editar compra'
+                        : `Nova compra · ${origin?.name}`
+                    : isEdit
+                        ? 'Editar lançamento'
+                        : 'Novo lançamento'
+            }
             onClose={onClose}
         >
             {readOnlyReason && (
@@ -378,7 +388,17 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                         )}
                     </div>
 
-                    {canSplit && splitCount > 1 && (
+                    {canSplit && splitCount > 1 && !showPastInstallments && paidInstallments === 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowPastInstallments(true)}
+                            className="self-start text-sm font-medium text-brand hover:underline"
+                        >
+                            A compra começou antes de você usar o app?
+                        </button>
+                    )}
+
+                    {canSplit && splitCount > 1 && (showPastInstallments || paidInstallments > 0) && (
                         <label className={labelClass}>
                             <span>Parcelas que já passaram <span className="font-normal text-muted">(compra antiga)</span></span>
                             <input

@@ -87,7 +87,10 @@ export function InvoicePanel({ card, onOpenPurchase }: Props) {
                         </p>
                     )}
                 </div>
-                <MonthSwitcher month={month} onChange={setMonth} />
+                {/* Celular: a linha do tempo acima já troca de fatura */}
+                <div className={cn(invoices.data && invoices.data.length > 1 && 'max-lg:hidden')}>
+                    <MonthSwitcher month={month} onChange={setMonth} />
+                </div>
             </div>
 
             {invoice.isError && (

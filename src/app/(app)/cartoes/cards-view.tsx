@@ -158,11 +158,21 @@ export function CardsView() {
                         )}
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-sm text-muted">
-                            {selected.name}: fecha dia {selected.closingDay}, vence dia {selected.dueDay}
-                            {selected.paymentAccount && ` · pago pela ${selected.paymentAccount.name}`}
-                            {selected.archived && ' · arquivado'}
-                        </p>
+                        <div className="text-sm text-muted">
+                            <p>
+                                {/* No celular o nome já é o título da tela */}
+                                <span className="max-lg:hidden">{selected.name}: fecha</span>
+                                <span className="lg:hidden">Fecha</span> dia {selected.closingDay}, vence dia{' '}
+                                {selected.dueDay}
+                                {selected.paymentAccount && ` · pago pela ${selected.paymentAccount.name}`}
+                                {selected.archived && ' · arquivado'}
+                            </p>
+                            {Number(selected.creditLimit) > 0 && (
+                                <p className="lg:hidden">
+                                    Disponível {formatBRL(selected.available)} de {formatBRL(selected.creditLimit)}
+                                </p>
+                            )}
+                        </div>
                         <button
                             type="button"
                             onClick={() => setCardForm({ card: selected })}
