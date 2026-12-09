@@ -89,7 +89,8 @@ export function BudgetView() {
                                 <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
                                     <div className="text-[13px] text-muted sm:text-sm">Por dia até o fim do mês</div>
                                     <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]">
-                                        {formatBRL(b.totals.dailyAllowance)}
+                                        {/* Estourado, "R$ 0,00 por dia" parecia um valor a seguir */}
+                                        {Number(b.totals.dailyAllowance) > 0 ? formatBRL(b.totals.dailyAllowance) : 'Sem folga'}
                                     </div>
                                     <div className="text-xs sm:text-[13px] text-muted">
                                         {b.daysLeft} {b.daysLeft === 1 ? 'dia' : 'dias'}

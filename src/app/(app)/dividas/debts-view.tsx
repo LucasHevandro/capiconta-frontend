@@ -83,7 +83,7 @@ export function DebtsView() {
                     </div>
                     <div className="min-w-0 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5 sm:py-[18px]">
                         <div className="text-[13px] text-muted sm:text-sm">Juros por mês</div>
-                        <div className="mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px] text-expense">{formatBRL(summary.monthlyInterest)}</div>
+                        <div className={cn('mt-1 font-display text-[22px] leading-tight font-semibold sm:text-[28px]', Number(summary.monthlyInterest) > 0 && 'text-expense')}>{formatBRL(summary.monthlyInterest)}</div>
                         <div className="text-xs sm:text-[13px] text-muted">o que as dívidas custam todo mês</div>
                     </div>
                 </section>

@@ -241,7 +241,7 @@ export function InicioView() {
                         )}
                         {o && o.spending.items.length > 0 && (
                             <>
-                                <p className="text-[13px] text-muted">{formatBRL(o.spending.total)} pagos até agora</p>
+                                <p className="text-[13px] text-muted">{formatBRL(o.spending.total)} gastos até agora</p>
                                 <ul className="mt-3 flex flex-col gap-2.5">
                                     {o.spending.items.map((s) => {
                                         const name = s.others ? 'Outras' : (s.category?.name ?? 'Sem categoria');
@@ -283,7 +283,9 @@ export function InicioView() {
                                 <p className="text-[13px] text-muted">
                                     {formatBRL(budget.data.totals.spent)} de {formatBRL(budget.data.totals.budgeted)} orçados
                                     {budget.data.totals.dailyAllowance !== null &&
-                                        ` · ${formatBRL(budget.data.totals.dailyAllowance)} por dia até o fim do mês`}
+                                        (Number(budget.data.totals.dailyAllowance) > 0
+                                            ? ` · ${formatBRL(budget.data.totals.dailyAllowance)} por dia até o fim do mês`
+                                            : ' · sem folga até o fim do mês')}
                                 </p>
                                 <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6">
                                     {topBudgets.map((item) => (
