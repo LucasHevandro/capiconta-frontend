@@ -128,7 +128,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                     )}
 
                     <label className={labelClass}>
-                        Até quando <span className="font-normal text-muted">(opcional)</span>
+                        <span>Até quando <span className="font-normal text-muted">(opcional)</span></span>
                         <input
                             type="date"
                             value={targetDate}
@@ -183,7 +183,7 @@ export function GoalFormDialog({ goal, preset, onClose }: Props) {
                     </div>
 
                     <label className={labelClass}>
-                        Observação <span className="font-normal text-muted">(opcional)</span>
+                        <span>Observação <span className="font-normal text-muted">(opcional)</span></span>
                         <textarea
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}

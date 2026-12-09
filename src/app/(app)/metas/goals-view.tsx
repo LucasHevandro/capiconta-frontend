@@ -33,7 +33,7 @@ export function GoalsView() {
     return (
         <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <header className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div className="min-w-0 flex-1">
                     <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Metas</h1>
                     {active.length > 0 && (
                         <p className="text-sm text-muted sm:text-[15px]">
@@ -44,7 +44,7 @@ export function GoalsView() {
                 <button
                     type="button"
                     onClick={() => setDialog({ type: 'form', goal: null })}
-                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-[18px] font-medium text-primary-ink hover:bg-primary-hover"
+                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-primary px-[18px] font-medium text-primary-ink hover:bg-primary-hover"
                 >
                     <Plus className="size-5" aria-hidden />
                     Nova meta

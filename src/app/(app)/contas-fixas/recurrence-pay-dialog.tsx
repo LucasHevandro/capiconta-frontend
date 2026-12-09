@@ -3,11 +3,15 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
+import { AccountOptions, pickAccount } from '@/components/account-options';
+import { isCardAccount } from '@/core/domain/account/account.types';
 import { usePayRecurrence, useUnpayRecurrence } from '@/hooks/recurrences/use-recurrences';
 import { formatAmountInput, formatBRL, formatDayMonth, monthName, parseBRL, todayISO } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/lib/form-styles';
 import type { Recurrence } from '@/core/domain/recurrence/recurrence.types';
+import { useSubmitOnce } from '@/hooks/use-submit-once';
+
 
 interface Props {
     recurrence: Recurrence;
@@ -27,8 +31,10 @@ export function RecurrencePayDialog({ recurrence, month, onClose }: Props) {
     const [formError, setFormError] = useState<string | null>(null);
 
     const accounts = useAccounts();
+    const chosen = pickAccount(accounts.data, accountId);
     const pay = usePayRecurrence();
     const unpay = useUnpayRecurrence();
+    const submitOnce = useSubmitOnce();
     const error = pay.error ?? unpay.error;
 
     function handleSubmit(event: FormEvent) {
@@ -36,7 +42,12 @@ export function RecurrencePayDialog({ recurrence, month, onClose }: Props) {
         const value = parseBRL(amount);
         if (value === null || value <= 0) return setFormError('Informe um valor maior que zero.');
         setFormError(null);
-        pay.mutate({ id: recurrence.id, input: { month, amount: value, date, accountId } }, { onSuccess: onClose });
+        submitOnce((release) =>
+            pay.mutate(
+                { id: recurrence.id, input: { month, amount: value, date, accountId: chosen?.id } },
+                { onSuccess: onClose, onSettled: release },
+            ),
+        );
     }
 
     return (
@@ -91,13 +102,14 @@ export function RecurrencePayDialog({ recurrence, month, onClose }: Props) {
                             </label>
                             <label className={labelClass}>
                                 {isIncome ? 'Recebido em' : 'Pago com'}
-                                <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className={cn(inputClass, 'px-2')}>
-                                    {accounts.data?.map((a) => (
-                                        <option key={a.id} value={a.id}>
-                                            {a.name}
-                                        </option>
-                                    ))}
+                                <select value={chosen?.id ?? ''} onChange={(e) => setAccountId(e.target.value)} className={cn(inputClass, 'px-2')}>
+                                    <AccountOptions accounts={accounts.data ?? []} />
                                 </select>
+                                {!isIncome && isCardAccount(chosen) && (
+                                    <span className="text-[13px] font-normal text-muted">
+                                        Vira uma compra no cartão: o dinheiro sai quando você pagar a fatura.
+                                    </span>
+                                )}
                             </label>
                         </div>
 

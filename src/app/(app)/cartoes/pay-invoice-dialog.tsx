@@ -9,6 +9,7 @@ import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/lib/form-styles';
 import { isCardAccount } from '@/core/domain/account/account.types';
 import type { Card, InvoiceDetail } from '@/core/domain/card/card.types';
+import { useSubmitOnce } from '@/hooks/use-submit-once';
 
 interface Props {
     card: Card;
@@ -24,6 +25,7 @@ export function PayInvoiceDialog({ card, invoice, onClose }: Props) {
 
     const accounts = useAccounts();
     const pay = usePayInvoice();
+    const submitOnce = useSubmitOnce();
 
     const options = accounts.data?.filter((a) => !isCardAccount(a)) ?? [];
     const effectiveAccountId = options.some((a) => a.id === accountId) ? accountId : (options[0]?.id ?? '');
@@ -37,9 +39,11 @@ export function PayInvoiceDialog({ card, invoice, onClose }: Props) {
         if (!effectiveAccountId) return setFormError('Escolha a conta que vai pagar.');
         setFormError(null);
 
-        pay.mutate(
-            { cardId: card.id, month: invoice.month, input: { amount: value, date, accountId: effectiveAccountId } },
-            { onSuccess: onClose },
+        submitOnce((release) =>
+            pay.mutate(
+                { cardId: card.id, month: invoice.month, input: { amount: value, date, accountId: effectiveAccountId } },
+                { onSuccess: onClose, onSettled: release },
+            ),
         );
     }
 

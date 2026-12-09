@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { ACCOUNT_TYPE_LABEL, isCardAccount } from '@/core/domain/account/account.types';
 import { INVOICE_STATUS_LABEL } from '@/core/domain/card/card.types';
 import type { UpcomingItem, UpcomingKind } from '@/core/domain/overview/overview.types';
+import { NoIncomeHint, forecastHasNoIncome } from '@/components/forecast/no-income-hint';
 import { BalanceChart } from '../previsao/balance-chart';
 
 const FORECAST_PARAMS = { months: 6 };
@@ -144,10 +145,14 @@ export function InicioView() {
                         </div>
                         {f && (
                             <>
-                                <p className={cn('mb-1 text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
-                                    Mês mais apertado: {monthName(f.lowest.month)}, com {formatBRL(f.lowest.balance)}
-                                    {f.firstNegativeMonth && ' · o saldo fica negativo'}
-                                </p>
+                                {forecastHasNoIncome(f) ? (
+                                    <NoIncomeHint className="my-2" />
+                                ) : (
+                                    <p className={cn('mb-1 text-[13px]', lowestNegative ? 'font-medium text-expense' : 'text-muted')}>
+                                        Mês mais apertado: {monthName(f.lowest.month)}, com {formatBRL(f.lowest.balance)}
+                                        {f.firstNegativeMonth && ' · o saldo fica negativo'}
+                                    </p>
+                                )}
                                 <BalanceChart
                                     startingBalance={Number(f.startingBalance)}
                                     points={f.items.map((i) => ({ month: i.month, balance: Number(i.endBalance) }))}
@@ -236,7 +241,7 @@ export function InicioView() {
                         )}
                         {o && o.spending.items.length > 0 && (
                             <>
-                                <p className="text-[13px] text-muted">{formatBRL(o.spending.total)} pagos até agora</p>
+                                <p className="text-[13px] text-muted">{formatBRL(o.spending.total)} gastos até agora</p>
                                 <ul className="mt-3 flex flex-col gap-2.5">
                                     {o.spending.items.map((s) => {
                                         const name = s.others ? 'Outras' : (s.category?.name ?? 'Sem categoria');
@@ -278,7 +283,9 @@ export function InicioView() {
                                 <p className="text-[13px] text-muted">
                                     {formatBRL(budget.data.totals.spent)} de {formatBRL(budget.data.totals.budgeted)} orçados
                                     {budget.data.totals.dailyAllowance !== null &&
-                                        ` · ${formatBRL(budget.data.totals.dailyAllowance)} por dia até o fim do mês`}
+                                        (Number(budget.data.totals.dailyAllowance) > 0
+                                            ? ` · ${formatBRL(budget.data.totals.dailyAllowance)} por dia até o fim do mês`
+                                            : ' · sem folga até o fim do mês')}
                                 </p>
                                 <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6">
                                     {topBudgets.map((item) => (

@@ -1,0 +1,45 @@
+# Confere cada push e pull request: tipos, lint, testes e build.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+# Um push novo na mesma branch cancela a verificação anterior, que ficou velha
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      # O build embute estas variáveis; os valores aqui só servem para compilar
+      NEXT_PUBLIC_API_URL: https://api.exemplo.invalid/api/v1
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Tipos (tsc)
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build

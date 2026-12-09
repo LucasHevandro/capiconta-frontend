@@ -136,7 +136,7 @@ export function DebtRenegotiateDialog({ debt, onClose, onCreated }: Props) {
 
                     <div className="grid grid-cols-2 gap-2.5">
                         <label className={labelClass}>
-                            1ª parcela em <span className="font-normal text-muted">(opcional)</span>
+                            <span>1ª parcela em <span className="font-normal text-muted">(opcional)</span></span>
                             <input type="date" value={firstDueDate} onChange={(e) => setFirstDueDate(e.target.value)} className={inputClass} />
                         </label>
                         <label className={labelClass}>

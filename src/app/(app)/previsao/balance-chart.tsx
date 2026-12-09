@@ -82,7 +82,7 @@ export function BalanceChart({
                 <g key={p.label + i}>
                     <circle cx={x(i)} cy={y(p.balance)} r={i === lowestIndex ? 5 : 3.5} className={p.balance < 0 ? 'fill-expense' : 'fill-brand'} />
                     {(i % labelEvery === 0 || i === n) && (
-                        <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" className="fill-muted">
+                        <text x={x(i)} y={H - 8} textAnchor={i === n ? 'end' : i === 0 ? 'start' : 'middle'} fontSize="12" className="fill-muted">
                             {p.label}
                         </text>
                     )}

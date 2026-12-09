@@ -21,13 +21,15 @@ import {
 } from '@/lib/format';
 import { dayInMonth, dueDateForInvoice, invoiceMonthFor, splitInstallments } from '@/lib/card-invoice';
 import { cn, getErrorMessage } from '@/lib/utils';
+import { changedFields } from '@/lib/transaction-changes';
 import {
     errorAlertClass,
     inputClass,
     labelClass,
     primaryButtonClass,
 } from '@/lib/form-styles';
-import { isCardAccount, type Account } from '@/core/domain/account/account.types';
+import { isCardAccount } from '@/core/domain/account/account.types';
+import { AccountOptions } from '@/components/account-options';
 import type {
     Transaction,
     TransactionInput,
@@ -59,24 +61,6 @@ function shiftDate(date: string, months: number) {
     return dayInMonth(shiftMonth(date.slice(0, 7), months), Number(date.slice(8, 10)));
 }
 
-function AccountOptions({ accounts }: { accounts: Account[] }) {
-    const money = accounts.filter((a) => !isCardAccount(a));
-    const cards = accounts.filter((a) => isCardAccount(a));
-    const option = (a: Account) => (
-        <option key={a.id} value={a.id}>
-            {a.name}
-            {a.archived ? ' (arquivada)' : ''}
-        </option>
-    );
-    if (cards.length === 0) return <>{money.map(option)}</>;
-    return (
-        <>
-            {money.length > 0 && <optgroup label="Contas">{money.map(option)}</optgroup>}
-            <optgroup label="Cartões">{cards.map(option)}</optgroup>
-        </>
-    );
-}
-
 export function TransactionFormDialog({ open, transaction, onClose, defaultAccountId }: Props) {
     const isEdit = transaction !== null;
     // Lançamentos criados por outra tela só mudam por ela
@@ -101,6 +85,8 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
     const [notes, setNotes] = useState(transaction?.notes ?? '');
     const [installments, setInstallments] = useState(1);
     const [paidInstallments, setPaidInstallments] = useState(0);
+    // "Parcelas que já passaram" só aparece quando pedido: é raro e alongava o formulário no celular
+    const [showPastInstallments, setShowPastInstallments] = useState(false);
     const [applyToGroup, setApplyToGroup] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
@@ -224,7 +210,14 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
 
         if (isEdit) {
             const scope: TransactionScope = installment && applyToGroup ? 'group' : 'one';
-            update.mutate({ id: transaction.id, input, scope }, { onSuccess: onClose });
+            // Só o que mudou; ao aplicar às parcelas, os campos compartilhados vão sempre
+            const changes = changedFields(
+                input,
+                transaction,
+                scope === 'group' ? ['description', 'categoryId', 'notes'] : [],
+            );
+            if (Object.keys(changes).length === 0) return onClose();
+            update.mutate({ id: transaction.id, input: changes, scope }, { onSuccess: onClose });
             return;
         }
 
@@ -250,7 +243,15 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
     return (
         <Dialog
             open={open}
-            title={isEdit ? 'Editar lançamento' : 'Novo lançamento'}
+            title={
+                originIsCard && type === 'EXPENSE'
+                    ? isEdit
+                        ? 'Editar compra'
+                        : `Nova compra · ${origin?.name}`
+                    : isEdit
+                        ? 'Editar lançamento'
+                        : 'Novo lançamento'
+            }
             onClose={onClose}
         >
             {readOnlyReason && (
@@ -387,9 +388,19 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                         )}
                     </div>
 
-                    {canSplit && splitCount > 1 && (
+                    {canSplit && splitCount > 1 && !showPastInstallments && paidInstallments === 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowPastInstallments(true)}
+                            className="self-start text-sm font-medium text-brand hover:underline"
+                        >
+                            A compra começou antes de você usar o app?
+                        </button>
+                    )}
+
+                    {canSplit && splitCount > 1 && (showPastInstallments || paidInstallments > 0) && (
                         <label className={labelClass}>
-                            Parcelas que já passaram <span className="font-normal text-muted">(compra antiga)</span>
+                            <span>Parcelas que já passaram <span className="font-normal text-muted">(compra antiga)</span></span>
                             <input
                                 type="number"
                                 min={0}
@@ -454,7 +465,7 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                     )}
 
                     <label className={labelClass}>
-                        Observação <span className="font-normal text-muted">(opcional)</span>
+                        <span>Observação <span className="font-normal text-muted">(opcional)</span></span>
                         <textarea
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}

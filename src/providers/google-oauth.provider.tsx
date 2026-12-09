@@ -10,7 +10,7 @@ export function GoogleAuthProvider({ children }: { children: ReactNode }) {
     if (!GOOGLE_CLIENT_ID) return <>{children}</>;
 
     return (
-        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID} locale="pt-BR">
             {children}
         </GoogleOAuthProvider>
     );

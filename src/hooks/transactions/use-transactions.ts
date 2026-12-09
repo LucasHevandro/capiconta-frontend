@@ -14,6 +14,8 @@ import type {
     TransactionInput,
     TransactionScope,
 } from '@/core/domain/transaction/transaction.types';
+import { recurrenceKeys } from '@/hooks/recurrences/use-recurrences';
+import { debtKeys } from '@/hooks/debts/use-debts';
 
 export const transactionKeys = {
     all: ['transactions'] as const,
@@ -47,6 +49,8 @@ export function useInvalidateFinance() {
             queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
             queryClient.invalidateQueries({ queryKey: accountKeys.all }),
             queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+            queryClient.invalidateQueries({ queryKey: recurrenceKeys.all }),
+            queryClient.invalidateQueries({ queryKey: debtKeys.all }),
         ]);
 }
 

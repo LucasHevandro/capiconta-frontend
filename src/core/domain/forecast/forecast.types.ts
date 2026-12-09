@@ -1,7 +1,7 @@
 import type { InvoiceStatus } from '@/core/domain/card/card.types';
 
 export type PayoffStrategy = 'AVALANCHE' | 'SNOWBALL';
-export type VariableBasis = 'LAST_MONTHS' | 'CURRENT_MONTH_PACE' | 'MANUAL' | 'NONE';
+export type VariableBasis = 'LAST_MONTHS' | 'CURRENT_MONTH_PACE' | 'CURRENT_MONTH_SO_FAR' | 'MANUAL' | 'NONE';
 
 export interface ForecastParams {
     months: number;

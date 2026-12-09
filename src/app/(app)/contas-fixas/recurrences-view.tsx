@@ -191,7 +191,7 @@ function RecurrenceRow({
                     {r.category && (
                         <>
                             <span className="size-2 rounded-full" style={{ background: r.category.color ?? '#9aa39f' }} aria-hidden />
-                            {r.category.name} ·
+                            {r.category.name}{' · '}
                         </>
                     )}
                     {r.account.name}

@@ -3,7 +3,17 @@ import type { ITokenStorage } from './token-storage.interface';
 export const ACCESS_KEY = 'cc_access_token';
 export const REFRESH_KEY = 'cc_refresh_token';
 
-/** Segundos até o `exp` do JWT, para o cookie expirar junto com o token. */
+/**
+ * Cookie que só diz ao proxy.ts (que roda no servidor e não lê o localStorage) que existe
+ * uma sessão. Não carrega token: antes o refresh token ia num cookie legível por script
+ * e em toda requisição à Vercel.
+ */
+export const SESSION_COOKIE = 'cc_session';
+
+/** Cookies das versões antigas, que levavam os tokens. Apagados no próximo login ou renovação. */
+const LEGACY_COOKIES = [ACCESS_KEY, REFRESH_KEY];
+
+/** Segundos até o `exp` do JWT, para o cookie expirar junto com a sessão. */
 function secondsUntilExpiry(token: string): number | null {
     try {
         const payload = token.split('.')[1];
@@ -17,10 +27,11 @@ function secondsUntilExpiry(token: string): number | null {
     }
 }
 
-/**
- * Tokens no localStorage, com cópia em cookie para o proxy.ts (que roda
- * no servidor e não lê localStorage) saber se existe sessão.
- */
+function expireCookie(name: string) {
+    document.cookie = `${name}=; path=/; max-age=0`;
+}
+
+/** Tokens no localStorage; um cookie sem conteúdo sensível marca que há sessão. */
 export class LocalStorageTokenAdapter implements ITokenStorage {
     getAccessToken() {
         if (typeof window === 'undefined') return null;
@@ -37,17 +48,16 @@ export class LocalStorageTokenAdapter implements ITokenStorage {
         localStorage.setItem(ACCESS_KEY, accessToken);
         localStorage.setItem(REFRESH_KEY, refreshToken);
 
-        const accessAge = secondsUntilExpiry(accessToken) ?? 60 * 15;
-        const refreshAge = secondsUntilExpiry(refreshToken) ?? 60 * 60 * 24 * 7;
-        document.cookie = `${ACCESS_KEY}=${accessToken}; path=/; Secure; SameSite=Lax; max-age=${accessAge}`;
-        document.cookie = `${REFRESH_KEY}=${refreshToken}; path=/; Secure; SameSite=Lax; max-age=${refreshAge}`;
+        const sessionAge = secondsUntilExpiry(refreshToken) ?? 60 * 60 * 24 * 7;
+        document.cookie = `${SESSION_COOKIE}=1; path=/; Secure; SameSite=Lax; max-age=${sessionAge}`;
+        LEGACY_COOKIES.forEach(expireCookie);
     }
 
     clearTokens() {
         if (typeof window === 'undefined') return;
         localStorage.removeItem(ACCESS_KEY);
         localStorage.removeItem(REFRESH_KEY);
-        document.cookie = `${ACCESS_KEY}=; path=/; max-age=0`;
-        document.cookie = `${REFRESH_KEY}=; path=/; max-age=0`;
+        expireCookie(SESSION_COOKIE);
+        LEGACY_COOKIES.forEach(expireCookie);
     }
 }
