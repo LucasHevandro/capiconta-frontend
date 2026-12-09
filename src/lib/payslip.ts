@@ -57,3 +57,33 @@ export function payslipSummary(items: PayslipDraftItem[]) {
         net,
     };
 }
+
+
+/** Item do holerite no recebimento: o que importa para a conta. */
+export interface PayslipReceiveItem {
+    id: string;
+    kind: PayslipItemKind;
+    mode: PayslipItemMode;
+    /** PERCENT: em % (6 = 6%) */
+    percent: number | null;
+}
+
+/**
+ * Valores do recebimento, na ordem dos itens: o que a pessoa digitou. Um percentual que ela não
+ * mexeu acompanha os proventos fixos digitados (aumentou o salário base, sobe o vale-transporte).
+ */
+export function receiveValues(
+    items: PayslipReceiveItem[],
+    typed: Record<string, number | null>,
+    edited: ReadonlySet<string>,
+) {
+    const auto = payslipValues(
+        items.map((i) => ({
+            kind: i.kind,
+            mode: i.mode,
+            amount: i.mode === 'PERCENT' ? null : (typed[i.id] ?? 0),
+            percent: i.percent,
+        })),
+    );
+    return items.map((i, index) => (i.mode === 'PERCENT' && !edited.has(i.id) ? auto[index] : cents(typed[i.id] ?? 0)));
+}

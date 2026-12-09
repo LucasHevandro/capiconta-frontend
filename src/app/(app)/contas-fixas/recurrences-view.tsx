@@ -11,6 +11,7 @@ import { errorAlertClass } from '@/lib/form-styles';
 import type { Recurrence } from '@/core/domain/recurrence/recurrence.types';
 import { RecurrenceFormDialog } from './recurrence-form-dialog';
 import { RecurrencePayDialog } from './recurrence-pay-dialog';
+import { PayslipReceiveDialog } from './payslip-receive-dialog';
 
 const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -35,8 +36,8 @@ export function RecurrencesView() {
 
     function handleStatusClick(r: Recurrence) {
         setActionError(null);
-        // Valor variável pede o valor real; pago abre os detalhes para desmarcar
-        if (r.occurrence.status === 'PAID' || r.variable) return setPayTarget(r);
+        // Valor variável e holerite pedem os valores reais; pago abre os detalhes para desmarcar
+        if (r.occurrence.status === 'PAID' || r.variable || r.kind === 'PAYSLIP') return setPayTarget(r);
         pay.mutate(
             { id: r.id, input: { month } },
             { onError: (e) => setActionError(getErrorMessage(e, 'Não foi possível marcar como pago')) },
@@ -143,14 +144,22 @@ export function RecurrencesView() {
                     onClose={() => setForm(null)}
                 />
             )}
-            {payTarget && (
-                <RecurrencePayDialog
-                    key={payTarget.id}
-                    recurrence={payTarget}
-                    month={month}
-                    onClose={() => setPayTarget(null)}
-                />
-            )}
+            {payTarget &&
+                (payTarget.kind === 'PAYSLIP' ? (
+                    <PayslipReceiveDialog
+                        key={payTarget.id}
+                        recurrence={payTarget}
+                        month={month}
+                        onClose={() => setPayTarget(null)}
+                    />
+                ) : (
+                    <RecurrencePayDialog
+                        key={payTarget.id}
+                        recurrence={payTarget}
+                        month={month}
+                        onClose={() => setPayTarget(null)}
+                    />
+                ))}
         </main>
     );
 }
@@ -169,14 +178,20 @@ function RecurrenceRow({
     const { status, dueDate, transaction } = r.occurrence;
     const [, m, d] = dueDate.split('-');
     const isIncome = r.type === 'INCOME';
+    const isPayslip = r.kind === 'PAYSLIP';
     const value = transaction ? transaction.amount : r.expectedAmount;
+    // Holerite: o bruto do mês recebido, ou o previsto pelos proventos
+    const gross = transaction?.payslip
+        ? transaction.payslip.gross
+        : r.items.filter((i) => i.kind === 'EARNING').reduce((sum, i) => sum + Number(i.suggested), 0);
+    const deductionCount = (transaction?.payslip?.lines ?? r.items).filter((i) => i.kind === 'DEDUCTION').length;
 
     const statusLabel =
         status === 'PAID'
             ? isIncome ? 'Recebido' : 'Pago'
             : status === 'OVERDUE'
                 ? `Vencida · ${isIncome ? 'receber' : 'pagar'}`
-                : isIncome ? 'Marcar recebido' : 'Marcar pago';
+                : isPayslip ? 'Receber' : isIncome ? 'Marcar recebido' : 'Marcar pago';
 
     return (
         <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-divider py-3 first:border-t-0">
@@ -186,9 +201,21 @@ function RecurrenceRow({
             </span>
 
             <button type="button" onClick={onEdit} className="min-w-[10rem] flex-1 text-left hover:text-brand">
-                <span className="block text-[15px]">{r.description}</span>
+                <span className="flex flex-wrap items-center gap-2 text-[15px]">
+                    {r.description}
+                    {isPayslip && (
+                        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">Holerite</span>
+                    )}
+                </span>
                 <span className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
-                    {r.category && (
+                    {isPayslip && (
+                        <>
+                            Bruto {formatBRL(gross)}
+                            {deductionCount > 0 && ` · ${deductionCount} desconto${deductionCount > 1 ? 's' : ''}`}
+                            {' · '}
+                        </>
+                    )}
+                    {!isPayslip && r.category && (
                         <>
                             <span className="size-2 rounded-full" style={{ background: r.category.color ?? '#9aa39f' }} aria-hidden />
                             {r.category.name}{' · '}
@@ -199,10 +226,15 @@ function RecurrenceRow({
                 </span>
             </button>
 
-            <span className={cn('font-medium whitespace-nowrap tabular-nums', isIncome && 'text-income')}>
-                {!transaction && r.variable && '≈ '}
-                {isIncome ? '+ ' : ''}
-                {formatBRL(value)}
+            <span className="flex flex-col items-end leading-tight">
+                <span className={cn('font-medium whitespace-nowrap tabular-nums', isIncome && 'text-income')}>
+                    {!transaction && r.variable && '≈ '}
+                    {isIncome ? '+ ' : ''}
+                    {formatBRL(value)}
+                </span>
+                {isPayslip && (
+                    <span className="text-xs text-muted">{transaction ? 'líquido' : 'líquido esperado'}</span>
+                )}
             </span>
 
             <button

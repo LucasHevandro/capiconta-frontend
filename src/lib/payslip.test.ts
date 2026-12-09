@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { fixedEarnings, payslipSummary, payslipTotals, payslipValues, type PayslipDraftItem } from './payslip';
+import {
+    fixedEarnings,
+    payslipSummary,
+    payslipTotals,
+    payslipValues,
+    receiveValues,
+    type PayslipDraftItem,
+    type PayslipReceiveItem,
+} from './payslip';
 
 /** O exemplo do protótipo: bruto 6.000 e cinco descontos. Mesmos números do backend. */
 
@@ -49,5 +57,24 @@ describe('holerite na tela', () => {
             { kind: 'DEDUCTION', mode: 'PERCENT', amount: null, percent: 6 },
         ]);
         expect(values[1]).toBe(97.28);
+    });
+
+    describe('recebimento', () => {
+        const receive: PayslipReceiveItem[] = [
+            { id: 'base', kind: 'EARNING', mode: 'FIXED', percent: null },
+            { id: 'extra', kind: 'EARNING', mode: 'VARIABLE', percent: null },
+            { id: 'vt', kind: 'DEDUCTION', mode: 'PERCENT', percent: 6 },
+            { id: 'plano', kind: 'DEDUCTION', mode: 'FIXED', percent: null },
+        ];
+
+        it('percentual não editado acompanha o salário base digitado', () => {
+            const typed = { base: 6500, extra: 312.5, vt: 360, plano: 180 };
+            expect(receiveValues(receive, typed, new Set())).toEqual([6500, 312.5, 390, 180]);
+        });
+
+        it('percentual editado vale o que foi digitado; vazio conta como zero', () => {
+            const typed = { base: 6000, extra: null, vt: 350.4, plano: 180 };
+            expect(receiveValues(receive, typed, new Set(['vt']))).toEqual([6000, 0, 350.4, 180]);
+        });
     });
 });
