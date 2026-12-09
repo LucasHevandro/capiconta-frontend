@@ -6,7 +6,7 @@ import { useDebt, useReverseDebtPayment } from '@/hooks/debts/use-debts';
 import { formatBRL, formatDayMonth } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass } from '@/lib/form-styles';
-import { DEBT_KIND_LABEL, PAYMENT_KIND_LABEL } from '@/core/domain/debt/debt.types';
+import { DEBT_KIND_LABEL, PAYMENT_KIND_LABEL, type DebtPayment } from '@/core/domain/debt/debt.types';
 import { DebtPaymentDialog } from './debt-payment-dialog';
 import { DebtRenegotiateDialog } from './debt-renegotiate-dialog';
 import { DebtScheduleDialog } from './debt-schedule-dialog';
@@ -44,9 +44,12 @@ export function DebtDetailPanel({
     const canReverse = d.status !== 'RENEGOTIATED';
     const latestPaymentId = d.payments[0]?.id;
 
-    // Estornar (com confirmação), usado na lista do celular e na tabela do computador
-    const reverseControl = (paymentId: string) =>
-        confirmReverseId === paymentId ? (
+    // Estornar (com confirmação), usado na lista do celular e na tabela do computador.
+    // Desconto em folha não se estorna aqui: desfaz-se desmarcando o salário em Contas fixas
+    const reverseControl = ({ id: paymentId, kind }: DebtPayment) =>
+        kind === 'PAYROLL' ? (
+            <span className="text-[13px] text-muted">Para desfazer, desmarque o salário em Contas fixas</span>
+        ) : confirmReverseId === paymentId ? (
             <span className="inline-flex items-center gap-1">
                 <button type="button" onClick={() => setConfirmReverseId(null)} className="h-9 rounded-md px-2 text-muted hover:bg-ground">
                     Não
@@ -130,6 +133,12 @@ export function DebtDetailPanel({
                     .
                 </p>
             )}
+            {active && d.payroll && (
+                <p className="rounded-xl bg-info-bg px-3.5 py-3 text-sm text-info-ink">
+                    Descontada no holerite de <b className="font-semibold">{d.payroll.description}</b>: a parcela é registrada aqui
+                    quando você recebe o salário em Contas fixas, sem sair dinheiro da conta.
+                </p>
+            )}
             {d.status === 'PAID_OFF' && (
                 <p className="rounded-xl bg-success-bg-strong px-3.5 py-3 text-sm font-medium text-brand">
                     Dívida quitada. Ufa!
@@ -157,6 +166,7 @@ export function DebtDetailPanel({
                         <dd className="text-lg font-semibold">{formatDayMonth(d.nextDue.date)}</dd>
                         <dd className="text-[13px] text-muted">
                             {d.nextDue.number ? `parcela ${d.nextDue.number}` : formatBRL(d.nextDue.amount)}
+                            {d.payroll && ' · no salário'}
                         </dd>
                     </div>
                 )}
@@ -240,7 +250,7 @@ export function DebtDetailPanel({
                                         {' · '}saldo {formatBRL(p.balanceAfter)}
                                     </div>
                                     {canReverse && p.id === latestPaymentId && (
-                                        <div className="mt-1.5">{reverseControl(p.id)}</div>
+                                        <div className="mt-1.5">{reverseControl(p)}</div>
                                     )}
                                 </li>
                             ))}
@@ -275,7 +285,7 @@ export function DebtDetailPanel({
                                             </td>
                                             <td className="px-1.5 py-2 text-right whitespace-nowrap">{formatBRL(p.balanceAfter)}</td>
                                             <td className="px-1.5 py-2 text-right whitespace-nowrap">
-                                                {canReverse && p.id === latestPaymentId && reverseControl(p.id)}
+                                                {canReverse && p.id === latestPaymentId && reverseControl(p)}
                                             </td>
                                         </tr>
                                     ))}

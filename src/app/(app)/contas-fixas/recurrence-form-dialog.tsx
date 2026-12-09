@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
 import { useCategories } from '@/hooks/categories/use-categories';
+import { useDebts } from '@/hooks/debts/use-debts';
 import {
     useCreateRecurrence,
     useDeleteRecurrence,
@@ -17,6 +18,14 @@ import type {
     RecurrenceInput,
     RecurrenceType,
 } from '@/core/domain/recurrence/recurrence.types';
+import {
+    PayslipItemsEditor,
+    defaultDrafts,
+    draftToInput,
+    draftsError,
+    toDraft,
+    type ItemDraft,
+} from './payslip-items-editor';
 
 const selectClass = cn(inputClass, 'px-2');
 
@@ -43,11 +52,18 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
     const [categoryId, setCategoryId] = useState(recurrence?.category?.id ?? '');
     const [startMonth, setStartMonth] = useState(recurrence?.startDate.slice(0, 7) ?? defaultStartMonth);
     const [endMonth, setEndMonth] = useState(recurrence?.endDate?.slice(0, 7) ?? '');
+    // Salário com holerite: só entrada; o tipo não muda depois de criada
+    const [payslip, setPayslip] = useState(recurrence?.kind === 'PAYSLIP');
+    const [drafts, setDrafts] = useState<ItemDraft[]>(() => recurrence?.items.map(toDraft) ?? []);
     const [formError, setFormError] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
 
     const accounts = useAccounts(true);
     const categories = useCategories(type);
+    const debts = useDebts();
+    // Dívidas que podem ser descontadas neste holerite: as ativas que nenhum outro holerite paga
+    const payrollDebts =
+        debts.data?.items.filter((d) => d.status === 'ACTIVE' && (!d.payroll || d.payroll.id === recurrence?.id)) ?? [];
 
     const create = useCreateRecurrence();
     const update = useUpdateRecurrence();
@@ -65,7 +81,13 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
 
     function changeType(next: RecurrenceType) {
         if (next !== type) setCategoryId('');
+        if (next === 'EXPENSE') setPayslip(false);
         setType(next);
+    }
+
+    function togglePayslip(on: boolean) {
+        setPayslip(on);
+        if (on && drafts.length === 0) setDrafts(defaultDrafts(amount));
     }
 
     function handleSubmit(event: FormEvent) {
@@ -74,8 +96,12 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
         const day = Number(dayOfMonth);
 
         if (!description.trim()) return setFormError('Informe uma descrição.');
-        if (value === null || value <= 0) return setFormError('Informe um valor maior que zero.');
-        if (!Number.isInteger(day) || day < 1 || day > 31) return setFormError('O dia do vencimento vai de 1 a 31.');
+        if (!payslip && (value === null || value <= 0)) return setFormError('Informe um valor maior que zero.');
+        if (!Number.isInteger(day) || day < 1 || day > 31) {
+            return setFormError(payslip ? 'O dia do pagamento vai de 1 a 31.' : 'O dia do vencimento vai de 1 a 31.');
+        }
+        const itemsError = payslip ? draftsError(drafts) : null;
+        if (itemsError) return setFormError(itemsError);
         if (!effectiveAccountId) return setFormError('Escolha a conta.');
         if (!categoryId) return setFormError('Escolha uma categoria.');
         if (endMonth && endMonth < startMonth) return setFormError('O mês final precisa ser depois do inicial.');
@@ -84,8 +110,9 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
         const input: RecurrenceInput = {
             type,
             description: description.trim(),
-            amount: value,
-            variable,
+            ...(payslip
+                ? { kind: 'PAYSLIP' as const, items: drafts.map(draftToInput) }
+                : { amount: value ?? undefined, variable }),
             dayOfMonth: day,
             startDate: `${startMonth}-01`,
             endDate: endMonth ? `${endMonth}-${lastDayOfMonth(endMonth)}` : null,
@@ -122,6 +149,31 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                         ))}
                     </div>
 
+                    {type === 'INCOME' && (!isEdit || payslip) && (
+                        <label
+                            className={cn(
+                                'flex min-h-11 items-start gap-2.5 rounded-xl p-3 text-[15px]',
+                                payslip ? 'border-2 border-brand-strong bg-brand-soft' : 'border border-field',
+                            )}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={payslip}
+                                disabled={isEdit}
+                                onChange={(e) => togglePayslip(e.target.checked)}
+                                className="mt-1 size-5 accent-brand"
+                            />
+                            <span>
+                                <span className="font-semibold">Salário com holerite</span>
+                                <span className="block text-[13px] text-muted">
+                                    {isEdit
+                                        ? 'Proventos e descontos. Entra na conta só o líquido.'
+                                        : 'Informe o bruto e os descontos. Entra na conta só o líquido, e a previsão usa o líquido esperado.'}
+                                </span>
+                            </span>
+                        </label>
+                    )}
+
                     <label className={labelClass}>
                         Descrição
                         <input
@@ -134,23 +186,25 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                         />
                     </label>
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className={cn('grid gap-2.5', !payslip && 'grid-cols-2')}>
+                        {!payslip && (
+                            <label className={labelClass}>
+                                Valor por mês
+                                <input
+                                    inputMode="decimal"
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                    onBlur={() => {
+                                        const value = parseBRL(amount);
+                                        if (value !== null) setAmount(formatAmountInput(value));
+                                    }}
+                                    placeholder="0,00"
+                                    className={inputClass}
+                                />
+                            </label>
+                        )}
                         <label className={labelClass}>
-                            Valor por mês
-                            <input
-                                inputMode="decimal"
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
-                                onBlur={() => {
-                                    const value = parseBRL(amount);
-                                    if (value !== null) setAmount(formatAmountInput(value));
-                                }}
-                                placeholder="0,00"
-                                className={inputClass}
-                            />
-                        </label>
-                        <label className={labelClass}>
-                            Dia do vencimento
+                            {payslip ? 'Dia do pagamento' : 'Dia do vencimento'}
                             <input
                                 type="number"
                                 inputMode="numeric"
@@ -164,20 +218,22 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                         </label>
                     </div>
 
-                    <label className="flex min-h-11 items-start gap-2.5 text-[15px]">
-                        <input
-                            type="checkbox"
-                            checked={variable}
-                            onChange={(e) => setVariable(e.target.checked)}
-                            className="mt-1 size-5 accent-brand"
-                        />
-                        <span>
-                            O valor varia todo mês
-                            <span className="block text-[13px] text-muted">
-                                Como energia e água: ao pagar, você informa o valor real, e a previsão usa a média dos últimos 3.
+                    {!payslip && (
+                        <label className="flex min-h-11 items-start gap-2.5 text-[15px]">
+                            <input
+                                type="checkbox"
+                                checked={variable}
+                                onChange={(e) => setVariable(e.target.checked)}
+                                className="mt-1 size-5 accent-brand"
+                            />
+                            <span>
+                                O valor varia todo mês
+                                <span className="block text-[13px] text-muted">
+                                    Como energia e água: ao pagar, você informa o valor real, e a previsão usa a média dos últimos 3.
+                                </span>
                             </span>
-                        </span>
-                    </label>
+                        </label>
+                    )}
 
                     <div className="grid grid-cols-2 gap-2.5">
                         <label className={labelClass}>
@@ -215,6 +271,8 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                             <input type="month" value={endMonth} onChange={(e) => setEndMonth(e.target.value)} className={inputClass} />
                         </label>
                     </div>
+
+                    {payslip && <PayslipItemsEditor drafts={drafts} onChange={setDrafts} debts={payrollDebts} />}
 
                     {(formError || mutationError) && (
                         <p role="alert" className={errorAlertClass}>

@@ -1,5 +1,6 @@
 import type { AccountType } from '../account/account.types';
 import type { CategoryKind } from '../category/category.types';
+import type { Payslip } from '../recurrence/recurrence.types';
 
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
 
@@ -31,6 +32,8 @@ export interface Transaction {
     isDebtPayment: boolean;
     /** Aporte ou retirada de meta: só muda pela tela de Metas */
     isGoalContribution?: boolean;
+    /** Salário com holerite: as linhas do mês. Só muda pela conta fixa, em Contas fixas */
+    payslip?: Payslip | null;
     createdAt: string;
 }
 

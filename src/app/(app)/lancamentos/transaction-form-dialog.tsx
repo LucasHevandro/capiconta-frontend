@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/ui/dialog';
+import { PayslipBreakdown } from '@/components/payslip-breakdown';
 import { useAccounts } from '@/hooks/accounts/use-accounts';
 import { useCards } from '@/hooks/cards/use-cards';
 import { useCategories } from '@/hooks/categories/use-categories';
@@ -64,11 +65,14 @@ function shiftDate(date: string, months: number) {
 export function TransactionFormDialog({ open, transaction, onClose, defaultAccountId }: Props) {
     const isEdit = transaction !== null;
     // Lançamentos criados por outra tela só mudam por ela
+    const payslip = transaction?.payslip ?? null;
     const readOnlyReason = transaction?.isDebtPayment
         ? 'Este lançamento é um pagamento de dívida. Para alterar ou estornar, use a tela de Dívidas.'
         : transaction?.isGoalContribution
             ? 'Este lançamento é um aporte ou retirada de meta. Para desfazer, use o histórico da meta em Metas.'
-            : null;
+            : payslip
+                ? 'Este lançamento é o líquido do salário com holerite. Para corrigir, desmarque o recebimento em Contas fixas e receba de novo.'
+                : null;
     const readOnly = readOnlyReason !== null;
     const installment = transaction?.installment ?? null;
 
@@ -256,6 +260,11 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
         >
             {readOnlyReason && (
                 <p className="mb-4 rounded-xl bg-tip-bg px-3.5 py-3 text-sm text-tip-ink">{readOnlyReason}</p>
+            )}
+            {payslip && (
+                <div className="mb-4">
+                    <PayslipBreakdown payslip={payslip} />
+                </div>
             )}
             {installment && (
                 <p className="mb-4 rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-brand-strong">

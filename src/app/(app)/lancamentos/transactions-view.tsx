@@ -33,7 +33,7 @@ function transactionTags(t: Transaction) {
         t.installment && `Parcela ${t.installment.number}/${t.installment.total}`,
         t.invoiceMonth && t.type !== 'TRANSFER' && `Fatura de ${monthName(t.invoiceMonth)}`,
         t.type === 'TRANSFER' && t.destinationAccount?.type === 'CREDIT_CARD' && 'Pagamento de fatura',
-        t.recurrenceId && 'Conta fixa',
+        t.payslip ? 'Holerite' : t.recurrenceId && 'Conta fixa',
         t.isDebtPayment && 'Pagamento de dívida',
         t.isGoalContribution && 'Meta',
     ].filter((tag): tag is string => Boolean(tag));

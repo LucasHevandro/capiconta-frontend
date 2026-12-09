@@ -26,7 +26,10 @@ export function useRecurrences(month: string) {
     });
 }
 
-/** Pagar/desmarcar cria ou apaga lançamento: mexe em saldos e listas. */
+/**
+ * Pagar/desmarcar cria ou apaga lançamento: mexe em saldos e listas.
+ * No holerite com consignado, também registra ou desfaz a parcela da dívida.
+ */
 function useInvalidateRecurrences() {
     const queryClient = useQueryClient();
     return () =>
@@ -34,6 +37,7 @@ function useInvalidateRecurrences() {
             queryClient.invalidateQueries({ queryKey: recurrenceKeys.all }),
             queryClient.invalidateQueries({ queryKey: ['transactions'] }),
             queryClient.invalidateQueries({ queryKey: ['accounts'] }),
+            queryClient.invalidateQueries({ queryKey: ['debts'] }),
         ]);
 }
 

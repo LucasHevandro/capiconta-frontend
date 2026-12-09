@@ -209,9 +209,11 @@ function DebtCard({
                         ? 'Quitada'
                         : d.status === 'RENEGOTIATED'
                             ? 'Renegociada'
-                            : d.nextDue
-                                ? `vence ${formatDayMonth(d.nextDue.date)}`
-                                : ''}
+                            : d.payroll
+                                ? 'desconto em folha'
+                                : d.nextDue
+                                    ? `vence ${formatDayMonth(d.nextDue.date)}`
+                                    : ''}
                 </span>
             </span>
 
