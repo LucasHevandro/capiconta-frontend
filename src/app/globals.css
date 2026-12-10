@@ -54,6 +54,12 @@
   /* Verde-escuro usado como texto e contorno (no claro, é o próprio floresta) */
   --brand-strong: #12221d;
   --income: #1d5fd1;
+  /* Séries dos gráficos (tipos de investimento), na ordem fixa. Validadas: daltonismo e contraste. */
+  --series-1: #0f8f7a;
+  --series-2: #1d5fd1;
+  --series-3: #e0643a;
+  --series-4: #7c5cc4;
+  --series-5: #8a6a00;
   --expense: #b8461b;
   --expense-ink: #8a3412;
   --expense-bar: #e0643a;
@@ -113,6 +119,11 @@
   --brand-soft: #18332a;
   --brand-strong: #b4ecd2;
   --income: #79a7ff;
+  --series-1: #2fa88d;
+  --series-2: #5b8ff0;
+  --series-3: #e2723f;
+  --series-4: #a58ae0;
+  --series-5: #b8901a;
   --expense: #ff9068;
   --expense-ink: #ffb59a;
   --expense-bar: #e8714a;
@@ -167,6 +178,11 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-strong: var(--brand-strong);
   --color-income: var(--income);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
   --color-expense: var(--expense);
   --color-expense-ink: var(--expense-ink);
   --color-expense-bar: var(--expense-bar);

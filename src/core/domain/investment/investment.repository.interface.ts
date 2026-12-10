@@ -1,0 +1,29 @@
+import type {
+    Coin,
+    CreateInvestmentInput,
+    IncomeInput,
+    Investment,
+    InvestmentKind,
+    InvestmentLookup,
+    OperationInput,
+    PerformancePeriod,
+    PortfolioPerformance,
+    PortfolioSummary,
+    UpdateInvestmentInput,
+} from './investment.types';
+
+export interface IInvestmentRepository {
+    list(includeArchived?: boolean): Promise<Investment[]>;
+    get(id: string): Promise<Investment>;
+    summary(): Promise<PortfolioSummary>;
+    performance(period: PerformancePeriod): Promise<PortfolioPerformance>;
+    lookup(kind: Exclude<InvestmentKind, 'FIXED_INCOME'>, code: string): Promise<InvestmentLookup>;
+    coins(): Promise<Coin[]>;
+    create(input: CreateInvestmentInput): Promise<Investment>;
+    update(id: string, input: UpdateInvestmentInput): Promise<Investment>;
+    remove(id: string): Promise<void>;
+    addOperation(id: string, input: OperationInput): Promise<Investment>;
+    removeOperation(id: string, operationId: string): Promise<Investment>;
+    addIncome(id: string, input: IncomeInput): Promise<Investment>;
+    removeIncome(id: string, incomeId: string): Promise<Investment>;
+}

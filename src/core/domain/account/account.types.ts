@@ -1,4 +1,5 @@
-export type AccountType = 'CHECKING' | 'SAVINGS' | 'CASH' | 'WALLET' | 'CREDIT_CARD';
+/** INVESTMENT: criada sozinha no primeiro investimento; o saldo é o dinheiro aplicado. */
+export type AccountType = 'CHECKING' | 'SAVINGS' | 'CASH' | 'WALLET' | 'CREDIT_CARD' | 'INVESTMENT';
 
 /** Tipos cadastrados em Configurações → Contas. Cartões ficam na tela Cartões. */
 export const MONEY_ACCOUNT_TYPES = ['CHECKING', 'SAVINGS', 'CASH', 'WALLET'] as const;
@@ -10,6 +11,7 @@ export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
     CASH: 'Dinheiro',
     WALLET: 'Conta digital',
     CREDIT_CARD: 'Cartão de crédito',
+    INVESTMENT: 'Investimentos (valor aplicado)',
 };
 
 export interface Account {
@@ -32,3 +34,6 @@ export interface AccountInput {
 
 export const isCardAccount = (account: { type: AccountType } | null | undefined) =>
     account?.type === 'CREDIT_CARD';
+
+export const isInvestmentAccount = (account: { type: AccountType } | null | undefined) =>
+    account?.type === 'INVESTMENT';

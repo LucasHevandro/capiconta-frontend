@@ -8,6 +8,7 @@ import {
     Settings,
     Target,
     TrendingUp,
+    Wallet,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -27,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Dívidas', icon: HandCoins, href: '/dividas' },
     { label: 'Previsão', icon: TrendingUp, href: '/previsao' },
     { label: 'Metas', icon: Target, href: '/metas' },
+    { label: 'Investimentos', icon: Wallet, href: '/investimentos' },
     { label: 'Configurações', icon: Settings, href: '/configuracoes' },
 ];
 
