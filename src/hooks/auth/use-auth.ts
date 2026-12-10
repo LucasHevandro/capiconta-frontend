@@ -18,7 +18,10 @@ export function useMe() {
     return useQuery({ queryKey: ME_KEY, queryFn: () => auth.me() });
 }
 
-/** Depois de qualquer login bem-sucedido: guarda o usuário e segue para o destino. */
+/**
+ * Depois de qualquer login bem-sucedido: guarda o usuário e segue para o destino.
+ * Conta nova (onboardedAt null) vai antes para o onboarding, em /comecar.
+ */
 function useAfterLogin() {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -26,8 +29,19 @@ function useAfterLogin() {
 
     return (data: AuthResponse) => {
         queryClient.setQueryData(ME_KEY, data.user);
-        router.replace(getRedirectTarget(searchParams));
+        router.replace(data.user.onboardedAt === null ? '/comecar' : getRedirectTarget(searchParams));
     };
+}
+
+/** Concluir ou pular o onboarding: não volta a aparecer, em nenhum aparelho. */
+export function useCompleteOnboarding() {
+    const { auth } = useRepositories();
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => auth.completeOnboarding(),
+        onSuccess: (user) => queryClient.setQueryData(ME_KEY, user),
+    });
 }
 
 export function useLogin() {

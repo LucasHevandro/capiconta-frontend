@@ -23,13 +23,17 @@ interface Props {
     goal: Goal | null;
     /** 'emergency' = já vem com nome e a sugestão de 6 meses de gastos */
     preset?: 'emergency';
+    /** Valor inicial do alvo numa meta nova (o onboarding sugere 3 meses das contas fixas) */
+    initialTarget?: number;
     onClose: () => void;
 }
 
-export function GoalFormDialog({ goal, preset, onClose }: Props) {
+export function GoalFormDialog({ goal, preset, initialTarget, onClose }: Props) {
     const isEdit = goal !== null;
     const [name, setName] = useState(goal?.name ?? (preset === 'emergency' ? 'Reserva de emergência' : ''));
-    const [target, setTarget] = useState(goal ? formatAmountInput(goal.targetAmount) : '');
+    const [target, setTarget] = useState(
+        goal ? formatAmountInput(goal.targetAmount) : initialTarget ? formatAmountInput(initialTarget) : '',
+    );
     const [targetDate, setTargetDate] = useState(goal?.targetDate ?? '');
     const [accountId, setAccountId] = useState(goal?.account?.id ?? '');
     const [color, setColor] = useState(goal?.color ?? COLORS[0]);

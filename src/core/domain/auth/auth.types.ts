@@ -4,6 +4,8 @@ export interface AuthUser {
     email: string;
     avatarUrl: string | null;
     salaryDay: number | null;
+    /** Quando concluiu ou pulou o onboarding; null = conta nova, ainda não passou por ele */
+    onboardedAt: string | null;
 }
 
 export interface LoginCredentials {

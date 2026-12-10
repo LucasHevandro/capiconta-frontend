@@ -39,6 +39,11 @@ export class HttpAuthRepository implements IAuthRepository {
         return data;
     }
 
+    async completeOnboarding() {
+        const { data } = await apiClient.post<AuthUser>('/auth/me/onboarding');
+        return data;
+    }
+
     async forgotPassword(email: string) {
         const { data } = await apiClient.post<{ message: string }>(
             '/auth/forgot-password',

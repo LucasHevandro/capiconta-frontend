@@ -107,7 +107,8 @@ function AccountRow({ account, onEdit }: { account: Account; onEdit: () => void 
     );
 }
 
-function AccountDialog({ account, onClose }: { account: Account | null; onClose: () => void }) {
+/** Também usado no onboarding (/comecar), para adicionar contas. */
+export function AccountDialog({ account, onClose }: { account: Account | null; onClose: () => void }) {
     const isEdit = account !== null;
     const [name, setName] = useState(account?.name ?? '');
     const [type, setType] = useState<MoneyAccountType>(
