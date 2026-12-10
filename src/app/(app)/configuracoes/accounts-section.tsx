@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import {
@@ -16,6 +17,7 @@ import {
     ACCOUNT_TYPE_LABEL,
     MONEY_ACCOUNT_TYPES,
     isCardAccount,
+    isInvestmentAccount,
     type Account,
     type MoneyAccountType,
 } from '@/core/domain/account/account.types';
@@ -90,6 +92,23 @@ export function AccountsSection() {
 }
 
 function AccountRow({ account, onEdit }: { account: Account; onEdit: () => void }) {
+    // A conta de investimentos é cuidada pela tela de Investimentos (o saldo vem das aplicações)
+    if (isInvestmentAccount(account)) {
+        return (
+            <li className="border-t border-divider first:border-t-0">
+                <Link
+                    href="/investimentos"
+                    className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left hover:text-brand"
+                >
+                    <span className={cn(account.archived && 'text-muted')}>
+                        {account.name}
+                        <span className="block text-[13px] text-muted">{ACCOUNT_TYPE_LABEL[account.type]} · ver em Investimentos</span>
+                    </span>
+                    <span className="font-medium whitespace-nowrap tabular-nums">{formatBRL(account.balance)}</span>
+                </Link>
+            </li>
+        );
+    }
     return (
         <li className="border-t border-divider first:border-t-0">
             <button

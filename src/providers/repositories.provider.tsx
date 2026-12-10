@@ -10,6 +10,7 @@ import { HttpDebtRepository } from '@/infrastructure/repositories/debt.repositor
 import { HttpCardRepository } from '@/infrastructure/repositories/card.repository';
 import { HttpBudgetRepository } from '@/infrastructure/repositories/budget.repository';
 import { HttpGoalRepository } from '@/infrastructure/repositories/goal.repository';
+import { HttpInvestmentRepository } from '@/infrastructure/repositories/investment.repository';
 import {
     HttpForecastRepository,
     type IForecastRepository,
@@ -32,6 +33,7 @@ import type { IDebtRepository } from '@/core/domain/debt/debt.repository.interfa
 import type { ICardRepository } from '@/core/domain/card/card.repository.interface';
 import type { IBudgetRepository } from '@/core/domain/budget/budget.repository.interface';
 import type { IGoalRepository } from '@/core/domain/goal/goal.repository.interface';
+import type { IInvestmentRepository } from '@/core/domain/investment/investment.repository.interface';
 
 interface Repositories {
     auth: IAuthRepository;
@@ -45,6 +47,7 @@ interface Repositories {
     card: ICardRepository;
     budget: IBudgetRepository;
     goal: IGoalRepository;
+    investment: IInvestmentRepository;
     overview: IOverviewRepository;
     push: IPushRepository;
 }
@@ -61,6 +64,7 @@ const repositories: Repositories = {
     card: new HttpCardRepository(),
     budget: new HttpBudgetRepository(),
     goal: new HttpGoalRepository(),
+    investment: new HttpInvestmentRepository(),
     overview: new HttpOverviewRepository(),
     push: new HttpPushRepository(),
 };
