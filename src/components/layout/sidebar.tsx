@@ -111,16 +111,20 @@ export function Sidebar() {
             </div>
 
             <div className="flex items-center gap-2.5 border-t border-white/15 px-2 pt-4 collapsed:flex-col collapsed:px-0">
-                <span
-                    title={user ? `${user.name} · ${user.email}` : undefined}
-                    className="grid size-9 shrink-0 place-items-center rounded-full bg-forest-3 text-sm font-semibold"
+                {/* O nome abre Configurações › Minha conta */}
+                <Link
+                    href="/configuracoes?aba=conta"
+                    title={user ? `${user.name} · ${user.email} · Minha conta` : 'Minha conta'}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] p-1 hover:bg-forest-2 collapsed:flex-none collapsed:p-0"
                 >
-                    {initials(user?.name)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col text-sm leading-tight collapsed:hidden">
-                    <span className="truncate font-medium text-white">{user?.name}</span>
-                    <span className="truncate text-[13px] text-forest-muted">{user?.email}</span>
-                </span>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-forest-3 text-sm font-semibold">
+                        {initials(user?.name)}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col text-sm leading-tight collapsed:hidden">
+                        <span className="truncate font-medium text-white">{user?.name}</span>
+                        <span className="truncate text-[13px] text-forest-muted">{user?.email}</span>
+                    </span>
+                </Link>
                 <button
                     type="button"
                     onClick={() => logout.mutate()}

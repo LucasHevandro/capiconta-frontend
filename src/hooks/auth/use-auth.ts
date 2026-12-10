@@ -6,6 +6,10 @@ import { useRepositories } from '@/providers/repositories.provider';
 import { getRedirectTarget } from '@/lib/auth-routing';
 import { turnOffPushOnThisDevice } from '@/lib/push-device';
 import type {
+    AuthUser,
+    ChangePasswordInput,
+    IdentityConfirmation,
+    ProfileInput,
     AuthResponse,
     LoginCredentials,
     RegisterCredentials,
@@ -86,6 +90,66 @@ export function useLogout() {
             await auth.logout();
         },
         onSettled: () => {
+            queryClient.clear();
+            router.replace('/login');
+        },
+    });
+}
+
+// ─── Minha conta ────────────────────────────────────────────────────────────
+
+export function useUpdateProfile() {
+    const { auth } = useRepositories();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (input: ProfileInput) => auth.updateProfile(input),
+        onSuccess: (user: AuthUser) => queryClient.setQueryData(ME_KEY, user),
+    });
+}
+
+export function useChangePassword() {
+    const { auth } = useRepositories();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (input: ChangePasswordInput) => auth.changePassword(input),
+        // Conta só do Google acabou de criar uma senha
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ME_KEY }),
+    });
+}
+
+export function useRequestEmailChange() {
+    const { auth } = useRepositories();
+    return useMutation({
+        mutationFn: (input: IdentityConfirmation & { newEmail: string }) => auth.requestEmailChange(input),
+    });
+}
+
+export function useConfirmEmail() {
+    const { auth } = useRepositories();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (token: string) => auth.confirmEmail(token),
+        onSuccess: () => queryClient.clear(),
+    });
+}
+
+export function useRevokeOtherSessions() {
+    const { auth } = useRepositories();
+    return useMutation({ mutationFn: () => auth.revokeOtherSessions() });
+}
+
+/** Exclui a conta: some com os lembretes deste aparelho e volta para o login. */
+export function useDeleteAccount() {
+    const { auth, push } = useRepositories();
+    const router = useRouter();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (input: IdentityConfirmation) => {
+            await auth.deleteAccount(input);
+            // No servidor os aparelhos já foram apagados com a conta; aqui só desliga a inscrição local
+            await turnOffPushOnThisDevice(push).catch(() => undefined);
+        },
+        onSuccess: () => {
             queryClient.clear();
             router.replace('/login');
         },

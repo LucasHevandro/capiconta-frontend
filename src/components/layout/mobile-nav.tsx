@@ -108,13 +108,20 @@ export function MobileNav() {
                 </div>
 
                 <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-forest-2 text-sm font-semibold text-white">
-                        {initials(user?.name)}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                        <span className="truncate font-medium">{user?.name}</span>
-                        <span className="truncate text-[13px] text-muted">{user?.email}</span>
-                    </span>
+                    {/* O nome abre Configurações › Minha conta */}
+                    <Link
+                        href="/configuracoes?aba=conta"
+                        onClick={() => setMoreOpen(false)}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl hover:bg-hover"
+                    >
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-forest-2 text-sm font-semibold text-white">
+                            {initials(user?.name)}
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                            <span className="truncate font-medium">{user?.name}</span>
+                            <span className="truncate text-[13px] text-muted">Minha conta</span>
+                        </span>
+                    </Link>
                     <button
                         type="button"
                         onClick={() => logout.mutate()}

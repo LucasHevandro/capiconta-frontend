@@ -2,7 +2,11 @@ import { apiClient, tokenStorage } from '../http/api-client';
 import type { IAuthRepository } from '@/core/domain/auth/auth.repository.interface';
 import type {
     AuthResponse,
+    AuthTokens,
     AuthUser,
+    ChangePasswordInput,
+    IdentityConfirmation,
+    ProfileInput,
     LoginCredentials,
     RegisterCredentials,
 } from '@/core/domain/auth/auth.types';
@@ -42,6 +46,40 @@ export class HttpAuthRepository implements IAuthRepository {
     async completeOnboarding() {
         const { data } = await apiClient.post<AuthUser>('/auth/me/onboarding');
         return data;
+    }
+
+    async updateProfile(input: ProfileInput) {
+        const { data } = await apiClient.patch<AuthUser>('/auth/me', input);
+        return data;
+    }
+
+    async changePassword(input: ChangePasswordInput) {
+        const { data } = await apiClient.post<AuthTokens>('/auth/me/password', input);
+        tokenStorage.setTokens(data.accessToken, data.refreshToken);
+    }
+
+    async requestEmailChange(input: IdentityConfirmation & { newEmail: string }) {
+        const { data } = await apiClient.post<{ message: string }>('/auth/me/email', input);
+        return data;
+    }
+
+    async confirmEmail(token: string) {
+        const { data } = await apiClient.post<{ message: string }>('/auth/confirm-email', { token });
+        // As sessões foram encerradas no servidor: esta também precisa entrar de novo
+        tokenStorage.clearTokens();
+        return data;
+    }
+
+    async revokeOtherSessions() {
+        const refreshToken = tokenStorage.getRefreshToken();
+        if (!refreshToken) throw new Error('Sessão não encontrada neste aparelho. Entre de novo.');
+        const { data } = await apiClient.post<{ revoked: number }>('/auth/me/sessions/revoke-others', { refreshToken });
+        return data;
+    }
+
+    async deleteAccount(input: IdentityConfirmation) {
+        await apiClient.delete('/auth/me', { data: input });
+        tokenStorage.clearTokens();
     }
 
     async forgotPassword(email: string) {

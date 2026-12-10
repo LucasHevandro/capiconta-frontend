@@ -6,6 +6,26 @@ export interface AuthUser {
     salaryDay: number | null;
     /** Quando concluiu ou pulou o onboarding; null = conta nova, ainda não passou por ele */
     onboardedAt: string | null;
+    /** false = conta só do Google: não tem senha (a tela mostra "Criar senha") */
+    hasPassword: boolean;
+}
+
+export interface ProfileInput {
+    name?: string;
+    /** 1 a 28; null apaga */
+    salaryDay?: number | null;
+}
+
+export interface ChangePasswordInput {
+    /** Obrigatória quando a conta já tem senha */
+    currentPassword?: string;
+    newPassword: string;
+}
+
+/** Confirmação de operação sensível: a senha, ou o e-mail digitado em conta só do Google */
+export interface IdentityConfirmation {
+    password?: string;
+    confirmEmail?: string;
 }
 
 export interface LoginCredentials {
