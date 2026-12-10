@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 /** Telas de autenticação: abertas para quem não está logado. */
-const AUTH_ROUTES = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha'];
+const AUTH_ROUTES = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha', '/confirmar-email'];
 /** Quem já está logado não precisa ver estas. */
 const GUEST_ONLY = ['/login', '/cadastro'];
 /** Ícones do app (sem extensão na URL): o navegador busca antes do login. */
