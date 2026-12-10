@@ -34,27 +34,41 @@ function lastDayOfMonth(month: string) {
     return String(new Date(Date.UTC(year, m, 0)).getUTCDate()).padStart(2, '0');
 }
 
+/** Valores iniciais de uma conta fixa nova (usado pelo onboarding). */
+export interface RecurrencePreset {
+    type: RecurrenceType;
+    description?: string;
+    /** Já abre como salário com holerite */
+    payslip?: boolean;
+    variable?: boolean;
+    /** Nome da categoria a pré-selecionar, se existir (ex.: "Moradia") */
+    categoryName?: string;
+}
+
 interface Props {
     recurrence: Recurrence | null;
     defaultStartMonth: string;
     onClose: () => void;
+    preset?: RecurrencePreset;
 }
 
-export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }: Props) {
+export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose, preset }: Props) {
     const isEdit = recurrence !== null;
 
-    const [type, setType] = useState<RecurrenceType>(recurrence?.type ?? 'EXPENSE');
-    const [description, setDescription] = useState(recurrence?.description ?? '');
+    const [type, setType] = useState<RecurrenceType>(recurrence?.type ?? preset?.type ?? 'EXPENSE');
+    const [description, setDescription] = useState(recurrence?.description ?? preset?.description ?? '');
     const [amount, setAmount] = useState(recurrence ? formatAmountInput(recurrence.amount) : '');
-    const [variable, setVariable] = useState(recurrence?.variable ?? false);
+    const [variable, setVariable] = useState(recurrence?.variable ?? preset?.variable ?? false);
     const [dayOfMonth, setDayOfMonth] = useState(String(recurrence?.dayOfMonth ?? ''));
     const [accountId, setAccountId] = useState(recurrence?.account.id ?? '');
     const [categoryId, setCategoryId] = useState(recurrence?.category?.id ?? '');
     const [startMonth, setStartMonth] = useState(recurrence?.startDate.slice(0, 7) ?? defaultStartMonth);
     const [endMonth, setEndMonth] = useState(recurrence?.endDate?.slice(0, 7) ?? '');
     // Salário com holerite: só entrada; o tipo não muda depois de criada
-    const [payslip, setPayslip] = useState(recurrence?.kind === 'PAYSLIP');
-    const [drafts, setDrafts] = useState<ItemDraft[]>(() => recurrence?.items.map(toDraft) ?? []);
+    const [payslip, setPayslip] = useState(recurrence ? recurrence.kind === 'PAYSLIP' : Boolean(preset?.payslip));
+    const [drafts, setDrafts] = useState<ItemDraft[]>(
+        () => recurrence?.items.map(toDraft) ?? (preset?.payslip ? defaultDrafts('') : []),
+    );
     const [formError, setFormError] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -75,6 +89,12 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
     const effectiveAccountId = accountId || accountOptions[0]?.id || '';
 
     const categoryOptions = [...(categories.data ?? [])];
+    // Categoria sugerida (onboarding): vale enquanto a pessoa não escolher outra
+    const presetCategoryId =
+        preset?.categoryName && preset.type === type
+            ? (categoryOptions.find((c) => !c.archived && c.name.toLowerCase() === preset.categoryName!.toLowerCase())?.id ?? '')
+            : '';
+    const effectiveCategoryId = categoryId || presetCategoryId;
     if (recurrence?.category && recurrence.type === type && !categoryOptions.some((c) => c.id === recurrence.category!.id)) {
         categoryOptions.unshift({ ...recurrence.category, kind: type, icon: null, archived: true, createdAt: '', transactionCount: 0 });
     }
@@ -103,7 +123,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
         const itemsError = payslip ? draftsError(drafts) : null;
         if (itemsError) return setFormError(itemsError);
         if (!effectiveAccountId) return setFormError('Escolha a conta.');
-        if (!categoryId) return setFormError('Escolha uma categoria.');
+        if (!effectiveCategoryId) return setFormError('Escolha uma categoria.');
         if (endMonth && endMonth < startMonth) return setFormError('O mês final precisa ser depois do inicial.');
         setFormError(null);
 
@@ -117,7 +137,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
             startDate: `${startMonth}-01`,
             endDate: endMonth ? `${endMonth}-${lastDayOfMonth(endMonth)}` : null,
             accountId: effectiveAccountId,
-            categoryId,
+            categoryId: effectiveCategoryId,
         };
 
         if (isEdit) update.mutate({ id: recurrence.id, input }, { onSuccess: onClose });
@@ -238,7 +258,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose }:
                     <div className="grid grid-cols-2 gap-2.5">
                         <label className={labelClass}>
                             Categoria
-                            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={selectClass}>
+                            <select value={effectiveCategoryId} onChange={(e) => setCategoryId(e.target.value)} className={selectClass}>
                                 <option value="">Escolha…</option>
                                 {categoryOptions.map((c) => (
                                     <option key={c.id} value={c.id}>

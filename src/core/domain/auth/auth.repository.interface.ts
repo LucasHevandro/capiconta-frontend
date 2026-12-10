@@ -11,6 +11,8 @@ export interface IAuthRepository {
     googleLogin(credential: string): Promise<AuthResponse>;
     logout(): Promise<void>;
     me(): Promise<AuthUser>;
+    /** Marca o onboarding como concluído (ou pulado) */
+    completeOnboarding(): Promise<AuthUser>;
     forgotPassword(email: string): Promise<{ message: string }>;
     resetPassword(token: string, password: string): Promise<{ message: string }>;
 }
