@@ -100,3 +100,46 @@ export function resultPercent(investment: Investment): number | null {
     if (investment.position.value === null || invested <= 0) return null;
     return ((Number(investment.position.value) - invested) / invested) * 100;
 }
+
+/**
+ * Número digitado com mais casas (quantidade de cripto, preço de ação): "0,0042", "1.400",
+ * "10,45", "0.0042". Vírgula é decimal; ponto sozinho com 3 dígitos depois é milhar.
+ */
+export function parseDecimal(input: string, maxDecimals = 8): number | null {
+    let s = input.replace(/[R$\s]/g, '');
+    if (!s) return null;
+    if (s.includes(',')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+    } else if ((s.match(/\./g) ?? []).length > 1 || /^\d{1,3}\.\d{3}$/.test(s)) {
+        s = s.replace(/\./g, '');
+    }
+    if (!/^\d*\.?\d*$/.test(s) || s === '.') return null;
+    const value = Number(s);
+    if (!Number.isFinite(value)) return null;
+    const factor = 10 ** maxDecimals;
+    return Math.round(value * factor) / factor;
+}
+
+/** Resultado contando os proventos recebidos: (valor − custo + proventos) / custo, em %. */
+export function resultWithIncomes(investment: Investment): number | null {
+    const invested = Number(investment.position.invested);
+    if (investment.position.value === null || invested <= 0) return null;
+    const gain = Number(investment.position.value) - invested + Number(investment.position.incomes);
+    return (gain / invested) * 100;
+}
+
+/** Prévia de uma compra: novo preço médio (com as taxas, como o backend calcula). */
+export function previewBuy(position: { quantity: string | null; invested: string }, quantity: number, price: number, fees = 0) {
+    const heldQty = Number(position.quantity ?? 0);
+    const cost = Number(position.invested) + quantity * price + fees;
+    const totalQty = heldQty + quantity;
+    return { total: Math.round((quantity * price + fees) * 100) / 100, averagePrice: totalQty > 0 ? cost / totalQty : 0 };
+}
+
+/** Prévia de uma venda: o que volta para a conta e o resultado pelo preço médio. */
+export function previewSell(position: { averagePrice: string | null }, quantity: number, price: number, fees = 0) {
+    const total = Math.round((quantity * price - fees) * 100) / 100;
+    const average = Number(position.averagePrice ?? 0);
+    return { total, result: Math.round((total - quantity * average) * 100) / 100 };
+}
+
