@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LineChart, Wallet } from 'lucide-react';
+import { LineChart, Plus, Wallet } from 'lucide-react';
 import { useInvestments, usePortfolioPerformance, usePortfolioSummary } from '@/hooks/investments/use-investments';
 import { formatBRL } from '@/lib/format';
 import {
@@ -24,6 +24,8 @@ import {
     type PerformancePeriod,
 } from '@/core/domain/investment/investment.types';
 import { PerformanceChart } from './performance-chart';
+import { NewInvestmentDialog } from './new-investment-dialog';
+import { AssetDetailDialog } from './asset-detail-dialog';
 
 /** Cor de cada tipo: sempre a mesma, na ordem fixa (paleta validada para daltonismo, claro e escuro). */
 export const KIND_BG: Record<InvestmentKind, string> = {
@@ -61,6 +63,8 @@ const cardClass = 'rounded-2xl border border-line bg-surface p-4 sm:p-5';
 export function InvestmentsView() {
     const [period, setPeriod] = useState<PerformancePeriod>('12M');
     const [filter, setFilter] = useState<InvestmentKind | 'ALL'>('ALL');
+    const [creating, setCreating] = useState(false);
+    const [openId, setOpenId] = useState<string | null>(null);
 
     const investments = useInvestments();
     const summary = usePortfolioSummary();
@@ -85,6 +89,16 @@ export function InvestmentsView() {
                         </p>
                     )}
                 </div>
+                {!empty && (
+                    <button
+                        type="button"
+                        onClick={() => setCreating(true)}
+                        className="inline-flex h-11 items-center gap-1.5 rounded-full bg-forest px-4 font-semibold text-lime hover:bg-forest/90 dark:bg-lime dark:text-forest dark:hover:bg-lime/90"
+                    >
+                        <Plus className="size-4" aria-hidden />
+                        Investir
+                    </button>
+                )}
             </header>
 
             {error && (
@@ -102,6 +116,14 @@ export function InvestmentsView() {
                         Cadastre CDBs, Tesouro, ações, FIIs, ETFs e cripto. A renda fixa se atualiza pelo CDI e IPCA do
                         Banco Central, e a bolsa e a cripto pela cotação do dia.
                     </p>
+                    <button
+                        type="button"
+                        onClick={() => setCreating(true)}
+                        className="mt-2 inline-flex h-11 items-center gap-1.5 rounded-full bg-forest px-5 font-semibold text-lime hover:bg-forest/90 dark:bg-lime dark:text-forest dark:hover:bg-lime/90"
+                    >
+                        <Plus className="size-4" aria-hidden />
+                        Cadastrar o primeiro
+                    </button>
                 </section>
             )}
 
@@ -234,7 +256,7 @@ export function InvestmentsView() {
                     </div>
                     <ul className="rounded-2xl border border-line bg-surface px-4 sm:px-5">
                         {shown.map((i) => (
-                            <AssetRow key={i.id} investment={i} />
+                            <AssetRow key={i.id} investment={i} onOpen={() => setOpenId(i.id)} />
                         ))}
                     </ul>
                 </section>
@@ -256,6 +278,9 @@ export function InvestmentsView() {
                     </ul>
                 </section>
             )}
+
+            {creating && <NewInvestmentDialog onClose={() => setCreating(false)} />}
+            {openId && <AssetDetailDialog investmentId={openId} onClose={() => setOpenId(null)} />}
         </main>
     );
 }
@@ -303,12 +328,17 @@ function PerformanceBlock({
     );
 }
 
-function AssetRow({ investment }: { investment: Investment }) {
+function AssetRow({ investment, onOpen }: { investment: Investment; onOpen: () => void }) {
     const { value, estimated } = currentValue(investment);
     const result = resultPercent(investment);
 
     return (
-        <li className="flex min-h-16 items-center gap-3 border-b border-divider py-3 last:border-b-0">
+        <li className="border-b border-divider last:border-b-0">
+            <button
+                type="button"
+                onClick={onOpen}
+                className="flex min-h-16 w-full items-center gap-3 py-3 text-left hover:text-brand"
+            >
             <span
                 className={cn(
                     'grid size-10 shrink-0 place-items-center rounded-xl border-l-4 bg-ground text-[12px] font-bold text-ink-soft',
@@ -333,6 +363,7 @@ function AssetRow({ investment }: { investment: Investment }) {
                     </span>
                 )}
             </span>
+            </button>
         </li>
     );
 }

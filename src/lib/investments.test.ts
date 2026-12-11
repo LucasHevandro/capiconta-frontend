@@ -8,6 +8,10 @@ import {
     formatQuantity,
     formatSignedBRL,
     formatUnitPrice,
+    parseDecimal,
+    previewBuy,
+    previewSell,
+    resultWithIncomes,
     rateLabel,
     resultPercent,
 } from './investments';
@@ -94,3 +98,42 @@ describe('ativo na lista', () => {
         expect(resultPercent(base)).toBeCloseTo(12.245, 2);
     });
 });
+
+describe('parseDecimal', () => {
+    it('vírgula decimal, ponto de milhar e cripto com 8 casas', () => {
+        expect(parseDecimal('0,0042')).toBe(0.0042);
+        expect(parseDecimal('0.0042')).toBe(0.0042);
+        expect(parseDecimal('1.400')).toBe(1400);
+        expect(parseDecimal('1.234,56')).toBe(1234.56);
+        expect(parseDecimal('R$ 10,45')).toBe(10.45);
+        expect(parseDecimal('0,123456789')).toBe(0.12345679);
+        expect(parseDecimal('10,456', 2)).toBe(10.46);
+    });
+
+    it('lixo vira null', () => {
+        expect(parseDecimal('')).toBeNull();
+        expect(parseDecimal('abc')).toBeNull();
+        expect(parseDecimal('1-2')).toBeNull();
+        expect(parseDecimal(',')).toBeNull();
+    });
+});
+
+describe('prévias e resultado com proventos', () => {
+    it('resultado com proventos soma o recebido', () => {
+        const withIncomes = { ...base, position: { ...base.position, incomes: '214.80' } };
+        // (4180 − 3724 + 214,80) / 3724 = 18,01%
+        expect(resultWithIncomes(withIncomes)).toBeCloseTo(18.01, 2);
+        expect(resultWithIncomes({ ...base, position: { ...base.position, value: null } })).toBeNull();
+    });
+
+    it('compra: novo preço médio com taxas', () => {
+        const p = previewBuy(base.position, 100, 10.45, 0);
+        expect(p.total).toBe(1045);
+        expect(p.averagePrice).toBeCloseTo((3724 + 1045) / 500, 6); // 9,538
+    });
+
+    it('venda: total menos taxas e resultado pelo preço médio', () => {
+        expect(previewSell(base.position, 100, 10.45, 2)).toEqual({ total: 1043, result: 112 });
+    });
+});
+
