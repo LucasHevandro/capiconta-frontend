@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { History, Minus, Pencil, Plus, Target } from 'lucide-react';
 import { useGoals, useUpdateGoal } from '@/hooks/goals/use-goals';
 import { formatBRL, monthShort } from '@/lib/format';
@@ -176,7 +177,11 @@ function GoalCard({
                     <h2 className="truncate font-display text-lg font-semibold">{goal.name}</h2>
                     <p className="text-[13px] text-muted">
                         {goal.targetDate ? `até ${monthShort(goal.targetDate.slice(0, 7))}` : 'sem data'}
-                        {goal.account ? ` · guardado na ${goal.account.name}` : ' · sem conta ligada'}
+                        {goal.account
+                            ? ` · guardado na ${goal.account.name}`
+                            : goal.investments?.length
+                                ? ' · em investimentos'
+                                : ' · sem conta ligada'}
                     </p>
                 </div>
                 <button
@@ -198,6 +203,25 @@ function GoalCard({
                 </div>
                 <GoalProgressBar goal={goal} className="mt-1.5" />
             </div>
+
+            {goal.investments && goal.investments.length > 0 && (
+                <div className="rounded-xl bg-ground px-3 py-2.5 text-[13px]">
+                    <div className="flex justify-between gap-3">
+                        <span className="text-muted">Em investimentos</span>
+                        <span className="font-medium tabular-nums">{formatBRL(goal.investedValue ?? 0)}</span>
+                    </div>
+                    <ul className="mt-1 flex flex-col gap-0.5">
+                        {goal.investments.map((i) => (
+                            <li key={i.id} className="flex justify-between gap-3">
+                                <Link href="/investimentos" className="truncate font-medium hover:text-brand">
+                                    {i.name}
+                                </Link>
+                                <span className="text-muted tabular-nums">{formatBRL(i.value)}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             <div className="text-[13px]">
                 {!goal.reached && (

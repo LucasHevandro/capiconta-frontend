@@ -13,6 +13,14 @@ export interface GoalContribution {
     otherAccount: { id: string; name: string } | null;
 }
 
+/** Investimento ligado à meta: a posição inteira conta no guardado. */
+export interface GoalInvestment {
+    id: string;
+    name: string;
+    kind: 'FIXED_INCOME' | 'STOCK' | 'REIT' | 'ETF' | 'CRYPTO';
+    value: string;
+}
+
 export interface Goal {
     id: string;
     name: string;
@@ -37,6 +45,9 @@ export interface Goal {
     monthlyNeeded: string | null;
     onTrack: boolean | null;
     lastContributionAt: string | null;
+    /** Quanto do guardado está em investimentos ligados (com rendimento) */
+    investedValue?: string;
+    investments?: GoalInvestment[];
     createdAt: string;
     /** Só no detalhe */
     contributions?: GoalContribution[];
