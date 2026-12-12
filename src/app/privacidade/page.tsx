@@ -51,8 +51,10 @@ export default function PrivacyPage() {
                     </li>
                 </List>
                 <p>
-                    Não usamos cookies de publicidade nem ferramentas de rastreamento de terceiros, e não montamos perfil de você
-                    para anúncios.
+                    Para saber quantas pessoas usam o app e quais telas são mais abertas, usamos o Vercel Web Analytics, que conta
+                    visitas sem cookies e sem identificar você: recebe o endereço da página (sem os códigos que vão nos links de
+                    e-mail), o site de onde você veio, o tipo de aparelho e navegador e o país aproximado, e mostra só números somados. Não usamos cookies de
+                    publicidade, não seguimos você em outros sites e não montamos perfil de você para anúncios.
                 </p>
                 <p>
                     <strong>Lançamento por voz:</strong> quando você usa o microfone no lançamento rápido, quem transforma a fala em
@@ -79,7 +81,8 @@ export default function PrivacyPage() {
                 <p>Não vendemos nem alugamos seus dados. Eles passam só pelos serviços necessários para o app funcionar:</p>
                 <List>
                     <li>
-                        <strong>Vercel</strong> (hospeda o site) e <strong>Railway</strong> (hospeda o servidor e o banco de dados).
+                        <strong>Vercel</strong> (hospeda o site e conta as visitas) e <strong>Railway</strong> (hospeda o servidor
+                        e o banco de dados).
                     </li>
                     <li>
                         <strong>Resend</strong>, que envia os e-mails do app.
