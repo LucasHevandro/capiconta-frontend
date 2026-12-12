@@ -5,13 +5,14 @@ const google = "https://accounts.google.com";
 
 /**
  * Cabeçalhos de segurança de todas as páginas: o tipo dos arquivos não é adivinhado,
- * o endereço completo não vaza para outros sites e câmera, microfone e localização ficam
- * desligados.
+ * o endereço completo não vaza para outros sites, câmera e localização ficam desligadas e o
+ * microfone só funciona no próprio site (ditado do lançamento rápido).
  */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Microfone só para o próprio site: o lançamento rápido aceita ditado por voz
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
 ];
 
 /**

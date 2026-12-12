@@ -7,6 +7,7 @@ import type {
     TransactionInput,
     TransactionPage,
     TransactionScope,
+    TransactionSuggestions,
 } from '@/core/domain/transaction/transaction.types';
 
 export class HttpTransactionRepository implements ITransactionRepository {
@@ -26,6 +27,11 @@ export class HttpTransactionRepository implements ITransactionRepository {
         const { data } = await apiClient.get<MonthSummary>('/transactions/summary', {
             params: { month },
         });
+        return data;
+    }
+
+    async suggestions() {
+        const { data } = await apiClient.get<TransactionSuggestions>('/transactions/suggestions');
         return data;
     }
 
