@@ -34,6 +34,8 @@ import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/l
 import {
     INCOME_KIND_LABEL,
     INVESTMENT_KIND_LABEL,
+    PORTFOLIO_CLASS_LABEL,
+    PORTFOLIO_CLASSES,
     type Investment,
     type InvestmentIncomeKind,
 } from '@/core/domain/investment/investment.types';
@@ -96,6 +98,7 @@ export function AssetDetailDialog({ investmentId, onClose }: Props) {
                     )}
 
                     <GoalLink inv={inv} />
+                    {inv.kind !== 'FIXED_INCOME' && <ClassPicker inv={inv} />}
                     <History inv={inv} />
                     <Danger inv={inv} onDeleted={onClose} />
                 </div>
@@ -526,6 +529,53 @@ function GoalLink({ inv }: { inv: Investment }) {
             {update.error && (
                 <p role="alert" className={cn(errorAlertClass, 'mt-2')}>
                     {getErrorMessage(update.error, 'Não foi possível trocar a meta')}
+                </p>
+            )}
+        </section>
+    );
+}
+
+// ─── Classe na carteira ideal ───────────────────────────────────────────────
+
+/** Mesma regra do backend: BDR (AAPL34) e BDR de ETF (BIVB39) são Internacional. */
+function defaultClass(inv: Investment) {
+    if (inv.kind === 'REIT') return 'REIT';
+    if (inv.kind === 'CRYPTO') return 'CRYPTO';
+    return inv.ticker && /[a-z]3[1-59]$/i.test(inv.ticker) ? 'INTERNATIONAL' : 'STOCKS';
+}
+
+function ClassPicker({ inv }: { inv: Investment }) {
+    const update = useUpdateInvestment();
+    const standard = defaultClass(inv);
+
+    return (
+        <section className="rounded-2xl border border-line bg-surface p-4">
+            <span id="classe-na-carteira" className="text-sm font-medium">
+                Classe na carteira
+            </span>
+            <div role="group" aria-labelledby="classe-na-carteira" className="mt-2 flex flex-wrap gap-1.5">
+                {PORTFOLIO_CLASSES.filter((c) => c !== 'FIXED_INCOME').map((c) => (
+                    <button
+                        key={c}
+                        type="button"
+                        aria-pressed={inv.portfolioClass === c}
+                        disabled={update.isPending}
+                        onClick={() => update.mutate({ id: inv.id, input: { portfolioClass: c } })}
+                        className={cn(pillClass(inv.portfolioClass === c), 'h-11')}
+                    >
+                        {PORTFOLIO_CLASS_LABEL[c]}
+                        {c === standard && ' (padrão)'}
+                    </button>
+                ))}
+            </div>
+            <p className="mt-2 text-[13px] text-muted">
+                {inv.portfolioClass === standard
+                    ? 'Em que classe este ativo conta na carteira ideal. O tipo do ativo não muda.'
+                    : 'Você escolheu uma classe diferente da padrão. O tipo do ativo não muda.'}
+            </p>
+            {update.error && (
+                <p role="alert" className={cn(errorAlertClass, 'mt-2')}>
+                    {getErrorMessage(update.error, 'Não foi possível trocar a classe')}
                 </p>
             )}
         </section>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRepositories } from '@/providers/repositories.provider';
 import { useInvalidateFinance } from '@/hooks/transactions/use-transactions';
 import type {
@@ -9,6 +9,7 @@ import type {
     InvestmentKind,
     OperationInput,
     PerformancePeriod,
+    PortfolioTargetsInput,
     UpdateInvestmentInput,
 } from '@/core/domain/investment/investment.types';
 
@@ -90,6 +91,17 @@ export function useUpdateInvestment() {
     return useMutation({
         mutationFn: ({ id, input }: { id: string; input: UpdateInvestmentInput }) => investment.update(id, input),
         onSuccess: invalidate,
+    });
+}
+
+/** Salva a carteira ideal; o resumo traz as metas de volta. */
+export function useUpdatePortfolioTargets() {
+    const { investment } = useRepositories();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (input: PortfolioTargetsInput) => investment.updateTargets(input),
+        // Só as metas mudam: contas e lançamentos ficam como estão
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: investmentKeys.summary }),
     });
 }
 

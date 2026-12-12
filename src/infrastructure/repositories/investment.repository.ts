@@ -12,6 +12,7 @@ import type {
     PerformancePeriod,
     PortfolioPerformance,
     PortfolioSummary,
+    PortfolioTargetsInput,
     UpdateInvestmentInput,
 } from '@/core/domain/investment/investment.types';
 
@@ -60,6 +61,11 @@ export class HttpInvestmentRepository implements IInvestmentRepository {
 
     async update(id: string, input: UpdateInvestmentInput) {
         const { data } = await apiClient.patch<Investment>(`/investments/${id}`, input);
+        return data;
+    }
+
+    async updateTargets(input: PortfolioTargetsInput) {
+        const { data } = await apiClient.put<PortfolioTargetsInput>('/investments/targets', input);
         return data;
     }
 

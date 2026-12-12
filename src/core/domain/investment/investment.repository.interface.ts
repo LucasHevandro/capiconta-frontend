@@ -10,6 +10,7 @@ import type {
     PerformancePeriod,
     PortfolioPerformance,
     PortfolioSummary,
+    PortfolioTargetsInput,
     UpdateInvestmentInput,
 } from './investment.types';
 
@@ -23,6 +24,7 @@ export interface IInvestmentRepository {
     rates(): Promise<InvestmentRates>;
     create(input: CreateInvestmentInput): Promise<Investment>;
     update(id: string, input: UpdateInvestmentInput): Promise<Investment>;
+    updateTargets(input: PortfolioTargetsInput): Promise<PortfolioTargetsInput>;
     remove(id: string): Promise<void>;
     addOperation(id: string, input: OperationInput): Promise<Investment>;
     removeOperation(id: string, operationId: string): Promise<Investment>;

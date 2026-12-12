@@ -3,6 +3,8 @@ export type FixedIncomeIndexer = 'CDI' | 'IPCA' | 'PREFIXED';
 export type InvestmentOperationKind = 'BUY' | 'SELL';
 export type InvestmentIncomeKind = 'DIVIDEND' | 'JCP' | 'REIT_INCOME';
 export type PerformancePeriod = '6M' | '12M' | 'ALL';
+/** Classe da carteira ideal: vem do tipo do ativo, ou da escolha da pessoa */
+export type PortfolioClass = 'FIXED_INCOME' | 'STOCKS' | 'REIT' | 'INTERNATIONAL' | 'CRYPTO';
 
 /** Ordem fixa das telas e da alocação (a cor de cada tipo segue essa ordem). */
 export const INVESTMENT_KINDS: InvestmentKind[] = ['FIXED_INCOME', 'STOCK', 'REIT', 'ETF', 'CRYPTO'];
@@ -13,6 +15,16 @@ export const INVESTMENT_KIND_LABEL: Record<InvestmentKind, string> = {
     REIT: 'FIIs',
     ETF: 'ETFs',
     CRYPTO: 'Cripto',
+};
+
+export const PORTFOLIO_CLASSES: PortfolioClass[] = ['FIXED_INCOME', 'STOCKS', 'REIT', 'INTERNATIONAL', 'CRYPTO'];
+
+export const PORTFOLIO_CLASS_LABEL: Record<PortfolioClass, string> = {
+    FIXED_INCOME: 'Renda fixa',
+    STOCKS: 'Ações',
+    REIT: 'Fundos imobiliários',
+    INTERNATIONAL: 'Internacional',
+    CRYPTO: 'Criptomoedas',
 };
 
 export const INCOME_KIND_LABEL: Record<InvestmentIncomeKind, string> = {
@@ -83,6 +95,8 @@ export interface Investment {
     rate: string | null;
     maturityDate: string | null;
     taxExempt: boolean;
+    /** Classe em que o ativo conta na carteira ideal */
+    portfolioClass: PortfolioClass;
     goal: { id: string; name: string } | null;
     archived: boolean;
     notes: string | null;
@@ -104,6 +118,8 @@ export interface PortfolioSummary {
     /** Quantos ativos ainda sem cotação (entram pelo custo) */
     withoutQuote: number;
     allocation: { kind: InvestmentKind; value: string; percent: number }[];
+    /** As cinco classes, sempre na mesma ordem; target null = sem carteira ideal */
+    classes: { class: PortfolioClass; value: string; percent: number; target: number | null }[];
     incomes: {
         total12Months: string;
         monthlyAverage: string;
@@ -175,6 +191,13 @@ export interface UpdateInvestmentInput {
     goalId?: string | null;
     notes?: string | null;
     archived?: boolean;
+    /** null volta para a classe padrão do tipo */
+    portfolioClass?: PortfolioClass | null;
+}
+
+/** Carteira ideal inteira: soma 100; lista vazia apaga */
+export interface PortfolioTargetsInput {
+    targets: { class: PortfolioClass; percent: number }[];
 }
 
 export interface OperationInput extends OperationValues {
