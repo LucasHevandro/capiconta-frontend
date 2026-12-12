@@ -88,3 +88,25 @@ export interface TransactionInput {
     /** Força a fatura (AAAA-MM). Padrão: calculada pela data. */
     invoiceMonth?: string | null;
 }
+
+/** Lançamento que a pessoa repete (o servidor agrupa os últimos 4 meses) */
+export interface TransactionSuggestion {
+    type: TransactionType;
+    description: string;
+    categoryId: string | null;
+    accountId: string;
+    destinationAccountId: string | null;
+    /** O valor que mais se repete */
+    amount: string;
+    /** O mesmo valor na maioria das vezes */
+    sameAmount: boolean;
+    count: number;
+    lastDate: string;
+}
+
+export interface TransactionSuggestions {
+    /** Atalhos de um toque: repetidos 3 vezes ou mais */
+    shortcuts: TransactionSuggestion[];
+    /** Para o lançamento rápido achar categoria e conta pela descrição */
+    history: TransactionSuggestion[];
+}

@@ -21,6 +21,7 @@ export const transactionKeys = {
     all: ['transactions'] as const,
     list: (filters: TransactionFilters) => ['transactions', 'list', filters] as const,
     summary: (month: string) => ['transactions', 'summary', month] as const,
+    suggestions: ['transactions', 'suggestions'] as const,
 };
 
 export function useTransactions(filters: TransactionFilters) {
@@ -38,6 +39,17 @@ export function useMonthSummary(month: string) {
         queryKey: transactionKeys.summary(month),
         queryFn: () => transaction.summary(month),
         placeholderData: keepPreviousData,
+    });
+}
+
+/** Atalhos e histórico do lançamento rápido; atualiza junto com os lançamentos. */
+export function useTransactionSuggestions(enabled = true) {
+    const { transaction } = useRepositories();
+    return useQuery({
+        queryKey: transactionKeys.suggestions,
+        queryFn: () => transaction.suggestions(),
+        enabled,
+        staleTime: 5 * 60 * 1000,
     });
 }
 

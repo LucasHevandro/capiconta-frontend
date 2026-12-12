@@ -9,6 +9,7 @@ import { useCategories } from '@/hooks/categories/use-categories';
 import {
     useCreateTransaction,
     useDeleteTransaction,
+    useTransactionSuggestions,
     useUpdateTransaction,
 } from '@/hooks/transactions/use-transactions';
 import {
@@ -31,6 +32,8 @@ import {
 } from '@/lib/form-styles';
 import { isCardAccount } from '@/core/domain/account/account.types';
 import { AccountOptions } from '@/components/account-options';
+import type { QuickDraft } from '@/lib/quick-entry';
+import { QuickEntry } from './quick-entry';
 import type {
     Transaction,
     TransactionInput,
@@ -100,6 +103,9 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
     const accounts = useAccounts(true);
     const cards = useCards(true);
     const categories = useCategories(kind);
+    // Lançamento rápido (só ao criar): todas as categorias e o histórico do que se repete
+    const allCategories = useCategories(undefined);
+    const suggestions = useTransactionSuggestions(open && !isEdit);
 
     const create = useCreateTransaction();
     const update = useUpdateTransaction();
@@ -157,6 +163,22 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
         if (nextKind !== kind) setCategoryId('');
         if (next !== 'EXPENSE') setInstallments(1);
         setType(next);
+        setFormError(null);
+    }
+
+    /** Preenche o formulário com o que o lançamento rápido entendeu; o resto fica como está. */
+    function applyDraft(draft: QuickDraft) {
+        const nextType = draft.type ?? type;
+        const nextKind = nextType === 'INCOME' ? 'INCOME' : 'EXPENSE';
+        setType(nextType);
+        if (draft.amount !== undefined) setAmount(formatAmountInput(draft.amount));
+        if (draft.description) setDescription(draft.description);
+        if (draft.date) setDate(draft.date);
+        if (draft.accountId) setAccountId(draft.accountId);
+        if (draft.destinationAccountId) setDestinationAccountId(draft.destinationAccountId);
+        if (draft.categoryId) setCategoryId(draft.categoryId);
+        else if (nextKind !== kind) setCategoryId('');
+        setInstallments(nextType === 'EXPENSE' ? (draft.installments ?? 1) : 1);
         setFormError(null);
     }
 
@@ -272,6 +294,16 @@ export function TransactionFormDialog({ open, transaction, onClose, defaultAccou
                     {transaction?.invoiceMonth && ` · fatura de ${monthLabel(transaction.invoiceMonth).toLowerCase()}`}.
                     Valor e data mudam só esta parcela.
                 </p>
+            )}
+
+            {!isEdit && (
+                <QuickEntry
+                    accounts={accounts.data ?? []}
+                    categories={allCategories.data ?? []}
+                    shortcuts={suggestions.data?.shortcuts ?? []}
+                    history={suggestions.data?.history ?? []}
+                    onApply={applyDraft}
+                />
             )}
 
             <form onSubmit={(e) => handleSubmit(e)} noValidate>
