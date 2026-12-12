@@ -84,7 +84,11 @@ function TargetsCard({ summary, onEdit }: { summary: PortfolioSummary; onEdit: (
                     Ajustar metas
                 </button>
             </div>
-            <p className="text-[13px] text-muted">A barra é o quanto você tem hoje. O traço é a sua meta.</p>
+            <p className="text-[13px] text-muted">
+                {total === 0
+                    ? 'Quando você investir, a barra mostra quanto tem em cada classe. O traço é a sua meta.'
+                    : 'A barra é o quanto você tem hoje. O traço é a sua meta.'}
+            </p>
             <ul className="mt-1">
                 {summary.classes.map((c) => {
                     const target = c.target ?? 0;
@@ -109,7 +113,9 @@ function TargetsCard({ summary, onEdit }: { summary: PortfolioSummary; onEdit: (
                                 />
                             </div>
                             <div className="text-xs text-muted tabular-nums">
-                                {Math.abs(diff) < 0.5
+                                {total === 0
+                                    ? 'Nada investido ainda'
+                                    : Math.abs(diff) < 0.5
                                     ? 'Na meta'
                                     : diff > 0
                                         ? `${pointsText(Math.round(diff * 10) / 10)} acima da meta`

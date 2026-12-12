@@ -111,6 +111,17 @@ export function RegisterForm() {
                 >
                     {register.isPending ? 'Criando conta…' : 'Criar conta'}
                 </button>
+                <p className="text-center text-[13px] text-muted">
+                    Ao criar a conta, você concorda com os{' '}
+                    <Link href="/termos" className={linkClass}>
+                        termos de uso
+                    </Link>{' '}
+                    e a{' '}
+                    <Link href="/privacidade" className={linkClass}>
+                        política de privacidade
+                    </Link>
+                    .
+                </p>
             </form>
 
             <GoogleButton />

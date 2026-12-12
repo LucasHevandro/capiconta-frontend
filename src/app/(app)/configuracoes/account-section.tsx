@@ -413,7 +413,7 @@ function DeleteCard({ user }: { user: AuthUser }) {
         <Card
             title="Excluir conta"
             danger
-            lead="Apaga a conta e tudo o que está nela: contas, cartões, lançamentos, contas fixas, dívidas, metas e orçamentos. Não dá para desfazer."
+            lead="Apaga a conta e tudo o que está nela: contas, cartões, lançamentos, contas fixas, dívidas, metas, orçamentos e investimentos. Não dá para desfazer."
         >
             {!open ? (
                 <button

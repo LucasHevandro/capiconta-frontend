@@ -4,6 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 const AUTH_ROUTES = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha', '/confirmar-email'];
 /** Quem já está logado não precisa ver estas. */
 const GUEST_ONLY = ['/login', '/cadastro'];
+/** Páginas de texto: abertas para todos, logado ou não (as lojas de apps pedem os links públicos). */
+const PUBLIC_PAGES = ['/privacidade', '/termos', '/excluir-conta'];
 /** Ícones do app (sem extensão na URL): o navegador busca antes do login. */
 const PUBLIC_ROUTES = ['/icon', '/apple-icon'];
 
@@ -13,7 +15,7 @@ function isPublicAsset(pathname: string) {
 
 export function proxy(request: NextRequest) {
     const { pathname, search } = request.nextUrl;
-    if (isPublicAsset(pathname)) return NextResponse.next();
+    if (isPublicAsset(pathname) || PUBLIC_PAGES.includes(pathname)) return NextResponse.next();
 
     // O cookie cc_session marca que há sessão (vale enquanto o refresh token valer);
     // o access token vence em 15 min e é renovado pelo interceptor do Axios.
