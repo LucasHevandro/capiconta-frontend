@@ -69,6 +69,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose, p
     const [drafts, setDrafts] = useState<ItemDraft[]>(
         () => recurrence?.items.map(toDraft) ?? (preset?.payslip ? defaultDrafts('') : []),
     );
+    const [taxDependents, setTaxDependents] = useState(recurrence?.taxDependents ?? 0);
     const [formError, setFormError] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -120,7 +121,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose, p
         if (!Number.isInteger(day) || day < 1 || day > 31) {
             return setFormError(payslip ? 'O dia do pagamento vai de 1 a 31.' : 'O dia do vencimento vai de 1 a 31.');
         }
-        const itemsError = payslip ? draftsError(drafts) : null;
+        const itemsError = payslip ? draftsError(drafts, taxDependents) : null;
         if (itemsError) return setFormError(itemsError);
         if (!effectiveAccountId) return setFormError('Escolha a conta.');
         if (!effectiveCategoryId) return setFormError('Escolha uma categoria.');
@@ -131,7 +132,7 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose, p
             type,
             description: description.trim(),
             ...(payslip
-                ? { kind: 'PAYSLIP' as const, items: drafts.map(draftToInput) }
+                ? { kind: 'PAYSLIP' as const, items: drafts.map(draftToInput), taxDependents }
                 : { amount: value ?? undefined, variable }),
             dayOfMonth: day,
             startDate: `${startMonth}-01`,
@@ -292,7 +293,15 @@ export function RecurrenceFormDialog({ recurrence, defaultStartMonth, onClose, p
                         </label>
                     </div>
 
-                    {payslip && <PayslipItemsEditor drafts={drafts} onChange={setDrafts} debts={payrollDebts} />}
+                    {payslip && (
+                        <PayslipItemsEditor
+                            drafts={drafts}
+                            onChange={setDrafts}
+                            debts={payrollDebts}
+                            dependents={taxDependents}
+                            onDependentsChange={setTaxDependents}
+                        />
+                    )}
 
                     {(formError || mutationError) && (
                         <p role="alert" className={errorAlertClass}>

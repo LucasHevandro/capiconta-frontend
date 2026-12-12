@@ -4,8 +4,11 @@ export type OccurrenceStatus = 'PAID' | 'PENDING' | 'OVERDUE';
 /** SIMPLE: conta fixa comum. PAYSLIP: salário com holerite (proventos e descontos; entra o líquido). */
 export type RecurrenceKind = 'SIMPLE' | 'PAYSLIP';
 export type PayslipItemKind = 'EARNING' | 'DEDUCTION';
-/** FIXED: mesmo valor todo mês. PERCENT: % dos proventos fixos. VARIABLE: informado no mês. */
-export type PayslipItemMode = 'FIXED' | 'PERCENT' | 'VARIABLE';
+/**
+ * FIXED: mesmo valor todo mês. PERCENT: % dos proventos fixos. VARIABLE: informado no mês.
+ * INSS e IRRF: calculados pela tabela sobre os proventos do mês.
+ */
+export type PayslipItemMode = 'FIXED' | 'PERCENT' | 'VARIABLE' | 'INSS' | 'IRRF';
 
 /** Item da composição do salário, como a API devolve */
 export interface RecurrenceItem {
@@ -39,6 +42,8 @@ export interface Recurrence {
     /** No holerite, o líquido esperado calculado ao salvar */
     amount: string;
     variable: boolean;
+    /** Holerite: dependentes no IRRF calculado pela tabela */
+    taxDependents: number;
     /** Valor previsto: o cadastrado, a média dos últimos 3 pagamentos se variável, ou o líquido esperado do holerite */
     expectedAmount: string;
     dayOfMonth: number;
@@ -102,6 +107,8 @@ export interface RecurrenceInput {
     active?: boolean;
     /** Holerite: a lista inteira, na ordem de exibição */
     items?: RecurrenceItemInput[];
+    /** Holerite: dependentes no IRRF calculado pela tabela */
+    taxDependents?: number;
 }
 
 export interface PayRecurrenceInput {

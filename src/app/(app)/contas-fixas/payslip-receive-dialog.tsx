@@ -7,7 +7,8 @@ import { useAccounts } from '@/hooks/accounts/use-accounts';
 import { usePayRecurrence, useUnpayRecurrence } from '@/hooks/recurrences/use-recurrences';
 import { useSubmitOnce } from '@/hooks/use-submit-once';
 import { formatAmountInput, formatBRL, formatDayMonth, monthName, parseBRL, todayISO } from '@/lib/format';
-import { payslipTotals, receiveValues } from '@/lib/payslip';
+import { isTaxMode, payslipTotals, receiveValues } from '@/lib/payslip';
+import { taxTableFor } from '@/lib/tax';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { PayslipBreakdown, PayslipTotals as Totals } from '@/components/payslip-breakdown';
 import { errorAlertClass, inputClass, labelClass, primaryButtonClass } from '@/lib/form-styles';
@@ -20,8 +21,15 @@ interface Props {
 }
 
 /** De onde vem o valor sugerido de cada item, em uma linha. */
-function itemHint(item: RecurrenceItem) {
+function itemHint(item: RecurrenceItem, month: string, dependents: number, edited: boolean) {
     const debt = item.debt ? ` · paga ${item.debt.name}` : '';
+    if (isTaxMode(item.mode)) {
+        if (edited) return 'Corrigido pelo holerite';
+        const { table, exact } = taxTableFor(month);
+        const year = table.from.slice(0, 4);
+        const deps = item.mode === 'IRRF' && dependents > 0 ? ` · ${dependents} dependente${dependents > 1 ? 's' : ''}` : '';
+        return `Tabela ${item.mode === 'INSS' ? 'do INSS' : 'do IR'} ${year}${deps}${exact ? '' : ' · estimativa'}`;
+    }
     if (item.mode === 'PERCENT') return `${String(item.percent ?? 0).replace('.', ',')}% dos proventos fixos`;
     if (item.mode === 'FIXED') return `Fixo${debt}`;
     const suggested = Number(item.suggested);
@@ -55,7 +63,7 @@ function ReceiveForm({ recurrence, month, onClose }: Props) {
     const [typed, setTyped] = useState<Record<string, string>>(() =>
         Object.fromEntries(items.map((i) => [i.id, formatAmountInput(i.suggested)])),
     );
-    // Percentuais que a pessoa digitou; os outros acompanham os proventos fixos
+    // Percentuais e impostos que a pessoa digitou; os outros acompanham os proventos
     const [edited, setEdited] = useState<ReadonlySet<string>>(() => new Set());
     const [date, setDate] = useState(today.startsWith(month) ? today : recurrence.occurrence.dueDate);
     const [accountId, setAccountId] = useState(recurrence.account.id);
@@ -67,21 +75,30 @@ function ReceiveForm({ recurrence, month, onClose }: Props) {
     const submitOnce = useSubmitOnce();
 
     const parsed = Object.fromEntries(items.map((i) => [i.id, parseBRL(typed[i.id] ?? '')]));
-    const values = receiveValues(items, parsed, edited);
+    const tax = { dependents: recurrence.taxDependents, month };
+    const values = receiveValues(items, parsed, edited, tax);
     const valueOf = new Map(items.map((item, index) => [item.id, values[index]]));
     const totals = payslipTotals(items.map((item, index) => ({ kind: item.kind, amount: values[index] })));
     const expected = Number(recurrence.expectedAmount);
     const diff = Math.round((totals.net - expected) * 100) / 100;
     const payrollLines = items.filter((i) => i.kind === 'DEDUCTION' && i.debt && (valueOf.get(i.id) ?? 0) > 0);
 
+    const follows = (item: RecurrenceItem) => (item.mode === 'PERCENT' || isTaxMode(item.mode)) && !edited.has(item.id);
     const shown = (item: RecurrenceItem) =>
-        item.mode === 'PERCENT' && !edited.has(item.id)
+        follows(item)
             ? formatAmountInput(valueOf.get(item.id) ?? 0)
             : (typed[item.id] ?? '');
 
     function change(item: RecurrenceItem, text: string) {
         setTyped((current) => ({ ...current, [item.id]: text }));
-        if (item.mode === 'PERCENT' && !edited.has(item.id)) setEdited(new Set(edited).add(item.id));
+        if (follows(item)) setEdited(new Set(edited).add(item.id));
+    }
+
+    /** Volta a seguir a tabela depois de uma correção. */
+    function recalculate(item: RecurrenceItem) {
+        const next = new Set(edited);
+        next.delete(item.id);
+        setEdited(next);
     }
 
     function handleSubmit(event: FormEvent) {
@@ -121,7 +138,8 @@ function ReceiveForm({ recurrence, month, onClose }: Props) {
         <form onSubmit={handleSubmit} noValidate>
             <fieldset disabled={pay.isPending} className="flex flex-col gap-4">
                 <p className="text-sm text-muted">
-                    Confira com o holerite. Os fixos já vêm preenchidos; os variáveis trazem a média dos últimos meses.
+                    Confira com o holerite. Os fixos já vêm preenchidos; os variáveis trazem a média dos últimos meses
+                    {items.some((i) => isTaxMode(i.mode)) && '; INSS e IRRF se recalculam pelos proventos que você digitar'}.
                 </p>
 
                 {(['EARNING', 'DEDUCTION'] as const).map((kind) => (
@@ -134,7 +152,21 @@ function ReceiveForm({ recurrence, month, onClose }: Props) {
                                     <li key={item.id} className="flex items-center gap-3">
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-[15px]">{item.name}</span>
-                                            <span className="block text-[13px] text-muted">{itemHint(item)}</span>
+                                            <span className="block text-[13px] text-muted">
+                                                {itemHint(item, month, recurrence.taxDependents, edited.has(item.id))}
+                                                {isTaxMode(item.mode) && edited.has(item.id) && (
+                                                    <>
+                                                        {' · '}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => recalculate(item)}
+                                                            className="font-medium text-brand underline-offset-2 hover:underline"
+                                                        >
+                                                            usar a tabela
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </span>
                                         </span>
                                         <span className="flex shrink-0 items-center gap-1.5 text-sm text-muted">
                                             {kind === 'DEDUCTION' ? '− R$' : 'R$'}

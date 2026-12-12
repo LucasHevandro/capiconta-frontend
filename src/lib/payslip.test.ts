@@ -33,6 +33,7 @@ describe('holerite na tela', () => {
             fixedDeductions: 920,
             variableEarnings: 0,
             variableDeductions: 1026.61,
+            taxDeductions: 0,
             net: 4053.39,
         });
     });
@@ -75,6 +76,55 @@ describe('holerite na tela', () => {
         it('percentual editado vale o que foi digitado; vazio conta como zero', () => {
             const typed = { base: 6000, extra: null, vt: 350.4, plano: 180 };
             expect(receiveValues(receive, typed, new Set(['vt']))).toEqual([6000, 0, 350.4, 180]);
+        });
+    });
+
+    describe('INSS e IRRF pela tabela', () => {
+        const taxed: PayslipDraftItem[] = [
+            { kind: 'EARNING', mode: 'FIXED', amount: 8000, percent: null },
+            { kind: 'EARNING', mode: 'VARIABLE', amount: 2000, percent: null },
+            { kind: 'DEDUCTION', mode: 'PERCENT', amount: null, percent: 6 },
+            { kind: 'DEDUCTION', mode: 'INSS', amount: null, percent: null },
+            { kind: 'DEDUCTION', mode: 'IRRF', amount: null, percent: null },
+        ];
+
+        it('calcula sobre todos os proventos, como o backend', () => {
+            expect(payslipValues(taxed, { month: '2026-05' })).toEqual([8000, 2000, 480, 988.09, 1569.55]);
+        });
+
+        it('resumo separa os impostos da tabela', () => {
+            expect(payslipSummary(taxed, { month: '2026-05' })).toMatchObject({
+                fixedDeductions: 480,
+                taxDeductions: 2557.64,
+                net: 6962.36,
+            });
+        });
+
+        it('dependentes reduzem o IRRF', () => {
+            const noExtra = taxed.map((i) => (i.mode === 'VARIABLE' ? { ...i, amount: 0 } : i));
+            expect(payslipValues(noExtra, { month: '2026-05', dependents: 2 })[4]).toBe(933.58);
+        });
+
+        const receive: PayslipReceiveItem[] = [
+            { id: 'base', kind: 'EARNING', mode: 'FIXED', percent: null },
+            { id: 'extra', kind: 'EARNING', mode: 'VARIABLE', percent: null },
+            { id: 'inss', kind: 'DEDUCTION', mode: 'INSS', percent: null },
+            { id: 'irrf', kind: 'DEDUCTION', mode: 'IRRF', percent: null },
+        ];
+
+        it('no recebimento, acompanham os proventos digitados', () => {
+            const typed = { base: 6000, extra: 0, inss: 0, irrf: 0 };
+            expect(receiveValues(receive, typed, new Set(), { month: '2026-05' })).toEqual([6000, 0, 641.51, 385.1]);
+        });
+
+        it('INSS digitado vale e entra na base do IRRF', () => {
+            const typed = { base: 10000, extra: 0, inss: 900, irrf: 0 };
+            expect(receiveValues(receive, typed, new Set(['inss']), { month: '2026-05' })).toEqual([10000, 0, 900, 1593.77]);
+        });
+
+        it('IRRF digitado não é recalculado', () => {
+            const typed = { base: 10000, extra: 0, inss: 0, irrf: 1500 };
+            expect(receiveValues(receive, typed, new Set(['irrf']), { month: '2026-05' })[3]).toBe(1500);
         });
     });
 });

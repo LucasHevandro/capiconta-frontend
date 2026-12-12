@@ -5,6 +5,7 @@ import type {
     Investment,
     InvestmentKind,
     InvestmentLookup,
+    InvestmentRates,
     OperationInput,
     PerformancePeriod,
     PortfolioPerformance,
@@ -19,6 +20,7 @@ export interface IInvestmentRepository {
     performance(period: PerformancePeriod): Promise<PortfolioPerformance>;
     lookup(kind: Exclude<InvestmentKind, 'FIXED_INCOME'>, code: string): Promise<InvestmentLookup>;
     coins(): Promise<Coin[]>;
+    rates(): Promise<InvestmentRates>;
     create(input: CreateInvestmentInput): Promise<Investment>;
     update(id: string, input: UpdateInvestmentInput): Promise<Investment>;
     remove(id: string): Promise<void>;

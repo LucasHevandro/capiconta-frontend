@@ -7,6 +7,7 @@ import type {
     Investment,
     InvestmentKind,
     InvestmentLookup,
+    InvestmentRates,
     OperationInput,
     PerformancePeriod,
     PortfolioPerformance,
@@ -44,6 +45,11 @@ export class HttpInvestmentRepository implements IInvestmentRepository {
 
     async coins() {
         const { data } = await apiClient.get<Coin[]>('/investments/coins');
+        return data;
+    }
+
+    async rates() {
+        const { data } = await apiClient.get<InvestmentRates>('/investments/rates');
         return data;
     }
 

@@ -4,7 +4,8 @@ import { Plus, Trash2 } from 'lucide-react';
 import { formatAmountInput, formatBRL, parseBRL } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { inputClass } from '@/lib/form-styles';
-import { payslipSummary, type PayslipDraftItem } from '@/lib/payslip';
+import { isTaxMode, payslipSummary, payslipValues, type PayslipDraftItem } from '@/lib/payslip';
+import { taxTableFor } from '@/lib/tax';
 import type { Debt } from '@/core/domain/debt/debt.types';
 import type {
     PayslipItemKind,
@@ -29,6 +30,8 @@ const MODE_LABEL: Record<PayslipItemMode, string> = {
     FIXED: 'Valor fixo',
     PERCENT: '% dos proventos fixos',
     VARIABLE: 'Informo no mês',
+    INSS: 'Tabela do INSS',
+    IRRF: 'Tabela do IR',
 };
 
 let keySeq = 0;
@@ -51,12 +54,12 @@ export function toDraft(item: RecurrenceItem): ItemDraft {
     };
 }
 
-/** Composição inicial ao ligar o holerite: salário base (com o valor que já estava no campo), INSS e IRRF. */
+/** Composição inicial ao ligar o holerite: salário base (com o valor que já estava no campo), INSS e IRRF pela tabela. */
 export function defaultDrafts(baseAmount: string): ItemDraft[] {
     return [
         newDraft('EARNING', { name: 'Salário base', amount: baseAmount }),
-        newDraft('DEDUCTION', { name: 'INSS', mode: 'VARIABLE' }),
-        newDraft('DEDUCTION', { name: 'IRRF', mode: 'VARIABLE' }),
+        newDraft('DEDUCTION', { name: 'INSS', mode: 'INSS' }),
+        newDraft('DEDUCTION', { name: 'IRRF', mode: 'IRRF' }),
     ];
 }
 
@@ -66,7 +69,7 @@ function toCalc(d: ItemDraft): PayslipDraftItem {
     return {
         kind: d.kind,
         mode: d.mode,
-        amount: d.mode === 'PERCENT' ? null : parseBRL(d.amount),
+        amount: d.mode === 'PERCENT' || isTaxMode(d.mode) ? null : parseBRL(d.amount),
         percent: d.mode === 'PERCENT' ? parsePercent(d.percent) : null,
     };
 }
@@ -80,12 +83,12 @@ export function draftToInput(d: ItemDraft): RecurrenceItemInput {
         name: d.name.trim(),
         amount: calc.amount,
         percent: calc.percent,
-        debtId: d.kind === 'DEDUCTION' && d.debtId ? d.debtId : null,
+        debtId: d.kind === 'DEDUCTION' && d.debtId && !isTaxMode(d.mode) ? d.debtId : null,
     };
 }
 
 /** Confere antes de enviar; as mesmas regras do servidor, com a mensagem do primeiro problema. */
-export function draftsError(drafts: ItemDraft[]): string | null {
+export function draftsError(drafts: ItemDraft[], dependents = 0): string | null {
     if (!drafts.some((d) => d.kind === 'EARNING')) return 'Inclua pelo menos um provento (ex.: salário base).';
     for (const d of drafts) {
         const label = d.name.trim() || (d.kind === 'EARNING' ? 'provento sem nome' : 'desconto sem nome');
@@ -98,7 +101,10 @@ export function draftsError(drafts: ItemDraft[]): string | null {
     }
     const debtIds = drafts.filter((d) => d.kind === 'DEDUCTION' && d.debtId).map((d) => d.debtId);
     if (new Set(debtIds).size !== debtIds.length) return 'Cada dívida só pode ser paga por um desconto.';
-    if (payslipSummary(drafts.map(toCalc)).net <= 0) {
+    for (const mode of ['INSS', 'IRRF'] as const) {
+        if (drafts.filter((d) => d.mode === mode).length > 1) return `Só um desconto pode usar a tabela do ${mode}.`;
+    }
+    if (payslipSummary(drafts.map(toCalc), { dependents }).net <= 0) {
         return 'Os descontos passam dos proventos: o líquido esperado precisa ser maior que zero.';
     }
     return null;
@@ -109,10 +115,18 @@ interface Props {
     onChange: (drafts: ItemDraft[]) => void;
     /** Dívidas ativas que podem ser pagas em folha */
     debts: Pick<Debt, 'id' | 'name' | 'installmentAmount'>[];
+    /** Dependentes no IRRF da tabela */
+    dependents: number;
+    onDependentsChange: (dependents: number) => void;
 }
 
-export function PayslipItemsEditor({ drafts, onChange, debts }: Props) {
-    const summary = payslipSummary(drafts.map(toCalc));
+export function PayslipItemsEditor({ drafts, onChange, debts, dependents, onDependentsChange }: Props) {
+    const calc = drafts.map(toCalc);
+    const summary = payslipSummary(calc, { dependents });
+    const values = payslipValues(calc, { dependents });
+    const valueOf = new Map(drafts.map((d, index) => [d.key, values[index]]));
+    const hasTax = drafts.some((d) => isTaxMode(d.mode));
+    const { table, exact } = taxTableFor();
 
     const update = (key: string, patch: Partial<ItemDraft>) =>
         onChange(drafts.map((d) => (d.key === key ? { ...d, ...patch } : d)));
@@ -133,6 +147,10 @@ export function PayslipItemsEditor({ drafts, onChange, debts }: Props) {
                                     draft={d}
                                     debts={debts}
                                     usedDebtIds={drafts.filter((o) => o.key !== d.key && o.debtId).map((o) => o.debtId)}
+                                    usedModes={drafts.filter((o) => o.key !== d.key).map((o) => o.mode)}
+                                    value={valueOf.get(d.key) ?? 0}
+                                    dependents={dependents}
+                                    onDependentsChange={onDependentsChange}
                                     onChange={(patch) => update(d.key, patch)}
                                     onRemove={() => remove(d.key)}
                                 />
@@ -158,6 +176,12 @@ export function PayslipItemsEditor({ drafts, onChange, debts }: Props) {
                     <span>Descontos fixos e %</span>
                     <span className="tabular-nums">− {formatBRL(summary.fixedDeductions)}</span>
                 </div>
+                {hasTax && (
+                    <div className="flex justify-between gap-3">
+                        <span>INSS e IRRF (tabela)</span>
+                        <span className="tabular-nums">− {formatBRL(summary.taxDeductions)}</span>
+                    </div>
+                )}
                 {(summary.variableEarnings > 0 || summary.variableDeductions > 0) && (
                     <div className="flex justify-between gap-3">
                         <span>Informados no mês (estimativa)</span>
@@ -180,6 +204,8 @@ export function PayslipItemsEditor({ drafts, onChange, debts }: Props) {
                 </div>
                 <p className="text-xs text-forest-muted">
                     Os informados no mês usam a estimativa até o primeiro holerite; depois, a média dos últimos 3.
+                    {hasTax &&
+                        ` INSS e IRRF saem da tabela de ${table.from.slice(0, 4)}${exact ? '' : ' (estimativa: confira a tabela vigente)'}, sobre todos os proventos do mês.`}
                 </p>
             </div>
         </div>
@@ -190,19 +216,41 @@ function ItemRow({
     draft,
     debts,
     usedDebtIds,
+    usedModes,
+    value,
+    dependents,
+    onDependentsChange,
     onChange,
     onRemove,
 }: {
     draft: ItemDraft;
     debts: Props['debts'];
     usedDebtIds: string[];
+    /** Modos dos outros itens: cada tabela (INSS, IRRF) só em um desconto */
+    usedModes: PayslipItemMode[];
+    /** Valor calculado agora (tabela) */
+    value: number;
+    dependents: number;
+    onDependentsChange: (dependents: number) => void;
     onChange: (patch: Partial<ItemDraft>) => void;
     onRemove: () => void;
 }) {
     const isDeduction = draft.kind === 'DEDUCTION';
-    const modes: PayslipItemMode[] = isDeduction ? ['FIXED', 'PERCENT', 'VARIABLE'] : ['FIXED', 'VARIABLE'];
+    const modes: PayslipItemMode[] = isDeduction
+        ? (['FIXED', 'PERCENT', 'VARIABLE', 'INSS', 'IRRF'] as const).filter(
+            (m) => !isTaxMode(m) || m === draft.mode || !usedModes.includes(m),
+        )
+        : ['FIXED', 'VARIABLE'];
     const valueLabel =
-        draft.mode === 'PERCENT' ? 'Percentual' : draft.mode === 'VARIABLE' ? 'Estimativa (opcional)' : 'Valor';
+        draft.mode === 'PERCENT'
+            ? 'Percentual'
+            : draft.mode === 'VARIABLE'
+                ? 'Estimativa (opcional)'
+                : draft.mode === 'IRRF'
+                    ? 'Dependentes no IR'
+                    : draft.mode === 'INSS'
+                        ? 'Calculado agora'
+                        : 'Valor';
     const debtOptions = debts.filter((d) => d.id === draft.debtId || !usedDebtIds.includes(d.id));
 
     return (
@@ -233,8 +281,8 @@ function ItemRow({
                         value={draft.mode}
                         onChange={(e) => {
                             const mode = e.target.value as PayslipItemMode;
-                            // Percentual não paga dívida (o valor da parcela não acompanha o salário)
-                            onChange({ mode, ...(mode === 'PERCENT' && { debtId: '' }) });
+                            // Percentual e tabela não pagam dívida (o valor da parcela não acompanha o salário)
+                            onChange({ mode, ...((mode === 'PERCENT' || isTaxMode(mode)) && { debtId: '' }) });
                         }}
                         className={cn(inputClass, 'h-11 px-2 text-[15px] text-ink')}
                     >
@@ -247,7 +295,24 @@ function ItemRow({
                 </label>
                 <label className="flex flex-col gap-1 text-[13px] text-muted">
                     {valueLabel}
-                    {draft.mode === 'PERCENT' ? (
+                    {draft.mode === 'INSS' ? (
+                        <span className={cn(inputClass, 'flex h-11 items-center bg-chip text-ink tabular-nums')}>
+                            {formatBRL(value)}
+                        </span>
+                    ) : draft.mode === 'IRRF' ? (
+                        <input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            max={20}
+                            value={dependents}
+                            onChange={(e) => {
+                                const n = Number.parseInt(e.target.value, 10);
+                                onDependentsChange(Number.isNaN(n) ? 0 : Math.min(Math.max(n, 0), 20));
+                            }}
+                            className={cn(inputClass, 'h-11 text-ink')}
+                        />
+                    ) : draft.mode === 'PERCENT' ? (
                         <span className="relative">
                             <input
                                 inputMode="decimal"
@@ -274,7 +339,14 @@ function ItemRow({
                 </label>
             </div>
 
-            {isDeduction && draft.mode !== 'PERCENT' && debtOptions.length > 0 && (
+            {draft.mode === 'IRRF' && (
+                <p className="text-xs text-muted">
+                    Calculado agora: <span className="tabular-nums text-ink">{formatBRL(value)}</span>. Muda com os proventos do
+                    mês; ao receber, dá para corrigir pelo holerite.
+                </p>
+            )}
+
+            {isDeduction && draft.mode !== 'PERCENT' && !isTaxMode(draft.mode) && debtOptions.length > 0 && (
                 <label className="flex flex-col gap-1 text-[13px] text-muted">
                     <span>
                         Paga a dívida <span className="text-muted">(opcional)</span>
