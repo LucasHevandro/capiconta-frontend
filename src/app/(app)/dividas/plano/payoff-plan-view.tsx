@@ -55,7 +55,8 @@ function parseLumps(rows: LumpRow[]): LumpSum[] {
     });
 }
 
-export function PayoffPlanView() {
+/** `embedded`: dentro de Simuladores, sem o cabeçalho e a margem da página. */
+export function PayoffPlanView({ embedded = false }: { embedded?: boolean }) {
     const thisMonth = currentMonth();
     const [strategy, setStrategy] = useState<PayoffStrategy>('AVALANCHE');
     const [extraInput, setExtraInput] = useState('');
@@ -102,18 +103,34 @@ export function PayoffPlanView() {
         ...scenarios.filter((x) => x.s.payoffMonth).map((x) => Number(x.s.totalInterest)),
     );
 
+    const Wrapper = embedded ? 'div' : 'main';
     return (
-        <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
-            <header>
-                <Link href="/dividas" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
-                    <ArrowLeft className="size-4" aria-hidden />
-                    Dívidas
-                </Link>
-                <h1 className="mt-1 font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Plano de quitação</h1>
+        <Wrapper
+            className={
+                embedded
+                    ? 'flex flex-col gap-4 sm:gap-5'
+                    : 'mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10'
+            }
+        >
+            {embedded ? (
                 <p className="text-sm text-muted sm:text-[15px]">
-                    Simule quando você fica livre das dívidas. Nada aqui é gravado: é só para planejar.
+                    Quando você fica livre das dívidas, pagando um extra por mês ou usando o 13º.{' '}
+                    <Link href="/dividas" className="font-medium text-brand hover:underline">
+                        Ver dívidas
+                    </Link>
                 </p>
-            </header>
+            ) : (
+                <header>
+                    <Link href="/dividas" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
+                        <ArrowLeft className="size-4" aria-hidden />
+                        Dívidas
+                    </Link>
+                    <h1 className="mt-1 font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Plano de quitação</h1>
+                    <p className="text-sm text-muted sm:text-[15px]">
+                        Simule quando você fica livre das dívidas. Nada aqui é gravado: é só para planejar.
+                    </p>
+                </header>
+            )}
 
             {query.isError && (
                 <p role="alert" className={errorAlertClass}>
@@ -356,6 +373,6 @@ export function PayoffPlanView() {
                     </div>
                 </div>
             )}
-        </main>
+        </Wrapper>
     );
 }

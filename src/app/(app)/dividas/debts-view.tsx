@@ -46,7 +46,7 @@ export function DebtsView() {
                 <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Dívidas</h1>
                 <div className="flex flex-wrap gap-2.5">
                     <Link
-                        href="/dividas/plano"
+                        href="/simuladores?aba=dividas"
                         className="inline-flex h-11 items-center gap-2 rounded-xl border border-field bg-surface px-4 font-medium hover:border-brand-strong"
                     >
                         <TrendingDown className="size-4" aria-hidden />

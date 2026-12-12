@@ -187,3 +187,11 @@ export interface IncomeInput {
     date?: string;
     accountId: string;
 }
+
+/** Taxas de referência dos simuladores */
+export interface InvestmentRates {
+    /** CDI do último dia publicado, anualizado; null se o Banco Central estiver fora */
+    cdi: { date: string; annual: string } | null;
+    /** 0,5% ao mês (+ TR, que fica de fora) */
+    poupanca: { monthly: string; annual: string; plusTr: boolean };
+}

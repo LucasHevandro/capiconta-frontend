@@ -24,6 +24,7 @@ export const investmentKeys = {
     performance: (period: PerformancePeriod) => ['transactions', 'investments', 'performance', period] as const,
     lookup: (kind: string, code: string) => ['investment-lookup', kind, code] as const,
     coins: ['investment-coins'] as const,
+    rates: ['investment-rates'] as const,
 };
 
 export function useInvestments(includeArchived = false) {
@@ -135,5 +136,15 @@ export function useRemoveIncome() {
     return useMutation({
         mutationFn: ({ id, incomeId }: { id: string; incomeId: string }) => investment.removeIncome(id, incomeId),
         onSuccess: invalidate,
+    });
+}
+
+/** CDI de hoje e poupança, para os simuladores. Muda uma vez por dia. */
+export function useInvestmentRates() {
+    const { investment } = useRepositories();
+    return useQuery({
+        queryKey: investmentKeys.rates,
+        queryFn: () => investment.rates(),
+        staleTime: 60 * 60 * 1000,
     });
 }
