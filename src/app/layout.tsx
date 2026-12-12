@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { AppProviders } from '@/providers/app-providers';
 import { ServiceWorkerRegister } from '@/components/pwa/service-worker-register';
+import { VercelAnalytics } from '@/components/analytics';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { SIDEBAR_INIT_SCRIPT } from '@/lib/sidebar';
 import './globals.css';
@@ -44,6 +45,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <AppProviders>{children}</AppProviders>
         <ServiceWorkerRegister />
+        <VercelAnalytics />
       </body>
     </html>
   );
