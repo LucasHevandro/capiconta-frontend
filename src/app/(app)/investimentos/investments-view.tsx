@@ -230,7 +230,8 @@ export function InvestmentsView() {
                 </div>
             )}
 
-            {!empty && list.length > 0 && summary.data?.classes && <TargetPortfolio summary={summary.data} />}
+            {/* Também com a carteira vazia: dá para definir as metas antes do primeiro aporte */}
+            {investments.data !== undefined && summary.data?.classes && <TargetPortfolio summary={summary.data} />}
 
             {list.length > 0 && (
                 <section aria-label="Seus ativos" className="flex flex-col gap-2.5">

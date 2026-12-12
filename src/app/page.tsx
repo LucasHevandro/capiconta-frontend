@@ -231,7 +231,13 @@ export default function LandingPage() {
           <span>
             <span className="font-display font-bold text-[#15201c]">capiconta</span> · © 2026
           </span>
-          <span className="flex gap-[18px]">
+          <span className="flex flex-wrap gap-x-[18px] gap-y-1">
+            <Link href="/privacidade" className="text-[#0f5c46] hover:underline">
+              Privacidade
+            </Link>
+            <Link href="/termos" className="text-[#0f5c46] hover:underline">
+              Termos
+            </Link>
             <Link href="/login" className="text-[#0f5c46] hover:underline">
               Entrar
             </Link>
