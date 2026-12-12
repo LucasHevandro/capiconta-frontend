@@ -26,6 +26,7 @@ import {
 import { PerformanceChart } from './performance-chart';
 import { NewInvestmentDialog } from './new-investment-dialog';
 import { AssetDetailDialog } from './asset-detail-dialog';
+import { TargetPortfolio } from './target-portfolio';
 
 /** Cor de cada tipo: sempre a mesma, na ordem fixa (paleta validada para daltonismo, claro e escuro). */
 export const KIND_BG: Record<InvestmentKind, string> = {
@@ -228,6 +229,8 @@ export function InvestmentsView() {
                     )}
                 </div>
             )}
+
+            {!empty && list.length > 0 && summary.data?.classes && <TargetPortfolio summary={summary.data} />}
 
             {list.length > 0 && (
                 <section aria-label="Seus ativos" className="flex flex-col gap-2.5">

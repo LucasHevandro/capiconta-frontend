@@ -26,6 +26,7 @@ const base: Investment = {
     rate: null,
     maturityDate: null,
     taxExempt: false,
+    portfolioClass: 'STOCKS',
     goal: null,
     archived: false,
     notes: null,
