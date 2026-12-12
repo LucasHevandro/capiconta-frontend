@@ -1,0 +1,251 @@
+/* Animações da página de apresentação. Quem pede menos movimento no aparelho vê tudo parado. */
+
+@keyframes bob {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(-2deg);
+    }
+
+    50% {
+        transform: translateY(-14px) rotate(1deg);
+    }
+}
+
+@keyframes blink {
+
+    0%,
+    92%,
+    100% {
+        transform: scaleY(1);
+    }
+
+    95% {
+        transform: scaleY(0.1);
+    }
+}
+
+@keyframes rise {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(-190px);
+        opacity: 0;
+    }
+}
+
+@keyframes steam {
+    0% {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+
+    40% {
+        opacity: 0.55;
+    }
+
+    100% {
+        transform: translateY(-40px);
+        opacity: 0;
+    }
+}
+
+@keyframes ripple {
+    0% {
+        transform: scale(0.6);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1.4);
+        opacity: 0;
+    }
+}
+
+@keyframes marquee {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes grow {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes growY {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes peek {
+
+    0%,
+    60%,
+    100% {
+        transform: translateY(18px);
+    }
+
+    70%,
+    90% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-40px) rotate(0);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(360px) rotate(320deg);
+        opacity: 0;
+    }
+}
+
+@keyframes pop {
+    from {
+        transform: translateY(16px) scale(0.98);
+        opacity: 0;
+    }
+
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.bob {
+    animation: bob 3.2s ease-in-out infinite;
+}
+
+.float {
+    animation: float 5s ease-in-out infinite;
+}
+
+.blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4.5s infinite;
+}
+
+.coin {
+    animation: rise 4s ease-in infinite;
+}
+
+.steam {
+    animation: steam 3.6s ease-out infinite;
+}
+
+.ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ripple 3s ease-out infinite;
+}
+
+.marquee {
+    animation: marquee 28s linear infinite;
+}
+
+.grow {
+    transform-origin: left;
+    animation: grow 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.growY {
+    transform-origin: bottom;
+    animation: growY 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.peek {
+    animation: peek 6s ease-in-out infinite;
+}
+
+.fall {
+    animation: fall 5s linear infinite;
+}
+
+.pop {
+    animation: pop 0.8s ease-out both;
+}
+
+.cta {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgb(199 243 107 / 0.35);
+}
+
+/* Seções aparecem ao rolar, onde o navegador sabe animar pela rolagem; nos outros, ficam visíveis */
+@supports (animation-timeline: view()) {
+    .reveal {
+        animation: pop linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 22%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bob,
+    .float,
+    .blink,
+    .coin,
+    .steam,
+    .ripple,
+    .marquee,
+    .grow,
+    .growY,
+    .peek,
+    .fall,
+    .pop,
+    .reveal {
+        animation: none;
+    }
+
+    .coin,
+    .steam,
+    .fall {
+        opacity: 0;
+    }
+}

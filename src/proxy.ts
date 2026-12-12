@@ -22,9 +22,14 @@ export function proxy(request: NextRequest) {
         request.cookies.has('cc_session') || Boolean(request.cookies.get('cc_refresh_token')?.value);
     const isAuthRoute = AUTH_ROUTES.includes(pathname);
 
+    // Página de apresentação: aberta para todos; quem já entrou vai direto para o app
+    if (pathname === '/') {
+        return hasSession ? NextResponse.redirect(new URL('/inicio', request.url)) : NextResponse.next();
+    }
+
     if (!hasSession && !isAuthRoute) {
         const loginUrl = new URL('/login', request.url);
-        if (pathname !== '/') loginUrl.searchParams.set('redirect', pathname + search);
+        loginUrl.searchParams.set('redirect', pathname + search);
         return NextResponse.redirect(loginUrl);
     }
 
