@@ -8,12 +8,15 @@ export interface AuthUser {
     onboardedAt: string | null;
     /** false = conta só do Google: não tem senha (a tela mostra "Criar senha") */
     hasPassword: boolean;
+    /** Recebe o resumo do mês por e-mail e notificação */
+    monthlySummary: boolean;
 }
 
 export interface ProfileInput {
     name?: string;
     /** 1 a 28; null apaga */
     salaryDay?: number | null;
+    monthlySummary?: boolean;
 }
 
 export interface ChangePasswordInput {
