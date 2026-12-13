@@ -105,6 +105,16 @@ describe('holerite na tela', () => {
             expect(payslipValues(noExtra, { month: '2026-05', dependents: 2 })[4]).toBe(933.58);
         });
 
+        it('provento isento fica fora da base dos impostos, como no backend', () => {
+            const withAid: PayslipDraftItem[] = [
+                ...taxed,
+                { kind: 'EARNING', mode: 'VARIABLE', amount: 500, percent: null, taxFree: true },
+            ];
+            const values = payslipValues(withAid, { month: '2026-05' });
+            expect(values[3]).toBe(988.09);
+            expect(values[4]).toBe(1569.55);
+        });
+
         const receive: PayslipReceiveItem[] = [
             { id: 'base', kind: 'EARNING', mode: 'FIXED', percent: null },
             { id: 'extra', kind: 'EARNING', mode: 'VARIABLE', percent: null },

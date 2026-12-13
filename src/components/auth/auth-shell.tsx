@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { CapiLogo } from '@/components/brand/capi-logo';
 
 /**
@@ -9,7 +10,10 @@ export function AuthShell({ children }: { children: ReactNode }) {
     return (
         <div className="flex min-h-dvh flex-col bg-forest md:flex-row">
             <section className="flex flex-col gap-5 px-6 pt-[max(28px,env(safe-area-inset-top))] pb-11 text-white md:flex-1 md:justify-between md:gap-10 md:p-12 lg:p-16">
-                <CapiLogo />
+                {/* O logo volta para a página de apresentação */}
+                <Link href="/" aria-label="Capiconta: página inicial" className="self-start rounded-lg">
+                    <CapiLogo />
+                </Link>
 
                 <div className="max-w-xl">
                     <h1 className="font-display text-[28px] leading-[1.1] font-semibold tracking-tight md:text-5xl md:leading-[1.05]">
