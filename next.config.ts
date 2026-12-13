@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import { sentryOrigin } from "./src/lib/sentry-options";
 
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3333/api/v1").origin;
 const google = "https://accounts.google.com";
+// Para onde o Sentry manda os erros (só com NEXT_PUBLIC_SENTRY_DSN definido)
+const sentry = sentryOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN) ?? "";
 
 /**
  * Cabeçalhos de segurança de todas as páginas: o tipo dos arquivos não é adivinhado,
@@ -26,7 +29,7 @@ const fullPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${google}`,
   `style-src 'self' 'unsafe-inline' ${google}`,
-  `connect-src 'self' ${apiOrigin} ${google}`,
+  `connect-src 'self' ${apiOrigin} ${google} ${sentry}`.trim(),
   `frame-src ${google}`,
   "img-src 'self' data: blob:",
   "font-src 'self'",

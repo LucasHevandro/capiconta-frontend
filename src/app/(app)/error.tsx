@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import * as Sentry from '@sentry/nextjs';
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 import { primaryButtonClass } from '@/lib/form-styles';
@@ -12,6 +13,8 @@ import { primaryButtonClass } from '@/lib/form-styles';
 export default function AppError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
     useEffect(() => {
         console.error(error);
+        // A tela de erro segura o erro: sem isto, o Sentry não ficaria sabendo
+        Sentry.captureException(error);
     }, [error]);
 
     return (
