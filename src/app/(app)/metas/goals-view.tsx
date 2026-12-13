@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { History, Minus, Pencil, Plus, Target } from 'lucide-react';
 import { useGoals, useUpdateGoal } from '@/hooks/goals/use-goals';
 import { formatBRL, monthShort } from '@/lib/format';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { errorAlertClass } from '@/lib/form-styles';
+import { readSimulatedGoal, type SimulatedGoal } from '@/lib/goal-from-simulation';
 import { GoalProgressBar, TONE_CLASS, goalColor, goalStatusLine } from '@/components/goal/goal-progress';
 import type { Goal, GoalContributionKind } from '@/core/domain/goal/goal.types';
 import { GoalFormDialog } from './goal-form-dialog';
@@ -14,14 +16,25 @@ import { ContributionDialog } from './contribution-dialog';
 import { GoalHistoryDialog } from './goal-history-dialog';
 
 type DialogState =
-    | { type: 'form'; goal: Goal | null; preset?: 'emergency' }
+    | { type: 'form'; goal: Goal | null; preset?: 'emergency'; simulated?: SimulatedGoal }
     | { type: 'contribute'; goal: Goal; kind: GoalContributionKind }
     | { type: 'history'; goal: Goal }
     | null;
 
 export function GoalsView() {
     const [showArchived, setShowArchived] = useState(false);
-    const [dialog, setDialog] = useState<DialogState>(null);
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    // Veio do simulador ("Criar esta meta"): já abre a meta nova preenchida
+    const [dialog, setDialog] = useState<DialogState>(() => {
+        const simulated = readSimulatedGoal(new URLSearchParams(searchParams.toString()));
+        return simulated ? { type: 'form', goal: null, simulated } : null;
+    });
+
+    // Tira os parâmetros do endereço: recarregar a página não abre a meta de novo
+    useEffect(() => {
+        if (searchParams.get('nova')) router.replace('/metas', { scroll: false });
+    }, [searchParams, router]);
     // Vêm todas, arquivadas inclusive: são poucas, e assim o link só aparece quando há arquivadas
     const goals = useGoals(true);
 
@@ -141,6 +154,8 @@ export function GoalsView() {
                     key={dialog.goal?.id ?? `new-${dialog.preset ?? ''}`}
                     goal={dialog.goal}
                     preset={dialog.preset}
+                    initialTarget={dialog.simulated?.target || undefined}
+                    initialDate={dialog.simulated?.targetDate}
                     onClose={() => setDialog(null)}
                 />
             )}

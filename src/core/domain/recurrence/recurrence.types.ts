@@ -22,6 +22,8 @@ export interface RecurrenceItem {
     percent: number | null;
     /** Desconto que paga esta dívida (consignado) */
     debt: { id: string; name: string } | null;
+    /** Provento fora da base do INSS e do IRRF (auxílio, reembolso) */
+    taxFree: boolean;
     /** Valor sugerido neste mês (variáveis: média dos últimos 3 holerites) */
     suggested: string;
 }
@@ -90,6 +92,7 @@ export interface RecurrenceItemInput {
     /** Em %, ex.: 6 */
     percent?: number | null;
     debtId?: string | null;
+    taxFree?: boolean;
 }
 
 export interface RecurrenceInput {

@@ -2,8 +2,9 @@
 
 import { BellRing, Check } from 'lucide-react';
 import { usePushReminders } from '@/hooks/use-push-reminders';
+import { useMe, useUpdateProfile } from '@/hooks/auth/use-auth';
 import { errorAlertClass, primaryButtonClass } from '@/lib/form-styles';
-import { cn } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 
 const secondaryButtonClass = 'h-11 rounded-xl border border-field px-4 font-medium hover:border-brand-strong disabled:opacity-50';
 
@@ -87,6 +88,59 @@ export function RemindersSection() {
                     {error}
                 </p>
             )}
+
+            <MonthlySummarySwitch />
         </section>
+    );
+}
+
+/** Resumo do mês: vale para a conta inteira (e-mail e todos os aparelhos com lembretes). */
+function MonthlySummarySwitch() {
+    const me = useMe();
+    const update = useUpdateProfile();
+    if (!me.data) return null;
+    const on = update.isPending ? !me.data.monthlySummary : me.data.monthlySummary;
+
+    return (
+        <div className="mt-2 flex flex-col gap-2 border-t border-divider pt-4">
+            <div className="flex items-start justify-between gap-4">
+                <div>
+                    <h3 id="resumo-mensal" className="font-semibold">
+                        Resumo do mês
+                    </h3>
+                    <p className="text-sm text-muted">
+                        No dia 1º, como o mês anterior fechou: quanto entrou, quanto saiu e onde você mais gastou. Chega por
+                        e-mail e, nos aparelhos com lembretes ativados, como notificação.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={on}
+                    aria-labelledby="resumo-mensal"
+                    disabled={update.isPending}
+                    onClick={() => update.mutate({ monthlySummary: !me.data.monthlySummary })}
+                    // Área de toque de 44px; o desenho do interruptor fica no meio
+                    className="grid h-11 w-14 shrink-0 place-items-center disabled:opacity-60"
+                >
+                    <span
+                        aria-hidden
+                        className={cn('relative h-7 w-12 rounded-full transition-colors', on ? 'bg-brand' : 'bg-line-strong')}
+                    >
+                        <span
+                            className={cn(
+                                'absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform',
+                                on && 'translate-x-5',
+                            )}
+                        />
+                    </span>
+                </button>
+            </div>
+            {update.error && (
+                <p role="alert" className={errorAlertClass}>
+                    {getErrorMessage(update.error, 'Não foi possível salvar')}
+                </p>
+            )}
+        </div>
     );
 }

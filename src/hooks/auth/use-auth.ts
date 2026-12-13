@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useRepositories } from '@/providers/repositories.provider';
 import { getRedirectTarget } from '@/lib/auth-routing';
 import { turnOffPushOnThisDevice } from '@/lib/push-device';
+import { downloadFile, transactionsCsv } from '@/lib/data-export';
 import type {
     AuthUser,
     ChangePasswordInput,
@@ -136,6 +137,22 @@ export function useConfirmEmail() {
 export function useRevokeOtherSessions() {
     const { auth } = useRepositories();
     return useMutation({ mutationFn: () => auth.revokeOtherSessions() });
+}
+
+/** Baixa os dados da conta: tudo em JSON, ou só os lançamentos em planilha (CSV). */
+export function useExportData() {
+    const { auth } = useRepositories();
+    return useMutation({
+        mutationFn: async (format: 'json' | 'csv') => {
+            const data = await auth.exportData();
+            const day = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso do aparelho
+            if (format === 'json') {
+                downloadFile(JSON.stringify(data, null, 2), `capiconta-dados-${day}.json`, 'application/json');
+            } else {
+                downloadFile(transactionsCsv(data), `capiconta-lancamentos-${day}.csv`, 'text/csv;charset=utf-8');
+            }
+        },
+    });
 }
 
 /** Exclui a conta: some com os lembretes deste aparelho e volta para o login. */

@@ -10,6 +10,7 @@ import type {
     LoginCredentials,
     RegisterCredentials,
 } from '@/core/domain/auth/auth.types';
+import type { DataExport } from '@/lib/data-export';
 
 export class HttpAuthRepository implements IAuthRepository {
     async login(credentials: LoginCredentials) {
@@ -80,6 +81,11 @@ export class HttpAuthRepository implements IAuthRepository {
     async deleteAccount(input: IdentityConfirmation) {
         await apiClient.delete('/auth/me', { data: input });
         tokenStorage.clearTokens();
+    }
+
+    async exportData() {
+        const { data } = await apiClient.get<DataExport>('/auth/me/export');
+        return data;
     }
 
     async forgotPassword(email: string) {

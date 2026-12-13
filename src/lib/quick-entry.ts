@@ -220,7 +220,7 @@ const FILLER = new Set([
 ]);
 
 /** Ex.: "mercado" → categoria "Mercado"; só usa se a pessoa tiver uma categoria com esse nome. */
-const KEYWORDS: [RegExp, string[]][] = [
+export const KEYWORDS: [RegExp, string[]][] = [
     [/\b(mercado|supermercado|feira|hortifruti|acougue|padaria)\b/, ['mercado', 'supermercado', 'alimentacao']],
     [/\b(ifood|restaurante|lanche|lanchonete|pizza|hamburguer|almoco|jantar|cafe)\b/, ['restaurante', 'restaurantes', 'alimentacao', 'lazer']],
     [/\b(uber|taxi|onibus|metro|gasolina|combustivel|estacionamento|pedagio|posto)\b/, ['transporte', 'carro', 'combustivel']],

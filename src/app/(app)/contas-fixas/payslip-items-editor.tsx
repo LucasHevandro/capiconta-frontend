@@ -24,6 +24,8 @@ export interface ItemDraft {
     amount: string;
     percent: string;
     debtId: string;
+    /** Provento fora da base do INSS e do IRRF */
+    taxFree: boolean;
 }
 
 const MODE_LABEL: Record<PayslipItemMode, string> = {
@@ -38,7 +40,7 @@ let keySeq = 0;
 const newKey = () => `novo-${++keySeq}`;
 
 export function newDraft(kind: PayslipItemKind, over: Partial<ItemDraft> = {}): ItemDraft {
-    return { key: newKey(), kind, mode: 'FIXED', name: '', amount: '', percent: '', debtId: '', ...over };
+    return { key: newKey(), kind, mode: 'FIXED', name: '', amount: '', percent: '', debtId: '', taxFree: false, ...over };
 }
 
 export function toDraft(item: RecurrenceItem): ItemDraft {
@@ -51,6 +53,7 @@ export function toDraft(item: RecurrenceItem): ItemDraft {
         amount: item.amount ? formatAmountInput(item.amount) : '',
         percent: item.percent !== null ? String(item.percent).replace('.', ',') : '',
         debtId: item.debt?.id ?? '',
+        taxFree: item.taxFree,
     };
 }
 
@@ -71,6 +74,7 @@ function toCalc(d: ItemDraft): PayslipDraftItem {
         mode: d.mode,
         amount: d.mode === 'PERCENT' || isTaxMode(d.mode) ? null : parseBRL(d.amount),
         percent: d.mode === 'PERCENT' ? parsePercent(d.percent) : null,
+        taxFree: d.kind === 'EARNING' && d.taxFree,
     };
 }
 
@@ -84,6 +88,7 @@ export function draftToInput(d: ItemDraft): RecurrenceItemInput {
         amount: calc.amount,
         percent: calc.percent,
         debtId: d.kind === 'DEDUCTION' && d.debtId && !isTaxMode(d.mode) ? d.debtId : null,
+        taxFree: d.kind === 'EARNING' && d.taxFree,
     };
 }
 
@@ -344,6 +349,20 @@ function ItemRow({
                     Calculado agora: <span className="tabular-nums text-ink">{formatBRL(value)}</span>. Muda com os proventos do
                     mês; ao receber, dá para corrigir pelo holerite.
                 </p>
+            )}
+
+            {!isDeduction && (
+                <label className="flex min-h-11 items-center gap-2.5 text-[13px] text-muted">
+                    <input
+                        type="checkbox"
+                        checked={draft.taxFree}
+                        onChange={(e) => onChange({ taxFree: e.target.checked })}
+                        className="size-[18px] shrink-0 accent-brand"
+                    />
+                    <span>
+                        Fora da base do INSS e do IR <span className="text-muted">(auxílio, reembolso, diária)</span>
+                    </span>
+                </label>
             )}
 
             {isDeduction && draft.mode !== 'PERCENT' && !isTaxMode(draft.mode) && debtOptions.length > 0 && (

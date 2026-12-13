@@ -20,6 +20,7 @@ import {
     type IPayoffPlanRepository,
 } from '@/infrastructure/repositories/payoff-plan.repository';
 import { HttpPushRepository, type IPushRepository } from '@/infrastructure/repositories/push.repository';
+import { HttpReportRepository, type IReportRepository } from '@/infrastructure/repositories/report.repository';
 import {
     HttpOverviewRepository,
     type IOverviewRepository,
@@ -50,6 +51,7 @@ interface Repositories {
     investment: IInvestmentRepository;
     overview: IOverviewRepository;
     push: IPushRepository;
+    report: IReportRepository;
 }
 
 const repositories: Repositories = {
@@ -67,6 +69,7 @@ const repositories: Repositories = {
     investment: new HttpInvestmentRepository(),
     overview: new HttpOverviewRepository(),
     push: new HttpPushRepository(),
+    report: new HttpReportRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);

@@ -13,6 +13,8 @@ export interface PayslipDraftItem {
     amount: number | null;
     /** PERCENT: em % (6 = 6%) */
     percent: number | null;
+    /** Provento fora da base do INSS e do IRRF */
+    taxFree?: boolean;
 }
 
 const cents = (value: number) => Math.round(value * 100 + (value >= 0 ? 1e-9 : -1e-9)) / 100;
@@ -28,14 +30,15 @@ export interface PayslipTaxContext {
 
 /** Preenche INSS e IRRF a partir dos proventos já calculados. `inss`: valor que a pessoa digitou. */
 function fillTaxes(
-    items: { kind: PayslipItemKind; mode: PayslipItemMode }[],
+    items: { kind: PayslipItemKind; mode: PayslipItemMode; taxFree?: boolean }[],
     values: number[],
     tax: PayslipTaxContext,
     skip: (index: number) => boolean = () => false,
     inss: number | null = null,
 ) {
     if (!items.some((i) => isTaxMode(i.mode))) return values;
-    const gross = cents(items.reduce((s, i, index) => s + (i.kind === 'EARNING' ? values[index] : 0), 0));
+    // Base dos impostos: os proventos, menos os isentos (auxílio, reembolso)
+    const gross = cents(items.reduce((s, i, index) => s + (i.kind === 'EARNING' && !i.taxFree ? values[index] : 0), 0));
     const taxes = payslipTaxes(gross, { ...tax, inss });
     return values.map((value, index) => {
         if (skip(index)) return value;
@@ -102,6 +105,7 @@ export interface PayslipReceiveItem {
     mode: PayslipItemMode;
     /** PERCENT: em % (6 = 6%) */
     percent: number | null;
+    taxFree?: boolean;
 }
 
 /**

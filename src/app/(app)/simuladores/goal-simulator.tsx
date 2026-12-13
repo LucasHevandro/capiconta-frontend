@@ -6,6 +6,7 @@ import { useGoals } from '@/hooks/goals/use-goals';
 import { useInvestmentRates } from '@/hooks/investments/use-investments';
 import { currentMonth, formatAmountInput, formatBRL, isValidMonth, monthLabel, parseBRL, shiftMonth } from '@/lib/format';
 import { monthlyNeeded, monthsBetween, monthsToReach, netValue } from '@/lib/simulator';
+import { goalFromSimulationHref } from '@/lib/goal-from-simulation';
 import { cn } from '@/lib/utils';
 import { inputClass, labelClass } from '@/lib/form-styles';
 import type { Goal } from '@/core/domain/goal/goal.types';
@@ -171,6 +172,14 @@ export function GoalSimulator() {
                                 <dd className="font-semibold text-lime tabular-nums">{Math.round(interestShare * 100)}% do caminho</dd>
                             </div>
                         </dl>
+                        {current === CUSTOM && (
+                            <Link
+                                href={goalFromSimulationHref(T, deadline)}
+                                className="mt-4 flex h-11 items-center justify-center rounded-xl bg-lime px-4 text-sm font-semibold text-forest hover:opacity-90"
+                            >
+                                Criar esta meta
+                            </Link>
+                        )}
                     </section>
                 )}
 
