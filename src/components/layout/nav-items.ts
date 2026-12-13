@@ -1,4 +1,5 @@
 import {
+    BarChart3,
     Calculator,
     CreditCard,
     HandCoins,
@@ -28,6 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Orçamento', icon: PieChart, href: '/orcamento' },
     { label: 'Dívidas', icon: HandCoins, href: '/dividas' },
     { label: 'Previsão', icon: TrendingUp, href: '/previsao' },
+    { label: 'Relatórios', icon: BarChart3, href: '/relatorios' },
     { label: 'Metas', icon: Target, href: '/metas' },
     { label: 'Investimentos', icon: Wallet, href: '/investimentos' },
     { label: 'Simuladores', icon: Calculator, href: '/simuladores' },
