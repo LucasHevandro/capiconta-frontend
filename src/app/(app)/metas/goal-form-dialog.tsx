@@ -25,16 +25,18 @@ interface Props {
     preset?: 'emergency';
     /** Valor inicial do alvo numa meta nova (o onboarding sugere 3 meses das contas fixas) */
     initialTarget?: number;
+    /** Prazo inicial numa meta nova (AAAA-MM-DD), vindo do simulador */
+    initialDate?: string | null;
     onClose: () => void;
 }
 
-export function GoalFormDialog({ goal, preset, initialTarget, onClose }: Props) {
+export function GoalFormDialog({ goal, preset, initialTarget, initialDate, onClose }: Props) {
     const isEdit = goal !== null;
     const [name, setName] = useState(goal?.name ?? (preset === 'emergency' ? 'Reserva de emergência' : ''));
     const [target, setTarget] = useState(
         goal ? formatAmountInput(goal.targetAmount) : initialTarget ? formatAmountInput(initialTarget) : '',
     );
-    const [targetDate, setTargetDate] = useState(goal?.targetDate ?? '');
+    const [targetDate, setTargetDate] = useState(goal?.targetDate ?? initialDate ?? '');
     const [accountId, setAccountId] = useState(goal?.account?.id ?? '');
     const [color, setColor] = useState(goal?.color ?? COLORS[0]);
     const [notes, setNotes] = useState(goal?.notes ?? '');
