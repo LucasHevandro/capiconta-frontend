@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import {
     useChangePassword,
     useDeleteAccount,
+    useExportData,
     useMe,
     useRequestEmailChange,
     useRevokeOtherSessions,
@@ -37,6 +38,7 @@ export function AccountSection() {
             <PasswordCard hasPassword={user.hasPassword} />
             <EmailCard user={user} />
             <SessionsCard />
+            <ExportCard />
             <DeleteCard user={user} />
         </div>
     );
@@ -386,6 +388,44 @@ function SessionsCard() {
             <button type="button" onClick={() => revoke.mutate()} disabled={revoke.isPending} className={secondaryButtonClass}>
                 {revoke.isPending ? 'Saindo…' : 'Sair dos outros aparelhos'}
             </button>
+        </Card>
+    );
+}
+
+// ─── Seus dados ─────────────────────────────────────────────────────────────
+
+function ExportCard() {
+    const exporter = useExportData();
+    const busy = exporter.isPending ? exporter.variables : null;
+
+    return (
+        <Card
+            title="Baixar meus dados"
+            lead="Uma cópia de tudo o que você registrou no Capiconta, para guardar ou levar para outro lugar."
+        >
+            <Feedback error={exporter.error ? getErrorMessage(exporter.error, 'Não foi possível gerar o arquivo') : null} />
+            <div className="flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    onClick={() => exporter.mutate('csv')}
+                    disabled={exporter.isPending}
+                    className={secondaryButtonClass}
+                >
+                    {busy === 'csv' ? 'Gerando…' : 'Lançamentos em planilha (CSV)'}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => exporter.mutate('json')}
+                    disabled={exporter.isPending}
+                    className={secondaryButtonClass}
+                >
+                    {busy === 'json' ? 'Gerando…' : 'Tudo, em JSON'}
+                </button>
+            </div>
+            <p className="text-[13px] text-muted">
+                A planilha abre no Excel e no Google Planilhas. O JSON tem tudo: contas, cartões, lançamentos, contas fixas,
+                holerite, orçamentos, metas, dívidas e investimentos.
+            </p>
         </Card>
     );
 }

@@ -7,6 +7,7 @@ import type {
     LoginCredentials,
     RegisterCredentials,
 } from './auth.types';
+import type { DataExport } from '@/lib/data-export';
 
 export interface IAuthRepository {
     login(credentials: LoginCredentials): Promise<AuthResponse>;
@@ -24,6 +25,8 @@ export interface IAuthRepository {
     confirmEmail(token: string): Promise<{ message: string }>;
     revokeOtherSessions(): Promise<{ revoked: number }>;
     deleteAccount(input: IdentityConfirmation): Promise<void>;
+    /** Tudo o que a conta registrou (portabilidade), como o backend devolve */
+    exportData(): Promise<DataExport>;
     forgotPassword(email: string): Promise<{ message: string }>;
     resetPassword(token: string, password: string): Promise<{ message: string }>;
 }
