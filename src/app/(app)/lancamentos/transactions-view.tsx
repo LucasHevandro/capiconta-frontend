@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, FileUp, Plus, Search } from 'lucide-react';
 import { MonthSwitcher } from '@/components/ui/month-switcher';
 import { useTransactions, useMonthSummary } from '@/hooks/transactions/use-transactions';
 import { useCategories } from '@/hooks/categories/use-categories';
@@ -122,6 +123,13 @@ export function TransactionsView() {
                 <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Lançamentos</h1>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <MonthSwitcher month={month} onChange={(m) => replaceParams((p) => p.set('mes', m))} />
+                    <Link
+                        href="/lancamentos/importar"
+                        className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-4 font-medium hover:bg-hover"
+                    >
+                        <FileUp className="size-5" aria-hidden />
+                        Importar extrato
+                    </Link>
                     {/* No celular o "+" da barra inferior faz o mesmo */}
                     <button
                         type="button"

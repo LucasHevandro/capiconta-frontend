@@ -1,4 +1,6 @@
 import type {
+    ImportResult,
+    ImportRowInput,
     MonthSummary,
     Transaction,
     TransactionFilters,
@@ -14,6 +16,7 @@ export interface ITransactionRepository {
     summary(month: string): Promise<MonthSummary>;
     suggestions(): Promise<TransactionSuggestions>;
     create(input: TransactionInput): Promise<Transaction>;
+    importStatement(accountId: string, rows: ImportRowInput[]): Promise<ImportResult>;
     update(id: string, input: Partial<TransactionInput>, scope?: TransactionScope): Promise<Transaction>;
     remove(id: string, scope?: TransactionScope): Promise<void>;
 }

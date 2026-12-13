@@ -10,6 +10,7 @@ import { useRepositories } from '@/providers/repositories.provider';
 import { accountKeys } from '@/hooks/accounts/use-accounts';
 import { categoryKeys } from '@/hooks/categories/use-categories';
 import type {
+    ImportRowInput,
     TransactionFilters,
     TransactionInput,
     TransactionScope,
@@ -71,6 +72,17 @@ export function useCreateTransaction() {
     const invalidate = useInvalidateFinance();
     return useMutation({
         mutationFn: (input: TransactionInput) => transaction.create(input),
+        onSuccess: invalidate,
+    });
+}
+
+/** Importa um extrato revisado; atualiza saldos, listas e relatórios. */
+export function useImportStatement() {
+    const { transaction } = useRepositories();
+    const invalidate = useInvalidateFinance();
+    return useMutation({
+        mutationFn: ({ accountId, rows }: { accountId: string; rows: ImportRowInput[] }) =>
+            transaction.importStatement(accountId, rows),
         onSuccess: invalidate,
     });
 }

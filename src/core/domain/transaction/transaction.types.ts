@@ -104,6 +104,22 @@ export interface TransactionSuggestion {
     lastDate: string;
 }
 
+/** Linha de extrato revisada, pronta para importar */
+export interface ImportRowInput {
+    type: 'INCOME' | 'EXPENSE';
+    amount: number;
+    description: string;
+    date: string;
+    categoryId: string;
+}
+
+export interface ImportResult {
+    created: number;
+    /** Já existiam na conta (mesmo dia, tipo, valor e descrição) */
+    skipped: number;
+    failed: { index: number; message: string }[];
+}
+
 export interface TransactionSuggestions {
     /** Atalhos de um toque: repetidos 3 vezes ou mais */
     shortcuts: TransactionSuggestion[];
