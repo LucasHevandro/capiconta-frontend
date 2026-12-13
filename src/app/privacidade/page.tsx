@@ -85,7 +85,12 @@ export default function PrivacyPage() {
                         e o banco de dados).
                     </li>
                     <li>
-                        <strong>Resend</strong>, que envia os e-mails do app.
+                        <strong>Resend</strong>, que envia os e-mails do app, e <strong>Zoho</strong>, que recebe as mensagens
+                        enviadas para o nosso e-mail de contato.
+                    </li>
+                    <li>
+                        <strong>Sentry</strong>, que registra os erros inesperados do app para podermos corrigi-los. Ele recebe
+                        a tela e o tipo de navegador em que o erro aconteceu, sem seu nome, e-mail, IP ou valores.
                     </li>
                     <li>
                         <strong>Google</strong>, se você escolher entrar com o Google.
