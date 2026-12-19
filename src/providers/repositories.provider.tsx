@@ -21,6 +21,7 @@ import {
 } from '@/infrastructure/repositories/payoff-plan.repository';
 import { HttpPushRepository, type IPushRepository } from '@/infrastructure/repositories/push.repository';
 import { HttpReportRepository, type IReportRepository } from '@/infrastructure/repositories/report.repository';
+import { HttpApiKeyRepository, type IApiKeyRepository } from '@/infrastructure/repositories/api-key.repository';
 import {
     HttpOverviewRepository,
     type IOverviewRepository,
@@ -52,6 +53,7 @@ interface Repositories {
     overview: IOverviewRepository;
     push: IPushRepository;
     report: IReportRepository;
+    apiKey: IApiKeyRepository;
 }
 
 const repositories: Repositories = {
@@ -70,6 +72,7 @@ const repositories: Repositories = {
     overview: new HttpOverviewRepository(),
     push: new HttpPushRepository(),
     report: new HttpReportRepository(),
+    apiKey: new HttpApiKeyRepository(),
 };
 
 const RepositoriesContext = createContext<Repositories>(repositories);

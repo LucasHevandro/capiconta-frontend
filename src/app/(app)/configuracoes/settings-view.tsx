@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { AccountSection } from './account-section';
+import { ApiKeysSection } from './api-keys-section';
 import { AccountsSection } from './accounts-section';
 import { AppearanceSection } from './appearance-section';
 import { CategoriesSection } from './categories-section';
@@ -13,6 +14,7 @@ const TABS = [
     { id: 'categorias', label: 'Categorias' },
     { id: 'lembretes', label: 'Lembretes' },
     { id: 'aparencia', label: 'Aparência' },
+    { id: 'integracoes', label: 'Integrações' },
     { id: 'conta', label: 'Minha conta' },
 ] as const;
 
@@ -31,7 +33,7 @@ export function SettingsView() {
         <main className="mx-auto flex max-w-[860px] flex-col gap-4 px-4 pt-5 pb-12 sm:gap-5 sm:px-8 sm:pt-7 lg:px-10">
             <h1 className="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Configurações</h1>
 
-            {/* Rola na horizontal no celular: com 5 abas, não cabem todas */}
+            {/* Rola na horizontal no celular: com 6 abas, não cabem todas */}
             <div
                 role="tablist"
                 aria-label="Seções"
@@ -62,6 +64,7 @@ export function SettingsView() {
             {tab === 'categorias' && <CategoriesSection />}
             {tab === 'lembretes' && <RemindersSection />}
             {tab === 'aparencia' && <AppearanceSection />}
+            {tab === 'integracoes' && <ApiKeysSection />}
             {tab === 'conta' && <AccountSection />}
         </main>
     );
